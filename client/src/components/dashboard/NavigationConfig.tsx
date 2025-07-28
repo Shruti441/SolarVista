@@ -1,378 +1,173 @@
 import { 
-  Home, 
-  Factory, 
+  LayoutDashboard, 
+  Building2, 
   Activity, 
-  CloudSun, 
-  AlertTriangle, 
-  FileText, 
-  Users, 
+  Cloud, 
+  AlertTriangle,
+  FileText,
+  Users,
   Settings,
-  Zap,
   Battery,
   Wrench,
   DollarSign,
-  BarChart3,
-  Shield,
   Database,
-  Wifi,
-  User
+  BarChart3,
+  Gauge,
+  Zap,
+  CloudSun,
+  Bell,
+  Calendar,
+  TrendingUp,
+  Shield,
+  HardDrive
 } from 'lucide-react';
 
 export interface NavigationItem {
   id: string;
   label: string;
-  icon?: any;
   path: string;
-  roles: string[]; // 'super_admin', 'customer', or both
+  icon: any;
   children?: NavigationItem[];
+  requiredRole?: 'super_admin' | 'customer' | 'both';
 }
 
 export const navigationConfig: NavigationItem[] = [
   {
     id: 'overview',
     label: 'Overview',
-    icon: Home,
-    path: '/dashboard',
-    roles: ['super_admin', 'customer']
+    path: '/dashboard/overview',
+    icon: LayoutDashboard,
+    requiredRole: 'both'
   },
   {
     id: 'plants',
-    label: 'Solar Plants',
-    icon: Factory,
-    path: '/plants',
-    roles: ['super_admin', 'customer'],
+    label: 'Plants',
+    path: '/dashboard/plants',
+    icon: Building2,
+    requiredRole: 'both',
     children: [
-      {
-        id: 'plants-list',
-        label: 'All Plants',
-        path: '/plants',
-        roles: ['super_admin', 'customer']
-      },
-      {
-        id: 'plants-map',
-        label: 'Plant Map View',
-        path: '/plants/map',
-        roles: ['super_admin']
-      },
-      {
-        id: 'plants-comparison',
-        label: 'Performance Comparison',
-        path: '/plants/comparison',
-        roles: ['super_admin']
-      }
+      { id: 'plants-list', label: 'Plant List', path: '/dashboard/plants/list', icon: Building2, requiredRole: 'both' },
+      { id: 'plants-map', label: 'Map View', path: '/dashboard/plants/map', icon: Building2, requiredRole: 'both' },
+      { id: 'plants-comparison', label: 'Performance Comparison', path: '/dashboard/plants/comparison', icon: BarChart3, requiredRole: 'both' }
     ]
   },
   {
     id: 'monitoring',
     label: 'Real-time Monitoring',
+    path: '/dashboard/monitoring',
     icon: Activity,
-    path: '/monitoring',
-    roles: ['super_admin', 'customer'],
+    requiredRole: 'both',
     children: [
-      {
-        id: 'monitoring-realtime',
-        label: 'Live Dashboard',
-        path: '/monitoring',
-        roles: ['super_admin', 'customer']
-      },
-      {
-        id: 'monitoring-inverters',
-        label: 'Inverter Status',
-        path: '/monitoring/inverters',
-        roles: ['super_admin', 'customer']
-      },
-      {
-        id: 'monitoring-performance',
-        label: 'Performance Analytics',
-        path: '/monitoring/performance',
-        roles: ['super_admin', 'customer']
-      },
-      {
-        id: 'monitoring-grid',
-        label: 'Grid Connection',
-        path: '/monitoring/grid',
-        roles: ['super_admin']
-      }
+      { id: 'monitoring-live', label: 'Live Dashboard', path: '/dashboard/monitoring/live', icon: Gauge, requiredRole: 'both' },
+      { id: 'monitoring-inverters', label: 'Inverter Status', path: '/dashboard/monitoring/inverters', icon: Zap, requiredRole: 'both' },
+      { id: 'monitoring-performance', label: 'Performance Analytics', path: '/dashboard/monitoring/performance', icon: TrendingUp, requiredRole: 'both' },
+      { id: 'monitoring-grid', label: 'Grid Connection', path: '/dashboard/monitoring/grid', icon: Activity, requiredRole: 'both' }
     ]
   },
   {
     id: 'weather',
     label: 'Weather & Environment',
-    icon: CloudSun,
-    path: '/weather',
-    roles: ['super_admin', 'customer'],
+    path: '/dashboard/weather',
+    icon: Cloud,
+    requiredRole: 'both',
     children: [
-      {
-        id: 'weather-current',
-        label: 'Current Conditions',
-        path: '/weather',
-        roles: ['super_admin', 'customer']
-      },
-      {
-        id: 'weather-forecast',
-        label: 'Solar Forecast',
-        path: '/weather/forecast',
-        roles: ['super_admin', 'customer']
-      },
-      {
-        id: 'weather-historical',
-        label: 'Historical Data',
-        path: '/weather/historical',
-        roles: ['super_admin']
-      },
-      {
-        id: 'weather-correlation',
-        label: 'Weather-Performance Analysis',
-        path: '/weather/correlation',
-        roles: ['super_admin']
-      }
+      { id: 'weather-current', label: 'Current Conditions', path: '/dashboard/weather/current', icon: CloudSun, requiredRole: 'both' },
+      { id: 'weather-forecast', label: 'Solar Forecast', path: '/dashboard/weather/forecast', icon: Cloud, requiredRole: 'both' },
+      { id: 'weather-history', label: 'Historical Data', path: '/dashboard/weather/history', icon: BarChart3, requiredRole: 'both' },
+      { id: 'weather-correlation', label: 'Weather-Performance', path: '/dashboard/weather/correlation', icon: TrendingUp, requiredRole: 'both' }
     ]
   },
   {
     id: 'alerts',
     label: 'Alerts & Notifications',
+    path: '/dashboard/alerts',
     icon: AlertTriangle,
-    path: '/alerts',
-    roles: ['super_admin', 'customer'],
+    requiredRole: 'both',
     children: [
-      {
-        id: 'alerts-active',
-        label: 'Active Alerts',
-        path: '/alerts',
-        roles: ['super_admin', 'customer']
-      },
-      {
-        id: 'alerts-history',
-        label: 'Alert History',
-        path: '/alerts/history',
-        roles: ['super_admin', 'customer']
-      },
-      {
-        id: 'alerts-rules',
-        label: 'Alert Rules',
-        path: '/alerts/rules',
-        roles: ['super_admin']
-      },
-      {
-        id: 'alerts-notifications',
-        label: 'Notification Settings',
-        path: '/alerts/notifications',
-        roles: ['super_admin']
-      }
+      { id: 'alerts-active', label: 'Active Alerts', path: '/dashboard/alerts/active', icon: Bell, requiredRole: 'both' },
+      { id: 'alerts-history', label: 'Alert History', path: '/dashboard/alerts/history', icon: Calendar, requiredRole: 'both' },
+      { id: 'alerts-rules', label: 'Alert Rules', path: '/dashboard/alerts/rules', icon: Settings, requiredRole: 'super_admin' },
+      { id: 'alerts-notifications', label: 'Notification Settings', path: '/dashboard/alerts/notifications', icon: Bell, requiredRole: 'both' }
     ]
   },
   {
     id: 'energy-storage',
     label: 'Energy Storage',
+    path: '/dashboard/energy-storage',
     icon: Battery,
-    path: '/storage',
-    roles: ['super_admin', 'customer'],
+    requiredRole: 'both',
     children: [
-      {
-        id: 'storage-overview',
-        label: 'Battery Overview',
-        path: '/storage',
-        roles: ['super_admin', 'customer']
-      },
-      {
-        id: 'storage-optimization',
-        label: 'Storage Optimization',
-        path: '/storage/optimization',
-        roles: ['super_admin']
-      },
-      {
-        id: 'storage-maintenance',
-        label: 'Battery Health',
-        path: '/storage/health',
-        roles: ['super_admin', 'customer']
-      }
+      { id: 'storage-overview', label: 'Battery Overview', path: '/dashboard/energy-storage/overview', icon: Battery, requiredRole: 'both' },
+      { id: 'storage-optimization', label: 'Optimization', path: '/dashboard/energy-storage/optimization', icon: TrendingUp, requiredRole: 'both' },
+      { id: 'storage-health', label: 'Health Monitoring', path: '/dashboard/energy-storage/health', icon: Shield, requiredRole: 'both' }
     ]
   },
   {
     id: 'maintenance',
     label: 'Maintenance',
+    path: '/dashboard/maintenance',
     icon: Wrench,
-    path: '/maintenance',
-    roles: ['super_admin', 'customer'],
+    requiredRole: 'both',
     children: [
-      {
-        id: 'maintenance-schedule',
-        label: 'Maintenance Schedule',
-        path: '/maintenance',
-        roles: ['super_admin', 'customer']
-      },
-      {
-        id: 'maintenance-history',
-        label: 'Service History',
-        path: '/maintenance/history',
-        roles: ['super_admin', 'customer']
-      },
-      {
-        id: 'maintenance-predictive',
-        label: 'Predictive Maintenance',
-        path: '/maintenance/predictive',
-        roles: ['super_admin']
-      }
+      { id: 'maintenance-schedule', label: 'Maintenance Schedule', path: '/dashboard/maintenance/schedule', icon: Calendar, requiredRole: 'both' },
+      { id: 'maintenance-history', label: 'Service History', path: '/dashboard/maintenance/history', icon: FileText, requiredRole: 'both' },
+      { id: 'maintenance-predictive', label: 'Predictive Maintenance', path: '/dashboard/maintenance/predictive', icon: TrendingUp, requiredRole: 'super_admin' }
     ]
   },
   {
     id: 'financial',
     label: 'Financial Analysis',
+    path: '/dashboard/financial',
     icon: DollarSign,
-    path: '/financial',
-    roles: ['super_admin'],
+    requiredRole: 'super_admin',
     children: [
-      {
-        id: 'financial-overview',
-        label: 'Financial Overview',
-        path: '/financial',
-        roles: ['super_admin']
-      },
-      {
-        id: 'financial-revenue',
-        label: 'Revenue Analysis',
-        path: '/financial/revenue',
-        roles: ['super_admin']
-      },
-      {
-        id: 'financial-costs',
-        label: 'Cost Analysis',
-        path: '/financial/costs',
-        roles: ['super_admin']
-      },
-      {
-        id: 'financial-roi',
-        label: 'ROI & Performance',
-        path: '/financial/roi',
-        roles: ['super_admin']
-      }
-    ]
-  },
-  {
-    id: 'reports',
-    label: 'Reports & Analytics',
-    icon: FileText,
-    path: '/reports',
-    roles: ['super_admin'], // Only super admin can access reports
-    children: [
-      {
-        id: 'reports-performance',
-        label: 'Performance Reports',
-        path: '/reports',
-        roles: ['super_admin']
-      },
-      {
-        id: 'reports-financial',
-        label: 'Financial Reports',
-        path: '/reports/financial',
-        roles: ['super_admin']
-      },
-      {
-        id: 'reports-environmental',
-        label: 'Environmental Impact',
-        path: '/reports/environmental',
-        roles: ['super_admin']
-      },
-      {
-        id: 'reports-custom',
-        label: 'Custom Reports',
-        path: '/reports/custom',
-        roles: ['super_admin']
-      }
+      { id: 'financial-revenue', label: 'Revenue Analysis', path: '/dashboard/financial/revenue', icon: DollarSign, requiredRole: 'super_admin' },
+      { id: 'financial-costs', label: 'Cost Tracking', path: '/dashboard/financial/costs', icon: DollarSign, requiredRole: 'super_admin' },
+      { id: 'financial-roi', label: 'ROI Performance', path: '/dashboard/financial/roi', icon: TrendingUp, requiredRole: 'super_admin' }
     ]
   },
   {
     id: 'data-loggers',
     label: 'Data Loggers',
+    path: '/dashboard/data-loggers',
     icon: Database,
-    path: '/data-loggers',
-    roles: ['super_admin'],
+    requiredRole: 'super_admin',
     children: [
-      {
-        id: 'loggers-modbus',
-        label: 'Modbus Configuration',
-        path: '/data-loggers/modbus',
-        roles: ['super_admin']
-      },
-      {
-        id: 'loggers-connectivity',
-        label: 'Connectivity Status',
-        path: '/data-loggers/connectivity',
-        roles: ['super_admin']
-      },
-      {
-        id: 'loggers-testing',
-        label: 'Testing Tools',
-        path: '/data-loggers/testing',
-        roles: ['super_admin']
-      }
+      { id: 'loggers-modbus', label: 'Modbus Configuration', path: '/dashboard/data-loggers/modbus', icon: Settings, requiredRole: 'super_admin' },
+      { id: 'loggers-connectivity', label: 'Connectivity Status', path: '/dashboard/data-loggers/connectivity', icon: Activity, requiredRole: 'super_admin' },
+      { id: 'loggers-testing', label: 'Testing Tools', path: '/dashboard/data-loggers/testing', icon: HardDrive, requiredRole: 'super_admin' }
     ]
+  },
+  {
+    id: 'reports',
+    label: 'Reports',
+    path: '/dashboard/reports',
+    icon: FileText,
+    requiredRole: 'super_admin'
   },
   {
     id: 'users',
-    label: 'User Management',
+    label: 'Users',
+    path: '/dashboard/users',
     icon: Users,
-    path: '/users',
-    roles: ['super_admin'] // Only super admin can manage users
+    requiredRole: 'super_admin'
   },
   {
-    id: 'system',
-    label: 'System Configuration',
+    id: 'settings',
+    label: 'Settings',
+    path: '/dashboard/settings',
     icon: Settings,
-    path: '/settings',
-    roles: ['super_admin'], // Only super admin can access system settings
-    children: [
-      {
-        id: 'settings-general',
-        label: 'General Settings',
-        path: '/settings',
-        roles: ['super_admin']
-      },
-      {
-        id: 'settings-alerts',
-        label: 'Alert Configuration',
-        path: '/settings/alerts',
-        roles: ['super_admin']
-      },
-      {
-        id: 'settings-weather',
-        label: 'Weather API Settings',
-        path: '/settings/weather',
-        roles: ['super_admin']
-      },
-      {
-        id: 'settings-backup',
-        label: 'Backup & Recovery',
-        path: '/settings/backup',
-        roles: ['super_admin']
-      }
-    ]
-  },
-  {
-    id: 'profile',
-    label: 'My Profile',
-    icon: User,
-    path: '/profile',
-    roles: ['super_admin', 'customer'] // Both roles can access their profile
+    requiredRole: 'super_admin'
   }
 ];
 
-// Helper function to filter navigation based on user role
-export function getNavigationForRole(userRole: string): NavigationItem[] {
-  return navigationConfig.filter(item => item.roles.includes(userRole));
-}
-
-// Helper function to check if user has access to a specific path
-export function hasAccessToPath(userRole: string, path: string): boolean {
-  const checkItem = (item: NavigationItem): boolean => {
-    if (item.path === path && item.roles.includes(userRole)) {
-      return true;
-    }
-    if (item.children) {
-      return item.children.some(checkItem);
-    }
-    return false;
-  };
-  
-  return navigationConfig.some(checkItem);
+export function getNavigationForRole(role: 'super_admin' | 'customer'): NavigationItem[] {
+  return navigationConfig.filter(item => 
+    item.requiredRole === 'both' || item.requiredRole === role
+  ).map(item => ({
+    ...item,
+    children: item.children?.filter(child => 
+      child.requiredRole === 'both' || child.requiredRole === role
+    )
+  }));
 }

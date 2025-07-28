@@ -116,23 +116,23 @@ export default function Overview() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="p-6 space-y-6 max-w-full overflow-x-hidden">
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
         {kpiCards.map((kpi, index) => {
           const Icon = kpi.icon;
           return (
             <Card key={index} className="metric-card">
-              <CardContent className="p-6">
+              <CardContent className="p-4 lg:p-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg">
-                        <Icon size={20} className="text-white" />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 lg:gap-3 mb-2 lg:mb-3">
+                      <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg flex-shrink-0">
+                        <Icon size={16} className="text-white lg:w-5 lg:h-5" />
                       </div>
-                      <p className="text-sm font-semibold text-gray-700">{kpi.title}</p>
+                      <p className="text-xs lg:text-sm font-semibold text-gray-700 truncate">{kpi.title}</p>
                     </div>
-                    <p className="text-3xl font-bold text-gray-900 mb-3">{kpi.value}</p>
+                    <p className="text-xl lg:text-3xl font-bold text-gray-900 mb-2 lg:mb-3 truncate">{kpi.value}</p>
                     <div className="flex items-center">
                       {kpi.trend === 'up' && (
                         <div className="flex items-center gap-1 px-3 py-1 bg-green-100 rounded-full">
@@ -162,7 +162,7 @@ export default function Overview() {
       </div>
 
       {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
         <Card className="solar-card">
           <CardHeader>
             <div className="flex items-center justify-between">
@@ -196,7 +196,7 @@ export default function Overview() {
       </div>
 
       {/* Plant Status Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
         {/* Active Plants */}
         <Card className="solar-card">
           <CardHeader>

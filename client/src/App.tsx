@@ -32,6 +32,8 @@ function Router() {
         <>
           <Route path="/" component={Dashboard} />
           <Route path="/dashboard" component={Dashboard} />
+          <Route path="/dashboard/:section" component={Dashboard} />
+          <Route path="/dashboard/:section/:subsection" component={Dashboard} />
         </>
       )}
       <Route component={NotFound} />
