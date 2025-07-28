@@ -15,6 +15,11 @@ import Maintenance from '@/components/dashboard/sections/Maintenance';
 import Financial from '@/components/dashboard/sections/Financial';
 import DataLoggers from '@/components/dashboard/sections/DataLoggers';
 import Profile from '@/components/dashboard/sections/Profile';
+import PlantList from '@/components/dashboard/sections/PlantList';
+import MapView from '@/components/dashboard/sections/MapView';
+import PerformanceComparison from '@/components/dashboard/sections/PerformanceComparison';
+import LiveDashboard from '@/components/dashboard/sections/LiveDashboard';
+import InverterStatus from '@/components/dashboard/sections/InverterStatus';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -66,7 +71,36 @@ export default function Dashboard() {
       }
     }
 
-    // Super Admin role - full access
+    // Handle nested routes for Super Admin
+    if (section === 'plants') {
+      switch (subsection) {
+        case 'list':
+          return <PlantList />;
+        case 'map':
+          return <MapView />;
+        case 'performance':
+          return <PerformanceComparison />;
+        default:
+          return <Plants />;
+      }
+    }
+    
+    if (section === 'monitoring') {
+      switch (subsection) {
+        case 'live':
+          return <LiveDashboard />;
+        case 'inverters':
+          return <InverterStatus />;
+        case 'analytics':
+          return <Monitoring />;
+        case 'grid':
+          return <Monitoring />;
+        default:
+          return <Monitoring />;
+      }
+    }
+
+    // Super Admin role - full access to main sections
     switch (section) {
       case 'overview':
         return <Overview />;
