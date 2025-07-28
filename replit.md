@@ -2,7 +2,7 @@
 
 ## Overview
 
-Volttera RMS is a comprehensive solar plant monitoring and management system built with React and Express.js. The application provides real-time monitoring, data visualization, and management capabilities for solar power installations. It features a modern dashboard interface for tracking solar plant performance, weather conditions, alerts, and system administration.
+Volttera RMS is a comprehensive solar plant monitoring and management system built with React and Express.js. The application provides real-time monitoring, data visualization, and management capabilities for solar power installations. It features a modern dashboard interface for tracking solar plant performance, weather conditions, alerts, system administration, and comprehensive PDF/Excel reporting capabilities with compatibility for industrial solar data loggers and weather sensors.
 
 ## User Preferences
 
@@ -48,6 +48,7 @@ The backend follows a RESTful API design with Express.js:
 - **Monitoring**: Live performance tracking with charts
 - **Weather**: Environmental data from weather sensors
 - **Alerts**: Smart alerting system for anomalies
+- **Reports**: PDF and Excel report generation for both admin and customer roles
 - **Users**: User management (admin only)
 - **Settings**: System configuration (admin only)
 
@@ -125,4 +126,25 @@ The backend follows a RESTful API design with Express.js:
 - Secure database connections
 - Input validation with Zod schemas
 
-The application is designed to be scalable and maintainable, with clear separation of concerns between frontend and backend, comprehensive type safety, and modern development practices throughout the stack.
+## Recent Changes (July 28, 2025)
+
+### Fixed Authentication Issues
+- ✓ Fixed login button visibility issue by adding proper text color class
+- ✓ Implemented automatic page redirect after successful login
+- ✓ Enhanced token handling for smoother user experience
+
+### Added Comprehensive Reports System
+- ✓ PDF report generation with detailed performance metrics
+- ✓ Excel export functionality with multiple data sheets
+- ✓ Both admin and customer roles can generate reports
+- ✓ Multiple report types: Performance, Financial, Technical, Environmental
+- ✓ Configurable time periods: Week, Month, Quarter, Year
+
+### Enhanced Industrial Compatibility
+- ✓ Added support for Modbus RTU (RS485) and Modbus TCP protocols
+- ✓ Integrated SunSpec standard for solar equipment compatibility
+- ✓ Added IEC 61850 protocol support for electrical substation automation
+- ✓ Weather sensor integration with multiple APIs (Solcast, Forecast.Solar, OpenWeatherMap)
+- ✓ Compatible with major inverter brands: ABB, SMA, Fronius, Huawei, Sungrow, GoodWe, Growatt, Sofar Solar
+
+The application is designed to be scalable and maintainable, with clear separation of concerns between frontend and backend, comprehensive type safety, modern development practices throughout the stack, and enterprise-grade compatibility with industrial solar monitoring equipment.

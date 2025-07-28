@@ -6,6 +6,7 @@ import {
   Activity, 
   Cloud, 
   AlertTriangle,
+  FileText,
   Users,
   Settings,
   CloudSun,
@@ -26,6 +27,7 @@ const navItems = [
   { id: 'monitoring', label: 'Monitoring', icon: Activity },
   { id: 'weather', label: 'Weather', icon: Cloud },
   { id: 'alerts', label: 'Alerts', icon: AlertTriangle },
+  { id: 'reports', label: 'Reports', icon: FileText },
 ];
 
 const adminNavItems = [

@@ -47,6 +47,11 @@ export function useAuth(): AuthState {
     
     localStorage.setItem('volttera_token', data.token);
     setUser(data.user);
+    
+    // Force page refresh to trigger redirect
+    setTimeout(() => {
+      window.location.reload();
+    }, 100);
   };
 
   const logout = () => {

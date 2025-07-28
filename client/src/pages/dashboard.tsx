@@ -10,6 +10,7 @@ import Weather from '@/components/dashboard/Weather';
 import Alerts from '@/components/dashboard/Alerts';
 import Users from '@/components/dashboard/Users';
 import Settings from '@/components/dashboard/Settings';
+import Reports from '@/components/dashboard/Reports';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -23,6 +24,7 @@ export default function Dashboard() {
     monitoring: { title: 'Live Monitoring', subtitle: 'Real-time performance data' },
     weather: { title: 'Weather Monitoring', subtitle: 'Environmental data from sensors' },
     alerts: { title: 'Smart Alerts', subtitle: 'System health and performance issues' },
+    reports: { title: 'Reports & Analytics', subtitle: 'Generate comprehensive PDF and Excel reports' },
     users: { title: 'User Management', subtitle: 'Manage system users and permissions' },
     settings: { title: 'System Settings', subtitle: 'Configure system parameters' }
   };
@@ -39,6 +41,8 @@ export default function Dashboard() {
         return <Weather />;
       case 'alerts':
         return <Alerts />;
+      case 'reports':
+        return <Reports />;
       case 'users':
         return user?.role === 'admin' ? <Users /> : <Overview />;
       case 'settings':

@@ -228,6 +228,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin-only routes
+  // Reports endpoint
+  app.get('/api/reports', authenticateToken, async (req: any, res) => {
+    try {
+      const { plant, period, type } = req.query;
+      
+      // Mock report data - in production, this would fetch from analytics database
+      const mockReportData = {
+        totalEnergy: 1250.75 + Math.random() * 500,
+        avgDailyGeneration: 35.2 + Math.random() * 15,
+        peakPower: 48.5 + Math.random() * 10,
+        performanceRatio: 82.5 + Math.random() * 10,
+        availability: 98.2 + Math.random() * 1.5,
+        efficiency: 15.8 + Math.random() * 2,
+        co2Savings: 625.4 + Math.random() * 200,
+        dailyData: Array.from({ length: 30 }, (_, i) => ({
+          date: new Date(Date.now() - i * 24 * 60 * 60 * 1000).toISOString(),
+          energy: 30 + Math.random() * 25,
+          peakPower: 40 + Math.random() * 15,
+          performanceRatio: 75 + Math.random() * 20,
+          weatherScore: 7 + Math.random() * 3,
+          temperature: 25 + Math.random() * 10,
+          irradiance: 600 + Math.random() * 400
+        }))
+      };
+      
+      res.json(mockReportData);
+    } catch (error) {
+      console.error('Error generating report:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
   app.get('/api/admin/users', authenticateToken, requireAdmin, async (req: any, res) => {
     try {
       // In a real implementation, you'd fetch all users

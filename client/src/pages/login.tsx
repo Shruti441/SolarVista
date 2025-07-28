@@ -90,7 +90,7 @@ export default function Login() {
             
             <Button 
               type="submit" 
-              className="w-full hover:bg-blue-700"
+              className="w-full text-white hover:bg-blue-700"
               style={{ backgroundColor: 'hsl(var(--volttera-blue))' }}
               disabled={isLoading}
             >
