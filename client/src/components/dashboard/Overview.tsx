@@ -19,6 +19,8 @@ import PowerChart from '@/components/charts/PowerChart';
 import IrradianceChart from '@/components/charts/IrradianceChart';
 
 export default function Overview() {
+  console.log('Overview component rendering');
+  
   const { data: summary, isLoading } = useQuery({
     queryKey: ['/api/dashboard/summary'],
     queryFn: async () => {

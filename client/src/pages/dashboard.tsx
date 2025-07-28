@@ -19,6 +19,8 @@ import Profile from '@/components/dashboard/sections/Profile';
 export default function Dashboard() {
   const { user } = useAuth();
   const [location] = useLocation();
+  
+  console.log('Dashboard component rendering, location:', location, 'user:', user?.email);
 
   // Extract section from URL path and redirect to overview if at root
   const currentPath = location || '/';

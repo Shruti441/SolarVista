@@ -73,9 +73,11 @@ export default function Sidebar({ isOpen, setIsOpen, userRole }: SidebarProps) {
   const [location] = useLocation();
   const filteredNavigation = getNavigationForRole(userRole);
 
+  console.log('Sidebar rendering with userRole:', userRole, 'isOpen:', isOpen);
+
   return (
-    <>
-      {/* Mobile overlay */}
+    <div className="h-full w-full bg-white">
+      {/* Mobile overlay - only show when mobile sidebar is open */}
       {isOpen && (
         <div 
           className="fixed inset-0 z-40 bg-black/50 lg:hidden"
@@ -83,10 +85,11 @@ export default function Sidebar({ isOpen, setIsOpen, userRole }: SidebarProps) {
         />
       )}
       
-      {/* Sidebar */}
+      {/* Sidebar content */}
       <div className={cn(
-        "fixed left-0 top-0 z-50 h-full w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0",
-        isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        "h-full w-full bg-white shadow-lg lg:block",
+        "lg:relative lg:translate-x-0",
+        isOpen ? "fixed inset-y-0 left-0 z-50 lg:static" : "hidden lg:block"
       )}>
         <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200">
           <div className="flex items-center space-x-3">
@@ -130,6 +133,6 @@ export default function Sidebar({ isOpen, setIsOpen, userRole }: SidebarProps) {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
