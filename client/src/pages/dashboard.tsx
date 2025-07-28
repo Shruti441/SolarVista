@@ -20,10 +20,8 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [location] = useLocation();
   
-  console.log('Dashboard component rendering, location:', location, 'user:', user?.email);
-
   // Extract section from URL path and redirect to overview if at root
-  const currentPath = location || '/';
+  const currentPath = location || '/dashboard/overview';
   const pathParts = currentPath.split('/');
   const section = pathParts[2] || 'overview';
   const subsection = pathParts[3] || null;

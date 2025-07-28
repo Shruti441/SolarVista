@@ -73,66 +73,97 @@ export default function Sidebar({ isOpen, setIsOpen, userRole }: SidebarProps) {
   const [location] = useLocation();
   const filteredNavigation = getNavigationForRole(userRole);
 
-  console.log('Sidebar rendering with userRole:', userRole, 'isOpen:', isOpen);
-
-  return (
-    <div className="h-full w-full bg-white">
-      {/* Mobile overlay - only show when mobile sidebar is open */}
-      {isOpen && (
+  if (isOpen) {
+    // Mobile sidebar overlay
+    return (
+      <>
         <div 
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-40"
           onClick={() => setIsOpen(false)}
         />
-      )}
-      
-      {/* Sidebar content */}
-      <div className={cn(
-        "h-full w-full bg-white shadow-lg lg:block",
-        "lg:relative lg:translate-x-0",
-        isOpen ? "fixed inset-y-0 left-0 z-50 lg:static" : "hidden lg:block"
-      )}>
-        <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg bg-white p-1">
-              <img src="/volttera-logo.jpeg" alt="Volttera Logo" className="w-8 h-8 object-contain rounded-lg" />
-            </div>
-            <span className="font-bold text-gray-900">Volttera Dashboard</span>
+        <div className="fixed inset-y-0 left-0 w-64 bg-white shadow-lg z-50">
+          <SidebarContent 
+            filteredNavigation={filteredNavigation}
+            location={location}
+            userRole={userRole}
+            showCloseButton={true}
+            onClose={() => setIsOpen(false)}
+          />
+        </div>
+      </>
+    );
+  }
+
+  // Desktop sidebar
+  return (
+    <div className="h-full w-full bg-white">
+      <SidebarContent 
+        filteredNavigation={filteredNavigation}
+        location={location}
+        userRole={userRole}
+        showCloseButton={false}
+        onClose={() => {}}
+      />
+    </div>
+  );
+}
+
+function SidebarContent({ 
+  filteredNavigation, 
+  location, 
+  userRole, 
+  showCloseButton, 
+  onClose 
+}: {
+  filteredNavigation: any[];
+  location: string;
+  userRole: string;
+  showCloseButton: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <>
+      <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200">
+        <div className="flex items-center space-x-3">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg bg-white p-1">
+            <img src="/volttera-logo.jpeg" alt="Volttera Logo" className="w-8 h-8 object-contain rounded-lg" />
           </div>
+          <span className="font-bold text-gray-900">Volttera Dashboard</span>
+        </div>
+        {showCloseButton && (
           <Button 
             variant="ghost" 
             size="sm" 
-            className="lg:hidden"
-            onClick={() => setIsOpen(false)}
+            onClick={onClose}
           >
             <X size={20} />
           </Button>
-        </div>
+        )}
+      </div>
+      
+      <div className="flex flex-col h-[calc(100vh-4rem)] overflow-y-auto">
+        <nav className="flex-1 p-4 space-y-2">
+          {filteredNavigation.map((item) => (
+            <NavigationItemComponent
+              key={item.id}
+              item={item}
+              currentPath={location}
+            />
+          ))}
+        </nav>
         
-        <div className="flex flex-col h-[calc(100vh-4rem)] overflow-y-auto">
-          <nav className="flex-1 p-4 space-y-2">
-            {filteredNavigation.map((item) => (
-              <NavigationItemComponent
-                key={item.id}
-                item={item}
-                currentPath={location}
-              />
-            ))}
-          </nav>
-          
-          {/* User role indicator */}
-          <div className="p-4 border-t border-gray-200">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <div className={cn(
-                "w-3 h-3 rounded-full",
-                userRole === 'super_admin' ? "bg-purple-500" : "bg-blue-500"
-              )} />
-              <span className="font-medium">
-                {userRole === 'super_admin' ? 'Super Admin' : 'Customer'} Access
-              </span>
-            </div>
+        <div className="p-4 border-t border-gray-200">
+          <div className="flex items-center gap-2 text-sm text-gray-600">
+            <div className={cn(
+              "w-3 h-3 rounded-full",
+              userRole === 'super_admin' ? "bg-purple-500" : "bg-blue-500"
+            )} />
+            <span className="font-medium">
+              {userRole === 'super_admin' ? 'Super Admin' : 'Customer'} Access
+            </span>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

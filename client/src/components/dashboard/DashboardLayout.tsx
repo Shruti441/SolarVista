@@ -15,52 +15,46 @@ export default function DashboardLayout({ children, title, subtitle }: Dashboard
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isConnected } = useWebSocket('/ws');
 
-  console.log('DashboardLayout rendering with user:', user?.email, 'role:', user?.role);
-
   if (!user) {
     return null;
   }
 
   return (
-    <div className="h-screen flex overflow-hidden bg-gray-50" style={{ position: 'relative' }}>
-      {/* Sidebar */}
-      <div className="flex-shrink-0 w-64 bg-white shadow-lg hidden lg:block">
-        <Sidebar 
-          isOpen={sidebarOpen}
-          setIsOpen={setSidebarOpen}
-          userRole={user.role === 'admin' ? 'super_admin' : 'customer'}
-        />
+    <div className="h-screen flex bg-gray-50">
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:flex lg:flex-shrink-0">
+        <div className="w-64 bg-white shadow-lg">
+          <Sidebar 
+            isOpen={false}
+            setIsOpen={setSidebarOpen}
+            userRole={user.role === 'admin' ? 'super_admin' : 'customer'}
+          />
+        </div>
       </div>
       
-      {/* Mobile Sidebar Overlay */}
+      {/* Mobile Sidebar */}
       {sidebarOpen && (
-        <div className="lg:hidden">
+        <div className="lg:hidden fixed inset-0 z-50">
           <Sidebar 
-            isOpen={sidebarOpen}
+            isOpen={true}
             setIsOpen={setSidebarOpen}
             userRole={user.role === 'admin' ? 'super_admin' : 'customer'}
           />
         </div>
       )}
       
-      {/* Main content area */}
-      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
-        {/* Header */}
-        <div className="flex-shrink-0">
-          <Header 
-            title={title}
-            subtitle={subtitle}
-            isConnected={isConnected}
-            setSidebarOpen={setSidebarOpen}
-            user={user}
-          />
-        </div>
+      {/* Main content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <Header 
+          title={title}
+          subtitle={subtitle}
+          isConnected={isConnected}
+          setSidebarOpen={setSidebarOpen}
+          user={user}
+        />
         
-        {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-6 bg-gray-50">
-          <div className="w-full">
-            {children}
-          </div>
+        <main className="flex-1 overflow-y-auto p-6">
+          {children}
         </main>
       </div>
     </div>

@@ -11,6 +11,8 @@ import NotFound from "@/pages/not-found";
 function Router() {
   const { user, isLoading } = useAuth();
 
+  console.log('Router rendering, user:', user?.email, 'isLoading:', isLoading);
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--solar-bg))' }}>
@@ -24,25 +26,12 @@ function Router() {
     );
   }
 
-  return (
-    <Switch>
-      {!user ? (
-        <>
-          <Route path="/" component={Login} />
-          <Route path="/login" component={Login} />
-          <Route component={Login} />
-        </>
-      ) : (
-        <>
-          <Route path="/dashboard" component={Dashboard} />
-          <Route path="/dashboard/:section" component={Dashboard} />
-          <Route path="/dashboard/:section/:subsection" component={Dashboard} />
-          <Route path="/" component={Dashboard} />
-          <Route component={Dashboard} />
-        </>
-      )}
-    </Switch>
-  );
+  // Use conditional rendering instead of Switch to prevent multiple route matching
+  if (!user) {
+    return <Login />;
+  }
+
+  return <Dashboard />;
 }
 
 function App() {

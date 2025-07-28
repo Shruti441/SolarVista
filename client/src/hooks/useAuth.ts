@@ -20,6 +20,8 @@ export function useAuth(): AuthState {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
+    
     const token = localStorage.getItem('volttera_token');
     if (token) {
       // Verify token and get user data
@@ -28,17 +30,30 @@ export function useAuth(): AuthState {
       })
         .then(async (res) => {
           const userData = await res.json();
-          setUser(userData);
+          if (isMounted) {
+            setUser(userData);
+          }
         })
         .catch(() => {
-          localStorage.removeItem('volttera_token');
+          if (isMounted) {
+            localStorage.removeItem('volttera_token');
+            setUser(null);
+          }
         })
         .finally(() => {
-          setIsLoading(false);
+          if (isMounted) {
+            setIsLoading(false);
+          }
         });
     } else {
-      setIsLoading(false);
+      if (isMounted) {
+        setIsLoading(false);
+      }
     }
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const login = async (email: string, password: string) => {
