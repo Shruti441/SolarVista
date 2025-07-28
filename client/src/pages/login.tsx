@@ -50,8 +50,8 @@ export default function Login() {
       <Card className="w-full max-w-md mx-4">
         <CardContent className="pt-6">
           <div className="text-center mb-8">
-            <div className="w-20 h-20 bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl">
-              <CloudSun className="text-white" size={36} />
+            <div className="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl bg-white p-2">
+              <img src="/volttera-logo.jpeg" alt="Volttera Logo" className="w-16 h-16 object-contain rounded-xl" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900">Volttera Dashboard</h1>
             <p className="text-gray-600 mt-2">Solar Monitoring System</p>

@@ -59,8 +59,8 @@ export default function Sidebar({
       )}>
         <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-800 rounded-xl flex items-center justify-center shadow-lg">
-              <CloudSun className="text-white" size={20} />
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg bg-white p-1">
+              <img src="/volttera-logo.jpeg" alt="Volttera Logo" className="w-8 h-8 object-contain rounded-lg" />
             </div>
             <span className="font-bold text-gray-900">Volttera Dashboard</span>
           </div>
