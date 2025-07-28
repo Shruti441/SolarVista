@@ -18,7 +18,14 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
   name: text("name").notNull(),
-  role: text("role").notNull().default("customer"), // 'admin' or 'customer'
+  role: text("role").notNull().default("customer"), // 'super_admin' or 'customer'
+  assignedPlants: varchar("assigned_plants").array().default([]), // Plant IDs for customers
+  phoneNumber: varchar("phone_number"),
+  company: varchar("company"),
+  address: text("address"),
+  profileImage: text("profile_image"),
+  lastLogin: timestamp("last_login"),
+  isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -96,6 +103,100 @@ export const historicalData = pgTable("historical_data", {
   avgEfficiency: decimal("avg_efficiency", { precision: 5, scale: 2 }).notNull(),
 });
 
+// Inverters table
+export const inverters = pgTable("inverters", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  plantId: varchar("plant_id").notNull().references(() => plants.id),
+  name: text("name").notNull(),
+  brand: text("brand").notNull(), // SMA, Fronius, SolarEdge, Huawei, etc.
+  model: text("model").notNull(),
+  capacity: decimal("capacity", { precision: 10, scale: 2 }).notNull(), // in kW
+  serialNumber: text("serial_number").unique(),
+  modbusAddress: integer("modbus_address"),
+  ipAddress: text("ip_address"),
+  status: text("status").notNull().default("online"), // 'online', 'offline', 'fault'
+  temperature: decimal("temperature", { precision: 5, scale: 2 }),
+  dcVoltage: decimal("dc_voltage", { precision: 8, scale: 2 }),
+  dcCurrent: decimal("dc_current", { precision: 8, scale: 2 }),
+  acVoltage: decimal("ac_voltage", { precision: 8, scale: 2 }),
+  acCurrent: decimal("ac_current", { precision: 8, scale: 2 }),
+  frequency: decimal("frequency", { precision: 5, scale: 2 }),
+  activePower: decimal("active_power", { precision: 10, scale: 2 }),
+  reactivePower: decimal("reactive_power", { precision: 10, scale: 2 }),
+  powerFactor: decimal("power_factor", { precision: 5, scale: 3 }),
+  efficiency: decimal("efficiency", { precision: 5, scale: 2 }),
+  totalEnergy: decimal("total_energy", { precision: 12, scale: 2 }),
+  dailyEnergy: decimal("daily_energy", { precision: 10, scale: 2 }),
+  lastUpdate: timestamp("last_update").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// System Configuration
+export const systemConfig = pgTable("system_config", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  key: text("key").notNull().unique(),
+  value: text("value").notNull(),
+  description: text("description"),
+  category: text("category").notNull(), // 'monitoring', 'alerts', 'weather', 'modbus'
+  dataType: text("data_type").notNull().default("string"), // 'string', 'number', 'boolean', 'json'
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Maintenance Records
+export const maintenanceRecords = pgTable("maintenance_records", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  plantId: varchar("plant_id").notNull().references(() => plants.id),
+  type: text("type").notNull(), // 'preventive', 'corrective', 'inspection'
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  technician: text("technician").notNull(),
+  status: text("status").notNull().default("scheduled"), // 'scheduled', 'in_progress', 'completed', 'cancelled'
+  scheduledDate: timestamp("scheduled_date").notNull(),
+  completedDate: timestamp("completed_date"),
+  cost: decimal("cost", { precision: 10, scale: 2 }),
+  notes: text("notes"),
+  attachments: jsonb("attachments"), // Array of file URLs
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Energy Storage Systems (Batteries)
+export const energyStorage = pgTable("energy_storage", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  plantId: varchar("plant_id").notNull().references(() => plants.id),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // 'lithium_ion', 'lead_acid', 'flow_battery'
+  capacity: decimal("capacity", { precision: 10, scale: 2 }).notNull(), // in kWh
+  maxChargePower: decimal("max_charge_power", { precision: 10, scale: 2 }),
+  maxDischargePower: decimal("max_discharge_power", { precision: 10, scale: 2 }),
+  soc: decimal("soc", { precision: 5, scale: 2 }), // State of Charge %
+  voltage: decimal("voltage", { precision: 8, scale: 2 }),
+  current: decimal("current", { precision: 8, scale: 2 }),
+  temperature: decimal("temperature", { precision: 5, scale: 2 }),
+  cycleCount: integer("cycle_count").default(0),
+  health: decimal("health", { precision: 5, scale: 2 }).default("100.0"), // Battery health %
+  status: text("status").notNull().default("standby"), // 'charging', 'discharging', 'standby', 'fault'
+  lastUpdate: timestamp("last_update").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Financial Data
+export const financialData = pgTable("financial_data", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  plantId: varchar("plant_id").notNull().references(() => plants.id),
+  month: integer("month").notNull(),
+  year: integer("year").notNull(),
+  energyProduced: decimal("energy_produced", { precision: 10, scale: 2 }).notNull(), // kWh
+  energyConsumed: decimal("energy_consumed", { precision: 10, scale: 2 }),
+  energySold: decimal("energy_sold", { precision: 10, scale: 2 }),
+  revenue: decimal("revenue", { precision: 10, scale: 2 }),
+  operatingCosts: decimal("operating_costs", { precision: 10, scale: 2 }),
+  maintenanceCosts: decimal("maintenance_costs", { precision: 10, scale: 2 }),
+  netProfit: decimal("net_profit", { precision: 10, scale: 2 }),
+  tariffRate: decimal("tariff_rate", { precision: 8, scale: 4 }), // per kWh
+  co2Avoided: decimal("co2_avoided", { precision: 10, scale: 3 }), // in tons
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   userPlants: many(userPlants),
@@ -166,6 +267,52 @@ export const insertPlantDataSchema = createInsertSchema(plantData).omit({
   timestamp: true,
 });
 
+export const insertInverterSchema = createInsertSchema(inverters).omit({
+  id: true,
+  lastUpdate: true,
+  createdAt: true,
+});
+
+export const insertMaintenanceRecordSchema = createInsertSchema(maintenanceRecords).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertEnergyStorageSchema = createInsertSchema(energyStorage).omit({
+  id: true,
+  lastUpdate: true,
+  createdAt: true,
+});
+
+export const insertFinancialDataSchema = createInsertSchema(financialData).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Types
+export type User = typeof users.$inferSelect;
+export type Plant = typeof plants.$inferSelect;
+export type PlantData = typeof plantData.$inferSelect;
+export type WeatherData = typeof weatherData.$inferSelect;
+export type Alert = typeof alerts.$inferSelect;
+export type Inverter = typeof inverters.$inferSelect;
+export type MaintenanceRecord = typeof maintenanceRecords.$inferSelect;
+export type EnergyStorage = typeof energyStorage.$inferSelect;
+export type FinancialData = typeof financialData.$inferSelect;
+export type SystemConfig = typeof systemConfig.$inferSelect;
+
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type InsertPlant = z.infer<typeof insertPlantSchema>;
+export type InsertPlantData = z.infer<typeof insertPlantDataSchema>;
+export type InsertInverter = z.infer<typeof insertInverterSchema>;
+export type InsertMaintenanceRecord = z.infer<typeof insertMaintenanceRecordSchema>;
+export type InsertEnergyStorage = z.infer<typeof insertEnergyStorageSchema>;
+export type InsertFinancialData = z.infer<typeof insertFinancialDataSchema>;
+export type InsertWeatherData = z.infer<typeof insertWeatherDataSchema>;
+export type InsertAlert = z.infer<typeof insertAlertSchema>;
+export type HistoricalData = typeof historicalData.$inferSelect;
+export type InsertHistoricalData = z.infer<typeof insertHistoricalDataSchema>;
+
 export const insertWeatherDataSchema = createInsertSchema(weatherData).omit({
   id: true,
   timestamp: true,
@@ -181,16 +328,4 @@ export const insertHistoricalDataSchema = createInsertSchema(historicalData).omi
   id: true,
 });
 
-// Types
-export type User = typeof users.$inferSelect;
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type Plant = typeof plants.$inferSelect;
-export type InsertPlant = z.infer<typeof insertPlantSchema>;
-export type PlantData = typeof plantData.$inferSelect;
-export type InsertPlantData = z.infer<typeof insertPlantDataSchema>;
-export type WeatherData = typeof weatherData.$inferSelect;
-export type InsertWeatherData = z.infer<typeof insertWeatherDataSchema>;
-export type Alert = typeof alerts.$inferSelect;
-export type InsertAlert = z.infer<typeof insertAlertSchema>;
-export type HistoricalData = typeof historicalData.$inferSelect;
-export type InsertHistoricalData = z.infer<typeof insertHistoricalDataSchema>;
+

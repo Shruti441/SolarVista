@@ -47,6 +47,8 @@ export default function Dashboard() {
         return user?.role === 'admin' ? <Users /> : <Overview />;
       case 'settings':
         return user?.role === 'admin' ? <Settings /> : <Overview />;
+      case 'reports':
+        return user?.role === 'admin' ? <Reports /> : <Overview />;
       default:
         return <Overview />;
     }
@@ -59,11 +61,9 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'hsl(var(--solar-bg))' }}>
       <Sidebar 
-        activeSection={activeSection}
-        setActiveSection={setActiveSection}
         isOpen={sidebarOpen}
         setIsOpen={setSidebarOpen}
-        userRole={user.role}
+        userRole={user.role === 'admin' ? 'super_admin' : 'customer'}
       />
       
       <div className="lg:ml-64">

@@ -1,47 +1,78 @@
-import { cn } from '@/lib/utils';
+import { useState } from 'react';
+import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { 
-  LayoutDashboard, 
-  Building2, 
-  Activity, 
-  Cloud, 
-  AlertTriangle,
-  FileText,
-  Users,
-  Settings,
-  CloudSun,
-  X
-} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { X, ChevronDown, ChevronRight } from 'lucide-react';
+import { navigationConfig, getNavigationForRole, type NavigationItem } from './NavigationConfig';
 
 interface SidebarProps {
-  activeSection: string;
-  setActiveSection: (section: string) => void;
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
-  userRole: 'admin' | 'customer';
+  userRole: 'super_admin' | 'customer';
 }
 
-const navItems = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'plants', label: 'Plants', icon: Building2 },
-  { id: 'monitoring', label: 'Monitoring', icon: Activity },
-  { id: 'weather', label: 'Weather', icon: Cloud },
-  { id: 'alerts', label: 'Alerts', icon: AlertTriangle },
-  { id: 'reports', label: 'Reports', icon: FileText },
-];
+interface NavigationItemComponentProps {
+  item: NavigationItem;
+  currentPath: string;
+  depth?: number;
+}
 
-const adminNavItems = [
-  { id: 'users', label: 'Users', icon: Users },
-  { id: 'settings', label: 'Settings', icon: Settings },
-];
+function NavigationItemComponent({ item, currentPath, depth = 0 }: NavigationItemComponentProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const hasChildren = item.children && item.children.length > 0;
+  const isActive = currentPath === item.path || currentPath.startsWith(item.path + '/');
+  const Icon = item.icon;
 
-export default function Sidebar({ 
-  activeSection, 
-  setActiveSection, 
-  isOpen, 
-  setIsOpen, 
-  userRole 
-}: SidebarProps) {
+  return (
+    <div className="mb-1">
+      <Link href={item.path}>
+        <Button
+          variant="ghost"
+          className={cn(
+            "w-full justify-start text-left h-10 px-3",
+            depth > 0 && "ml-4 w-[calc(100%-1rem)]",
+            isActive && "bg-blue-50 text-blue-700 border-r-2 border-blue-500",
+            !isActive && "text-gray-700 hover:bg-gray-50"
+          )}
+          onClick={(e) => {
+            if (hasChildren) {
+              e.preventDefault();
+              setIsExpanded(!isExpanded);
+            }
+          }}
+        >
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-3">
+              {Icon && <Icon size={18} />}
+              <span className="font-medium">{item.label}</span>
+            </div>
+            {hasChildren && (
+              isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />
+            )}
+          </div>
+        </Button>
+      </Link>
+
+      {hasChildren && isExpanded && (
+        <div className="mt-1 ml-2 border-l border-gray-200 pl-2">
+          {item.children?.map((child) => (
+            <NavigationItemComponent
+              key={child.id}
+              item={child}
+              currentPath={currentPath}
+              depth={depth + 1}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function Sidebar({ isOpen, setIsOpen, userRole }: SidebarProps) {
+  const [location] = useLocation();
+  const filteredNavigation = getNavigationForRole(userRole);
+
   return (
     <>
       {/* Mobile overlay */}
@@ -54,7 +85,7 @@ export default function Sidebar({
       
       {/* Sidebar */}
       <div className={cn(
-        "fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transform transition-transform duration-300 lg:translate-x-0",
+        "fixed left-0 top-0 z-50 h-full w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:z-auto",
         isOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200">
@@ -74,65 +105,30 @@ export default function Sidebar({
           </Button>
         </div>
         
-        <nav className="mt-6 px-4">
-          <div className="space-y-2">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeSection === item.id;
-              
-              return (
-                <Button
-                  key={item.id}
-                  variant="ghost"
-                  className={cn(
-                    "w-full justify-start transition-all duration-200",
-                    isActive ? "bg-blue-600 text-white hover:bg-blue-700 shadow-md" : "text-gray-700 hover:bg-blue-50 hover:text-blue-700"
-                  )}
-                  onClick={() => {
-                    setActiveSection(item.id);
-                    setIsOpen(false);
-                  }}
-                >
-                  <Icon className="mr-3" size={18} />
-                  {item.label}
-                  {item.id === 'alerts' && (
-                    <span className="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full">
-                      3
-                    </span>
-                  )}
-                </Button>
-              );
-            })}
-            
-            {userRole === 'admin' && (
-              <div className="pt-4 border-t border-gray-200 mt-4">
-                {adminNavItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeSection === item.id;
-                  
-                  return (
-                    <Button
-                      key={item.id}
-                      variant={isActive ? "default" : "ghost"}
-                      className={cn(
-                        "w-full justify-start",
-                        isActive && "text-white"
-                      )}
-                      style={isActive ? { backgroundColor: 'hsl(var(--volttera-blue))' } : {}}
-                      onClick={() => {
-                        setActiveSection(item.id);
-                        setIsOpen(false);
-                      }}
-                    >
-                      <Icon className="mr-3" size={18} />
-                      {item.label}
-                    </Button>
-                  );
-                })}
-              </div>
-            )}
+        <div className="flex flex-col h-[calc(100vh-4rem)] overflow-y-auto">
+          <nav className="flex-1 p-4 space-y-2">
+            {filteredNavigation.map((item) => (
+              <NavigationItemComponent
+                key={item.id}
+                item={item}
+                currentPath={location}
+              />
+            ))}
+          </nav>
+          
+          {/* User role indicator */}
+          <div className="p-4 border-t border-gray-200">
+            <div className="flex items-center gap-2 text-sm text-gray-600">
+              <div className={cn(
+                "w-3 h-3 rounded-full",
+                userRole === 'super_admin' ? "bg-purple-500" : "bg-blue-500"
+              )} />
+              <span className="font-medium">
+                {userRole === 'super_admin' ? 'Super Admin' : 'Customer'} Access
+              </span>
+            </div>
           </div>
-        </nav>
+        </div>
       </div>
     </>
   );
