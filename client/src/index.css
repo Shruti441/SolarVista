@@ -78,7 +78,20 @@
   }
   
   .solar-card {
-    @apply bg-card border border-border rounded-xl shadow-sm;
+    @apply bg-card border border-border rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:border-blue-200;
+  }
+  
+  .modern-card {
+    @apply bg-gradient-to-br from-white to-gray-50 border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl;
+  }
+  
+  .metric-card {
+    @apply bg-gradient-to-br from-blue-50 to-white border border-blue-200 hover:shadow-lg transition-all duration-300 rounded-xl;
+  }
+  
+  .glass-effect {
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.9);
   }
   
   .kpi-card {

@@ -50,11 +50,11 @@ export default function Login() {
       <Card className="w-full max-w-md mx-4">
         <CardContent className="pt-6">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: 'hsl(var(--volttera-blue))' }}>
-              <CloudSun className="text-white text-2xl" size={32} />
+            <div className="w-20 h-20 bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl">
+              <CloudSun className="text-white" size={36} />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">Volttera RMS</h1>
-            <p className="text-gray-600 mt-2">Remote Monitoring System</p>
+            <h1 className="text-2xl font-bold text-gray-900">Volttera Dashboard</h1>
+            <p className="text-gray-600 mt-2">Solar Monitoring System</p>
           </div>
           
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -90,8 +90,7 @@ export default function Login() {
             
             <Button 
               type="submit" 
-              className="w-full text-white hover:bg-blue-700"
-              style={{ backgroundColor: 'hsl(var(--volttera-blue))' }}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
               disabled={isLoading}
             >
               {isLoading ? 'Signing In...' : 'Sign In'}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
-import { Menu, ChevronDown, User, Settings as SettingsIcon, LogOut } from 'lucide-react';
+import { Menu, ChevronDown, User, Settings as SettingsIcon, LogOut, CloudSun } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,9 +47,14 @@ export default function Header({
           >
             <Menu size={20} />
           </Button>
-          <div>
-            <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
-            <p className="text-sm text-gray-600">{subtitle}</p>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-800 rounded-xl flex items-center justify-center shadow-lg">
+              <CloudSun className="text-white" size={20} />
+            </div>
+            <div>
+              <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
+              <p className="text-sm text-gray-600">{subtitle}</p>
+            </div>
           </div>
         </div>
         

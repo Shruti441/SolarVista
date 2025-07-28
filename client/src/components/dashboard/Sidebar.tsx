@@ -59,10 +59,10 @@ export default function Sidebar({
       )}>
         <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--volttera-blue))' }}>
-              <CloudSun className="text-white" size={18} />
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-800 rounded-xl flex items-center justify-center shadow-lg">
+              <CloudSun className="text-white" size={20} />
             </div>
-            <span className="font-bold text-gray-900">Volttera RMS</span>
+            <span className="font-bold text-gray-900">Volttera Dashboard</span>
           </div>
           <Button 
             variant="ghost" 
@@ -83,12 +83,11 @@ export default function Sidebar({
               return (
                 <Button
                   key={item.id}
-                  variant={isActive ? "default" : "ghost"}
+                  variant="ghost"
                   className={cn(
-                    "w-full justify-start",
-                    isActive && "text-white"
+                    "w-full justify-start transition-all duration-200",
+                    isActive ? "bg-blue-600 text-white hover:bg-blue-700 shadow-md" : "text-gray-700 hover:bg-blue-50 hover:text-blue-700"
                   )}
-                  style={isActive ? { backgroundColor: 'hsl(var(--volttera-blue))' } : {}}
                   onClick={() => {
                     setActiveSection(item.id);
                     setIsOpen(false);

@@ -122,35 +122,37 @@ export default function Overview() {
         {kpiCards.map((kpi, index) => {
           const Icon = kpi.icon;
           return (
-            <Card key={index} className="solar-card">
+            <Card key={index} className="metric-card">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">{kpi.title}</p>
-                    <p className="text-2xl font-bold text-gray-900 mt-1">{kpi.value}</p>
-                    <div className="flex items-center mt-2">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg">
+                        <Icon size={20} className="text-white" />
+                      </div>
+                      <p className="text-sm font-semibold text-gray-700">{kpi.title}</p>
+                    </div>
+                    <p className="text-3xl font-bold text-gray-900 mb-3">{kpi.value}</p>
+                    <div className="flex items-center">
                       {kpi.trend === 'up' && (
-                        <div className="flex items-center text-volttera-green text-sm">
-                          <ArrowUp size={16} className="mr-1" />
-                          {kpi.change}
+                        <div className="flex items-center gap-1 px-3 py-1 bg-green-100 rounded-full">
+                          <ArrowUp size={14} className="text-green-600" />
+                          <span className="text-xs font-medium text-green-600">{kpi.change}</span>
                         </div>
                       )}
                       {kpi.trend === 'down' && (
-                        <div className="flex items-center text-red-500 text-sm">
-                          <ArrowDown size={16} className="mr-1" />
-                          {kpi.change}
+                        <div className="flex items-center gap-1 px-3 py-1 bg-red-100 rounded-full">
+                          <ArrowDown size={14} className="text-red-600" />
+                          <span className="text-xs font-medium text-red-600">{kpi.change}</span>
                         </div>
                       )}
                       {kpi.trend === 'neutral' && (
-                        <div className="flex items-center text-volttera-green text-sm">
-                          <Leaf size={16} className="mr-1" />
-                          {kpi.change}
+                        <div className="flex items-center gap-1 px-3 py-1 bg-blue-100 rounded-full">
+                          <Leaf size={14} className="text-blue-600" />
+                          <span className="text-xs font-medium text-blue-600">{kpi.change}</span>
                         </div>
                       )}
                     </div>
-                  </div>
-                  <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${getColorClasses(kpi.color)}`}>
-                    <Icon size={24} />
                   </div>
                 </div>
               </CardContent>
