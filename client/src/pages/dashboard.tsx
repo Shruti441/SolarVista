@@ -109,14 +109,14 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'hsl(var(--solar-bg))' }}>
+    <div className="h-screen flex overflow-hidden" style={{ backgroundColor: 'hsl(var(--solar-bg))' }}>
       <Sidebar 
         isOpen={sidebarOpen}
         setIsOpen={setSidebarOpen}
         userRole={user.role === 'admin' ? 'super_admin' : 'customer'}
       />
       
-      <div className="lg:ml-64">
+      <div className="flex-1 flex flex-col overflow-hidden">
         <Header 
           title={sectionTitles[section as keyof typeof sectionTitles]?.title || 'Dashboard'}
           subtitle={sectionTitles[section as keyof typeof sectionTitles]?.subtitle || ''}
@@ -125,7 +125,7 @@ export default function Dashboard() {
           user={user}
         />
         
-        <main className="p-6">
+        <main className="flex-1 overflow-y-auto p-6">
           {renderSection()}
         </main>
       </div>

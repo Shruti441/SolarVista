@@ -34,11 +34,10 @@ function Router() {
         </>
       ) : (
         <>
-          <Route path="/" component={Dashboard} />
           <Route path="/dashboard" component={Dashboard} />
           <Route path="/dashboard/:section" component={Dashboard} />
           <Route path="/dashboard/:section/:subsection" component={Dashboard} />
-          <Route path="/login" component={Dashboard} />
+          <Route path="/" component={Dashboard} />
           <Route component={Dashboard} />
         </>
       )}
