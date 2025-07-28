@@ -33,7 +33,7 @@ export default function Dashboard() {
 
   // Redirect to dashboard/overview if at root path
   React.useEffect(() => {
-    if (currentPath === '/' || currentPath === '/dashboard') {
+    if (currentPath === '/' || currentPath === '/dashboard' || currentPath === '/login') {
       window.location.replace('/dashboard/overview');
     }
   }, [currentPath]);

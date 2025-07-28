@@ -27,16 +27,21 @@ function Router() {
   return (
     <Switch>
       {!user ? (
-        <Route path="/" component={Login} />
+        <>
+          <Route path="/" component={Login} />
+          <Route path="/login" component={Login} />
+          <Route component={Login} />
+        </>
       ) : (
         <>
           <Route path="/" component={Dashboard} />
           <Route path="/dashboard" component={Dashboard} />
           <Route path="/dashboard/:section" component={Dashboard} />
           <Route path="/dashboard/:section/:subsection" component={Dashboard} />
+          <Route path="/login" component={Dashboard} />
+          <Route component={Dashboard} />
         </>
       )}
-      <Route component={NotFound} />
     </Switch>
   );
 }
