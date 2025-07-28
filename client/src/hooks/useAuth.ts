@@ -48,10 +48,9 @@ export function useAuth(): AuthState {
     localStorage.setItem('volttera_token', data.token);
     setUser(data.user);
     
-    // Redirect to dashboard after successful login
-    setTimeout(() => {
-      window.location.href = '/dashboard/overview';
-    }, 100);
+    // Use history API instead of location.href to prevent page reload
+    window.history.pushState(null, '', '/dashboard/overview');
+    window.location.reload();
   };
 
   const logout = () => {

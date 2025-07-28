@@ -1,10 +1,7 @@
-import { useState, useEffect } from 'react';
-import * as React from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { useAuth } from '@/hooks/useAuth';
-import { useWebSocket } from '@/hooks/useWebSocket';
-import Sidebar from '@/components/dashboard/Sidebar';
-import Header from '@/components/dashboard/Header';
+import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import Overview from '@/components/dashboard/Overview';
 import Plants from '@/components/dashboard/Plants';
 import Monitoring from '@/components/dashboard/Monitoring';
@@ -22,8 +19,6 @@ import Profile from '@/components/dashboard/sections/Profile';
 export default function Dashboard() {
   const { user } = useAuth();
   const [location] = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { isConnected } = useWebSocket('/ws');
 
   // Extract section from URL path and redirect to overview if at root
   const currentPath = location || '/';
@@ -32,9 +27,9 @@ export default function Dashboard() {
   const subsection = pathParts[3] || null;
 
   // Redirect to dashboard/overview if at root path
-  React.useEffect(() => {
+  useEffect(() => {
     if (currentPath === '/' || currentPath === '/dashboard' || currentPath === '/login') {
-      window.location.replace('/dashboard/overview');
+      window.history.replaceState(null, '', '/dashboard/overview');
     }
   }, [currentPath]);
 
@@ -104,31 +99,18 @@ export default function Dashboard() {
     }
   };
 
+  const sectionInfo = sectionTitles[section as keyof typeof sectionTitles] || { 
+    title: 'Dashboard', 
+    subtitle: '' 
+  };
+
   if (!user) {
     return null;
   }
 
   return (
-    <div className="h-screen flex overflow-hidden" style={{ backgroundColor: 'hsl(var(--solar-bg))' }}>
-      <Sidebar 
-        isOpen={sidebarOpen}
-        setIsOpen={setSidebarOpen}
-        userRole={user.role === 'admin' ? 'super_admin' : 'customer'}
-      />
-      
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <Header 
-          title={sectionTitles[section as keyof typeof sectionTitles]?.title || 'Dashboard'}
-          subtitle={sectionTitles[section as keyof typeof sectionTitles]?.subtitle || ''}
-          isConnected={isConnected}
-          setSidebarOpen={setSidebarOpen}
-          user={user}
-        />
-        
-        <main className="flex-1 overflow-y-auto p-6">
-          {renderSection()}
-        </main>
-      </div>
-    </div>
+    <DashboardLayout title={sectionInfo.title} subtitle={sectionInfo.subtitle}>
+      {renderSection()}
+    </DashboardLayout>
   );
 }
