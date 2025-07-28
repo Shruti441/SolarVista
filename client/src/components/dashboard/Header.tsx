@@ -80,18 +80,45 @@ export default function Header({
                 <ChevronDown size={16} />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem className="flex items-center cursor-pointer">
-                <User className="mr-3" size={16} />
-                Profile
+            <DropdownMenuContent align="end" className="w-64 shadow-lg border-0 rounded-xl">
+              <div className="p-3 border-b border-gray-100">
+                <p className="font-medium text-gray-900">{user.name}</p>
+                <p className="text-sm text-gray-500">{user.email}</p>
+                <p className="text-xs text-blue-600 font-medium mt-1">
+                  {user.role === 'admin' ? 'Super Administrator' : 'Customer Account'}
+                </p>
+              </div>
+              <DropdownMenuItem 
+                className="flex items-center cursor-pointer hover:bg-blue-50 rounded-lg m-2 p-3"
+                onClick={() => window.location.href = '/dashboard/profile'}
+              >
+                <User className="mr-3 text-blue-600" size={16} />
+                <div>
+                  <p className="font-medium">Profile</p>
+                  <p className="text-xs text-gray-500">Manage your account</p>
+                </div>
               </DropdownMenuItem>
-              <DropdownMenuItem className="flex items-center cursor-pointer">
-                <SettingsIcon className="mr-3" size={16} />
-                Settings
-              </DropdownMenuItem>
-              <DropdownMenuItem className="flex items-center cursor-pointer" onClick={logout}>
+              {user.role === 'admin' && (
+                <DropdownMenuItem 
+                  className="flex items-center cursor-pointer hover:bg-green-50 rounded-lg m-2 p-3"
+                  onClick={() => window.location.href = '/dashboard/settings'}
+                >
+                  <SettingsIcon className="mr-3 text-green-600" size={16} />
+                  <div>
+                    <p className="font-medium">Settings</p>
+                    <p className="text-xs text-gray-500">System configuration</p>
+                  </div>
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem 
+                className="flex items-center cursor-pointer hover:bg-red-50 rounded-lg m-2 p-3 text-red-600"
+                onClick={logout}
+              >
                 <LogOut className="mr-3" size={16} />
-                Logout
+                <div>
+                  <p className="font-medium">Sign Out</p>
+                  <p className="text-xs text-red-500">End your session</p>
+                </div>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

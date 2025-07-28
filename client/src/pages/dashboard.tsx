@@ -17,6 +17,7 @@ import EnergyStorage from '@/components/dashboard/sections/EnergyStorage';
 import Maintenance from '@/components/dashboard/sections/Maintenance';
 import Financial from '@/components/dashboard/sections/Financial';
 import DataLoggers from '@/components/dashboard/sections/DataLoggers';
+import Profile from '@/components/dashboard/sections/Profile';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -49,16 +50,28 @@ export default function Dashboard() {
     'data-loggers': { title: 'Data Loggers', subtitle: 'Modbus and communication management' },
     reports: { title: 'Reports & Analytics', subtitle: 'Generate comprehensive PDF and Excel reports' },
     users: { title: 'User Management', subtitle: 'Manage system users and permissions' },
-    settings: { title: 'System Settings', subtitle: 'Configure system parameters' }
+    settings: { title: 'System Settings', subtitle: 'Configure system parameters' },
+    profile: { title: 'User Profile', subtitle: 'Manage your account settings' }
   };
 
   const renderSection = () => {
-    // Admin-only sections check
-    const isAdminSection = ['reports', 'users', 'settings', 'financial', 'data-loggers'].includes(section);
-    if (isAdminSection && user?.role !== 'admin') {
-      return <Overview />;
+    // Customer role - restricted access to basic sections only
+    if (user?.role !== 'admin') {
+      switch (section) {
+        case 'overview':
+          return <Overview />;
+        case 'plants':
+          return <Plants />; // Will show only customer's assigned plants
+        case 'monitoring':
+          return <Monitoring />; // Basic monitoring for customer's plants only
+        case 'alerts':
+          return <Alerts />; // Alerts for customer's plants only
+        default:
+          return <Overview />; // Redirect any other access to overview
+      }
     }
 
+    // Super Admin role - full access
     switch (section) {
       case 'overview':
         return <Overview />;
@@ -84,6 +97,8 @@ export default function Dashboard() {
         return <Users />;
       case 'settings':
         return <Settings />;
+      case 'profile':
+        return <Profile />;
       default:
         return <Overview />;
     }
