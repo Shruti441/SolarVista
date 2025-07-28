@@ -1,0 +1,227 @@
+import { 
+  users, 
+  plants, 
+  userPlants,
+  plantData,
+  weatherData,
+  alerts,
+  historicalData,
+  type User, 
+  type InsertUser,
+  type Plant,
+  type InsertPlant,
+  type PlantData,
+  type InsertPlantData,
+  type WeatherData,
+  type InsertWeatherData,
+  type Alert,
+  type InsertAlert,
+  type HistoricalData,
+  type InsertHistoricalData
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, and, gte, lte } from "drizzle-orm";
+
+export interface IStorage {
+  // User operations
+  getUser(id: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
+  // Plant operations
+  getPlants(): Promise<Plant[]>;
+  getUserPlants(userId: string): Promise<Plant[]>;
+  getPlant(id: string): Promise<Plant | undefined>;
+  createPlant(plant: InsertPlant): Promise<Plant>;
+  updatePlant(id: string, updates: Partial<InsertPlant>): Promise<Plant>;
+  
+  // Plant data operations
+  getLatestPlantData(plantId: string): Promise<PlantData | undefined>;
+  createPlantData(data: InsertPlantData): Promise<PlantData>;
+  getPlantDataHistory(plantId: string, hours: number): Promise<PlantData[]>;
+  
+  // Weather data operations
+  getLatestWeatherData(plantId: string): Promise<WeatherData | undefined>;
+  createWeatherData(data: InsertWeatherData): Promise<WeatherData>;
+  getWeatherDataHistory(plantId: string, hours: number): Promise<WeatherData[]>;
+  
+  // Alert operations
+  getActiveAlerts(): Promise<Alert[]>;
+  getPlantAlerts(plantId: string): Promise<Alert[]>;
+  createAlert(alert: InsertAlert): Promise<Alert>;
+  resolveAlert(id: string): Promise<Alert>;
+  
+  // Historical data operations
+  getHistoricalData(plantId: string, days: number): Promise<HistoricalData[]>;
+  createHistoricalData(data: InsertHistoricalData): Promise<HistoricalData>;
+  
+  // User plant access
+  assignUserToPlant(userId: string, plantId: string): Promise<void>;
+}
+
+export class DatabaseStorage implements IStorage {
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
+  async getPlants(): Promise<Plant[]> {
+    return await db.select().from(plants);
+  }
+
+  async getUserPlants(userId: string): Promise<Plant[]> {
+    const result = await db
+      .select({
+        id: plants.id,
+        name: plants.name,
+        capacity: plants.capacity,
+        location: plants.location,
+        status: plants.status,
+        efficiency: plants.efficiency,
+        imageUrl: plants.imageUrl,
+        createdAt: plants.createdAt,
+        updatedAt: plants.updatedAt,
+      })
+      .from(plants)
+      .innerJoin(userPlants, eq(plants.id, userPlants.plantId))
+      .where(eq(userPlants.userId, userId));
+    
+    return result;
+  }
+
+  async getPlant(id: string): Promise<Plant | undefined> {
+    const [plant] = await db.select().from(plants).where(eq(plants.id, id));
+    return plant;
+  }
+
+  async createPlant(insertPlant: InsertPlant): Promise<Plant> {
+    const [plant] = await db.insert(plants).values(insertPlant).returning();
+    return plant;
+  }
+
+  async updatePlant(id: string, updates: Partial<InsertPlant>): Promise<Plant> {
+    const [plant] = await db
+      .update(plants)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(plants.id, id))
+      .returning();
+    return plant;
+  }
+
+  async getLatestPlantData(plantId: string): Promise<PlantData | undefined> {
+    const [data] = await db
+      .select()
+      .from(plantData)
+      .where(eq(plantData.plantId, plantId))
+      .orderBy(desc(plantData.timestamp))
+      .limit(1);
+    return data;
+  }
+
+  async createPlantData(data: InsertPlantData): Promise<PlantData> {
+    const [plantDataResult] = await db.insert(plantData).values(data).returning();
+    return plantDataResult;
+  }
+
+  async getPlantDataHistory(plantId: string, hours: number): Promise<PlantData[]> {
+    const since = new Date(Date.now() - hours * 60 * 60 * 1000);
+    return await db
+      .select()
+      .from(plantData)
+      .where(and(
+        eq(plantData.plantId, plantId),
+        gte(plantData.timestamp, since)
+      ))
+      .orderBy(plantData.timestamp);
+  }
+
+  async getLatestWeatherData(plantId: string): Promise<WeatherData | undefined> {
+    const [data] = await db
+      .select()
+      .from(weatherData)
+      .where(eq(weatherData.plantId, plantId))
+      .orderBy(desc(weatherData.timestamp))
+      .limit(1);
+    return data;
+  }
+
+  async createWeatherData(data: InsertWeatherData): Promise<WeatherData> {
+    const [weatherDataResult] = await db.insert(weatherData).values(data).returning();
+    return weatherDataResult;
+  }
+
+  async getWeatherDataHistory(plantId: string, hours: number): Promise<WeatherData[]> {
+    const since = new Date(Date.now() - hours * 60 * 60 * 1000);
+    return await db
+      .select()
+      .from(weatherData)
+      .where(and(
+        eq(weatherData.plantId, plantId),
+        gte(weatherData.timestamp, since)
+      ))
+      .orderBy(weatherData.timestamp);
+  }
+
+  async getActiveAlerts(): Promise<Alert[]> {
+    return await db
+      .select()
+      .from(alerts)
+      .where(eq(alerts.status, "active"))
+      .orderBy(desc(alerts.createdAt));
+  }
+
+  async getPlantAlerts(plantId: string): Promise<Alert[]> {
+    return await db
+      .select()
+      .from(alerts)
+      .where(eq(alerts.plantId, plantId))
+      .orderBy(desc(alerts.createdAt));
+  }
+
+  async createAlert(alert: InsertAlert): Promise<Alert> {
+    const [alertResult] = await db.insert(alerts).values(alert).returning();
+    return alertResult;
+  }
+
+  async resolveAlert(id: string): Promise<Alert> {
+    const [alert] = await db
+      .update(alerts)
+      .set({ status: "resolved", resolvedAt: new Date() })
+      .where(eq(alerts.id, id))
+      .returning();
+    return alert;
+  }
+
+  async getHistoricalData(plantId: string, days: number): Promise<HistoricalData[]> {
+    const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    return await db
+      .select()
+      .from(historicalData)
+      .where(and(
+        eq(historicalData.plantId, plantId),
+        gte(historicalData.date, since)
+      ))
+      .orderBy(historicalData.date);
+  }
+
+  async createHistoricalData(data: InsertHistoricalData): Promise<HistoricalData> {
+    const [histData] = await db.insert(historicalData).values(data).returning();
+    return histData;
+  }
+
+  async assignUserToPlant(userId: string, plantId: string): Promise<void> {
+    await db.insert(userPlants).values({ userId, plantId });
+  }
+}
+
+export const storage = new DatabaseStorage();

@@ -1,0 +1,514 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
+import { storage } from "./storage";
+import { insertUserSchema, insertPlantSchema, insertAlertSchema } from "@shared/schema";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+
+const JWT_SECRET = process.env.JWT_SECRET || "volttera-rms-secret-key";
+
+// Middleware to verify JWT token
+const authenticateToken = (req: any, res: any, next: any) => {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+
+  if (!token) {
+    return res.status(401).json({ message: 'Access token required' });
+  }
+
+  jwt.verify(token, JWT_SECRET, (err: any, user: any) => {
+    if (err) {
+      return res.status(403).json({ message: 'Invalid token' });
+    }
+    req.user = user;
+    next();
+  });
+};
+
+// Admin middleware
+const requireAdmin = (req: any, res: any, next: any) => {
+  if (req.user?.role !== 'admin') {
+    return res.status(403).json({ message: 'Admin access required' });
+  }
+  next();
+};
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Initialize default users and plants
+  await initializeDefaultData();
+
+  // Authentication routes
+  app.post('/api/auth/login', async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: 'Email and password required' });
+      }
+
+      const user = await storage.getUserByEmail(email.toLowerCase());
+      if (!user) {
+        return res.status(401).json({ message: 'Invalid credentials' });
+      }
+
+      const isValidPassword = await bcrypt.compare(password, user.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: 'Invalid credentials' });
+      }
+
+      const token = jwt.sign(
+        { id: user.id, email: user.email, role: user.role },
+        JWT_SECRET,
+        { expiresIn: '24h' }
+      );
+
+      res.json({
+        token,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role
+        }
+      });
+    } catch (error) {
+      console.error('Login error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/auth/me', authenticateToken, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.id);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      res.json({
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role
+      });
+    } catch (error) {
+      console.error('Get user error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Plant routes
+  app.get('/api/plants', authenticateToken, async (req: any, res) => {
+    try {
+      let plants;
+      if (req.user.role === 'admin') {
+        plants = await storage.getPlants();
+      } else {
+        plants = await storage.getUserPlants(req.user.id);
+      }
+
+      // Get latest data for each plant
+      const plantsWithData = await Promise.all(
+        plants.map(async (plant) => {
+          const latestData = await storage.getLatestPlantData(plant.id);
+          const weatherData = await storage.getLatestWeatherData(plant.id);
+          const alerts = await storage.getPlantAlerts(plant.id);
+          const activeAlerts = alerts.filter(alert => alert.status === 'active');
+
+          return {
+            ...plant,
+            latestData,
+            weatherData,
+            alertCount: activeAlerts.length
+          };
+        })
+      );
+
+      res.json(plantsWithData);
+    } catch (error) {
+      console.error('Get plants error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/plants/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const plant = await storage.getPlant(req.params.id);
+      if (!plant) {
+        return res.status(404).json({ message: 'Plant not found' });
+      }
+
+      // Check if user has access to this plant
+      if (req.user.role !== 'admin') {
+        const userPlants = await storage.getUserPlants(req.user.id);
+        const hasAccess = userPlants.some(p => p.id === plant.id);
+        if (!hasAccess) {
+          return res.status(403).json({ message: 'Access denied' });
+        }
+      }
+
+      const latestData = await storage.getLatestPlantData(plant.id);
+      const weatherData = await storage.getLatestWeatherData(plant.id);
+
+      res.json({
+        ...plant,
+        latestData,
+        weatherData
+      });
+    } catch (error) {
+      console.error('Get plant error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Plant data routes
+  app.get('/api/plants/:id/data/history', authenticateToken, async (req: any, res) => {
+    try {
+      const { hours = 24 } = req.query;
+      const data = await storage.getPlantDataHistory(req.params.id, parseInt(hours as string));
+      res.json(data);
+    } catch (error) {
+      console.error('Get plant data history error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/plants/:id/weather/history', authenticateToken, async (req: any, res) => {
+    try {
+      const { hours = 24 } = req.query;
+      const data = await storage.getWeatherDataHistory(req.params.id, parseInt(hours as string));
+      res.json(data);
+    } catch (error) {
+      console.error('Get weather data history error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/plants/:id/historical', authenticateToken, async (req: any, res) => {
+    try {
+      const { days = 7 } = req.query;
+      const data = await storage.getHistoricalData(req.params.id, parseInt(days as string));
+      res.json(data);
+    } catch (error) {
+      console.error('Get historical data error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Alert routes
+  app.get('/api/alerts', authenticateToken, async (req: any, res) => {
+    try {
+      const alerts = await storage.getActiveAlerts();
+      
+      // Filter alerts based on user role
+      if (req.user.role !== 'admin') {
+        const userPlants = await storage.getUserPlants(req.user.id);
+        const userPlantIds = userPlants.map(p => p.id);
+        const filteredAlerts = alerts.filter(alert => 
+          userPlantIds.includes(alert.plantId)
+        );
+        return res.json(filteredAlerts);
+      }
+
+      res.json(alerts);
+    } catch (error) {
+      console.error('Get alerts error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/alerts/:id/resolve', authenticateToken, async (req: any, res) => {
+    try {
+      const alert = await storage.resolveAlert(req.params.id);
+      res.json(alert);
+    } catch (error) {
+      console.error('Resolve alert error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Admin-only routes
+  app.get('/api/admin/users', authenticateToken, requireAdmin, async (req: any, res) => {
+    try {
+      // In a real implementation, you'd fetch all users
+      res.json([
+        {
+          id: 'admin-user',
+          name: 'Admin User',
+          email: 'admin@volttera.in',
+          role: 'admin',
+          lastLogin: new Date(),
+          status: 'active'
+        },
+        {
+          id: 'customer-user',
+          name: 'Customer User',
+          email: 'customer@volttera.in',
+          role: 'customer',
+          lastLogin: new Date(Date.now() - 2 * 60 * 60 * 1000),
+          status: 'active'
+        }
+      ]);
+    } catch (error) {
+      console.error('Get users error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Dashboard summary
+  app.get('/api/dashboard/summary', authenticateToken, async (req: any, res) => {
+    try {
+      let plants;
+      if (req.user.role === 'admin') {
+        plants = await storage.getPlants();
+      } else {
+        plants = await storage.getUserPlants(req.user.id);
+      }
+
+      const summary = await Promise.all(
+        plants.map(async (plant) => {
+          const latestData = await storage.getLatestPlantData(plant.id);
+          return latestData;
+        })
+      );
+
+      const totalCurrentPower = summary.reduce((sum, data) => {
+        return sum + (data ? parseFloat(data.currentPower.toString()) : 0);
+      }, 0);
+
+      const totalDailyEnergy = summary.reduce((sum, data) => {
+        return sum + (data ? parseFloat(data.dailyEnergy.toString()) : 0);
+      }, 0);
+
+      const avgPerformanceRatio = summary.reduce((sum, data) => {
+        return sum + (data ? parseFloat(data.performanceRatio.toString()) : 0);
+      }, 0) / summary.length;
+
+      const totalCo2Savings = summary.reduce((sum, data) => {
+        return sum + (data ? parseFloat(data.co2Savings.toString()) : 0);
+      }, 0);
+
+      const alerts = await storage.getActiveAlerts();
+      const alertsByType = alerts.reduce((acc, alert) => {
+        acc[alert.type] = (acc[alert.type] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+
+      res.json({
+        totalCurrentPower,
+        totalDailyEnergy,
+        avgPerformanceRatio,
+        totalCo2Savings,
+        activePlants: plants.filter(p => p.status === 'online').length,
+        totalPlants: plants.length,
+        alerts: alertsByType
+      });
+    } catch (error) {
+      console.error('Get dashboard summary error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  const httpServer = createServer(app);
+
+  // WebSocket server for real-time updates
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+
+  wss.on('connection', (ws) => {
+    console.log('WebSocket client connected');
+
+    // Send initial data
+    ws.send(JSON.stringify({ type: 'connected', message: 'Connected to Volttera RMS' }));
+
+    ws.on('close', () => {
+      console.log('WebSocket client disconnected');
+    });
+  });
+
+  // Simulate real-time data updates
+  setInterval(async () => {
+    try {
+      const plants = await storage.getPlants();
+      
+      for (const plant of plants) {
+        // Generate realistic solar data based on time of day
+        const now = new Date();
+        const hour = now.getHours();
+        
+        // Solar generation curve (0 at night, peak around noon)
+        let powerFactor = 0;
+        if (hour >= 6 && hour <= 18) {
+          const normalizedHour = (hour - 6) / 12; // 0 to 1 from 6am to 6pm
+          powerFactor = Math.sin(normalizedHour * Math.PI) * (0.8 + Math.random() * 0.4);
+        }
+
+        const capacity = parseFloat(plant.capacity.toString());
+        const currentPower = capacity * powerFactor;
+        const dailyEnergy = currentPower * (hour - 6) * (hour > 6 ? 1 : 0); // Cumulative for the day
+        const performanceRatio = 75 + Math.random() * 20; // 75-95%
+        const availability = 95 + Math.random() * 5; // 95-100%
+        const co2Savings = dailyEnergy * 0.0007; // Approximate CO2 savings per kWh
+
+        await storage.createPlantData({
+          plantId: plant.id,
+          currentPower: currentPower.toString(),
+          dailyEnergy: dailyEnergy.toString(),
+          performanceRatio: performanceRatio.toString(),
+          availability: availability.toString(),
+          co2Savings: co2Savings.toString()
+        });
+
+        // Generate weather data
+        const irradiance = powerFactor > 0 ? 200 + Math.random() * 800 : 0;
+        const ambientTemp = 20 + Math.random() * 15;
+        const moduleTemp = ambientTemp + (irradiance / 30); // Module temp is higher than ambient
+
+        await storage.createWeatherData({
+          plantId: plant.id,
+          irradiance: irradiance.toString(),
+          windSpeed: (5 + Math.random() * 15).toString(),
+          moduleTemperature: moduleTemp.toString(),
+          ambientTemperature: ambientTemp.toString(),
+          humidity: (40 + Math.random() * 40).toString(),
+          pressure: (1000 + Math.random() * 30).toString(),
+          uvIndex: (Math.max(0, irradiance / 100)).toString(),
+          cloudCover: (Math.random() * 50).toString(),
+          visibility: (8 + Math.random() * 4).toString()
+        });
+      }
+
+      // Send real-time updates to WebSocket clients
+      const message = {
+        type: 'data_update',
+        timestamp: new Date().toISOString(),
+        message: 'Real-time data updated'
+      };
+
+      wss.clients.forEach((client) => {
+        if (client.readyState === WebSocket.OPEN) {
+          client.send(JSON.stringify(message));
+        }
+      });
+
+    } catch (error) {
+      console.error('Error generating real-time data:', error);
+    }
+  }, 30000); // Update every 30 seconds
+
+  // Generate some alerts periodically
+  setInterval(async () => {
+    try {
+      const plants = await storage.getPlants();
+      const randomPlant = plants[Math.floor(Math.random() * plants.length)];
+      
+      if (Math.random() < 0.1) { // 10% chance to generate an alert
+        const alertTypes = [
+          { type: 'critical', title: 'Inverter Communication Lost', desc: 'String inverter has lost communication with data logger' },
+          { type: 'high', title: 'High Module Temperature', desc: 'Module temperature exceeding optimal range (>50°C)' },
+          { type: 'medium', title: 'Low Irradiance Detected', desc: 'Solar irradiance below 300 W/m² during peak hours' },
+          { type: 'info', title: 'Maintenance Due', desc: 'Scheduled maintenance required within 7 days' }
+        ];
+
+        const alert = alertTypes[Math.floor(Math.random() * alertTypes.length)];
+        
+        await storage.createAlert({
+          plantId: randomPlant.id,
+          type: alert.type,
+          title: alert.title,
+          description: `${alert.desc} - ${randomPlant.name}`,
+          status: 'active',
+          metadata: { generatedAt: new Date().toISOString() }
+        });
+
+        // Notify WebSocket clients about new alert
+        const message = {
+          type: 'new_alert',
+          alert: {
+            ...alert,
+            plantName: randomPlant.name
+          }
+        };
+
+        wss.clients.forEach((client) => {
+          if (client.readyState === WebSocket.OPEN) {
+            client.send(JSON.stringify(message));
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error generating alerts:', error);
+    }
+  }, 120000); // Check every 2 minutes
+
+  return httpServer;
+}
+
+async function initializeDefaultData() {
+  try {
+    // Create default admin user
+    const adminExists = await storage.getUserByEmail('admin@volttera.in');
+    if (!adminExists) {
+      const hashedPassword = await bcrypt.hash('Volttera@123!', 10);
+      const admin = await storage.createUser({
+        email: 'admin@volttera.in',
+        password: hashedPassword,
+        name: 'Admin User',
+        role: 'admin'
+      });
+      console.log('Created admin user:', admin.email);
+    }
+
+    // Create default customer user
+    const customerExists = await storage.getUserByEmail('customer@volttera.in');
+    if (!customerExists) {
+      const hashedPassword = await bcrypt.hash('VoltteraCustomer@123!', 10);
+      const customer = await storage.createUser({
+        email: 'customer@volttera.in',
+        password: hashedPassword,
+        name: 'Customer User',
+        role: 'customer'
+      });
+      console.log('Created customer user:', customer.email);
+
+      // Create sample plants
+      const plants = await storage.getPlants();
+      if (plants.length === 0) {
+        const plantA = await storage.createPlant({
+          name: 'Solar Plant A',
+          capacity: '500.00',
+          location: 'Mumbai, Maharashtra',
+          status: 'online',
+          efficiency: '85.0',
+          imageUrl: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?ixlib=rb-4.0.3'
+        });
+
+        const plantB = await storage.createPlant({
+          name: 'Solar Plant B',
+          capacity: '350.00',
+          location: 'Pune, Maharashtra',
+          status: 'online',
+          efficiency: '89.4',
+          imageUrl: 'https://images.unsplash.com/photo-1466611653911-95081537e5b7?ixlib=rb-4.0.3'
+        });
+
+        const plantC = await storage.createPlant({
+          name: 'Solar Plant C',
+          capacity: '200.00',
+          location: 'Bangalore, Karnataka',
+          status: 'maintenance',
+          efficiency: '78.2',
+          imageUrl: 'https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?ixlib=rb-4.0.3'
+        });
+
+        // Assign plants to customer
+        await storage.assignUserToPlant(customer.id, plantA.id);
+        await storage.assignUserToPlant(customer.id, plantB.id);
+        await storage.assignUserToPlant(customer.id, plantC.id);
+
+        console.log('Created sample plants and assigned to customer');
+      }
+    }
+  } catch (error) {
+    console.error('Error initializing default data:', error);
+  }
+}
