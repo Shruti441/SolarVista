@@ -530,6 +530,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Predictive Maintenance ML endpoint
+  app.get('/api/predictive-maintenance', authenticateToken, async (req: any, res) => {
+    try {
+      const timeRange = req.query.timeRange as string || '30d';
+      const predictiveData = generatePredictiveMaintenanceData(timeRange);
+      res.json(predictiveData);
+    } catch (error) {
+      console.error('Error fetching predictive maintenance data:', error);
+      res.status(500).json({ message: 'Failed to fetch predictive maintenance data' });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time updates
@@ -846,4 +858,123 @@ async function initializeDefaultData() {
   } catch (error) {
     console.error('Error initializing default data:', error);
   }
+}
+
+function generatePredictiveMaintenanceData(timeRange: string) {
+  // Simulate ML-powered predictive maintenance data
+  const equipment = [
+    {
+      id: 'inv-001',
+      name: 'Central Inverter #1',
+      type: 'inverter',
+      healthScore: 78,
+      predictionConfidence: 89,
+      maintenanceRisk: 'medium',
+      estimatedFailureDate: '2025-09-15',
+      recommendedActions: [
+        'Replace DC contactors within 60 days',
+        'Clean ventilation filters',
+        'Check insulation resistance'
+      ],
+      anomalies: [
+        {
+          id: 'anom-001',
+          timestamp: '2025-07-30T14:30:00Z',
+          type: 'temperature',
+          severity: 'moderate',
+          description: 'Inverter temperature 8°C above normal operating range',
+          mlConfidence: 0.92
+        }
+      ],
+      trends: [
+        {
+          metric: 'Efficiency',
+          trend: 'degrading',
+          changeRate: -0.8,
+          projectedValue: 94.2
+        }
+      ]
+    },
+    {
+      id: 'pnl-array-1',
+      name: 'Panel Array Block A',
+      type: 'panel',
+      healthScore: 92,
+      predictionConfidence: 96,
+      maintenanceRisk: 'low',
+      estimatedFailureDate: '2026-03-20',
+      recommendedActions: [
+        'Schedule routine cleaning',
+        'Monitor for micro-cracks'
+      ],
+      anomalies: [],
+      trends: [
+        {
+          metric: 'Power Output',
+          trend: 'stable',
+          changeRate: -0.1,
+          projectedValue: 98.5
+        }
+      ]
+    },
+    {
+      id: 'trans-001',
+      name: 'Main Transformer',
+      type: 'transformer',
+      healthScore: 65,
+      predictionConfidence: 85,
+      maintenanceRisk: 'high',
+      estimatedFailureDate: '2025-08-25',
+      recommendedActions: [
+        'Immediate oil analysis required',
+        'Replace bushings',
+        'Perform thermal imaging inspection'
+      ],
+      anomalies: [
+        {
+          id: 'anom-002',
+          timestamp: '2025-07-31T09:15:00Z',
+          type: 'voltage',
+          severity: 'major',
+          description: 'Voltage fluctuations detected in Phase B',
+          mlConfidence: 0.88
+        }
+      ],
+      trends: [
+        {
+          metric: 'Insulation Resistance',
+          trend: 'degrading',
+          changeRate: -2.3,
+          projectedValue: 85.4
+        }
+      ]
+    }
+  ];
+
+  const recommendations = [
+    {
+      id: 'rec-001',
+      equipmentId: 'inv-001',
+      priority: 'high',
+      type: 'predictive',
+      description: 'Replace DC contactors based on ML degradation analysis',
+      estimatedCost: 15000,
+      estimatedDowntime: 4,
+      scheduledDate: '2025-08-15',
+      mlBased: true
+    },
+    {
+      id: 'rec-002',
+      equipmentId: 'trans-001',
+      priority: 'urgent',
+      type: 'predictive',
+      description: 'Emergency transformer maintenance - oil analysis shows contamination',
+      estimatedCost: 45000,
+      estimatedDowntime: 12,
+      scheduledDate: '2025-08-05',
+      mlBased: true
+    }
+  ];
+
+  return { equipment, recommendations };
 }

@@ -21,6 +21,7 @@ import PerformanceComparison from '@/components/dashboard/sections/PerformanceCo
 import LiveDashboard from '@/components/dashboard/sections/LiveDashboard';
 import InverterStatus from '@/components/dashboard/sections/InverterStatus';
 import AdvancedAnalytics from '@/components/dashboard/sections/AdvancedAnalytics';
+import PredictiveMaintenance from '@/components/dashboard/sections/PredictiveMaintenance';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -50,6 +51,7 @@ export default function Dashboard() {
     financial: { title: 'Financial Analysis', subtitle: 'Revenue tracking and ROI analysis' },
     'data-loggers': { title: 'Data Loggers', subtitle: 'Modbus and communication management' },
     'advanced-analytics': { title: 'Advanced Analytics', subtitle: 'Comprehensive performance insights and forecasting' },
+    'predictive-maintenance': { title: 'Predictive Maintenance AI', subtitle: 'Machine learning-powered equipment health monitoring' },
     reports: { title: 'Reports & Analytics', subtitle: 'Generate comprehensive PDF and Excel reports' },
     users: { title: 'User Management', subtitle: 'Manage system users and permissions' },
     settings: { title: 'System Settings', subtitle: 'Configure system parameters' },
@@ -126,6 +128,8 @@ export default function Dashboard() {
         return <DataLoggers />;
       case 'advanced-analytics':
         return <AdvancedAnalytics />;
+      case 'predictive-maintenance':
+        return <PredictiveMaintenance />;
       case 'reports':
         return <Reports />;
       case 'users':

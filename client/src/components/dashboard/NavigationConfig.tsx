@@ -19,7 +19,8 @@ import {
   Calendar,
   TrendingUp,
   Shield,
-  HardDrive
+  HardDrive,
+  Brain
 } from 'lucide-react';
 
 export interface NavigationItem {
@@ -137,6 +138,13 @@ export const navigationConfig: NavigationItem[] = [
       { id: 'loggers-connectivity', label: 'Connectivity Status', path: '/dashboard/data-loggers/connectivity', icon: Activity, requiredRole: 'super_admin' },
       { id: 'loggers-testing', label: 'Testing Tools', path: '/dashboard/data-loggers/testing', icon: HardDrive, requiredRole: 'super_admin' }
     ]
+  },
+  {
+    id: 'predictive-maintenance',
+    label: 'Predictive Maintenance AI',
+    path: '/dashboard/predictive-maintenance',
+    icon: Brain,
+    requiredRole: 'super_admin'
   },
   {
     id: 'reports',
