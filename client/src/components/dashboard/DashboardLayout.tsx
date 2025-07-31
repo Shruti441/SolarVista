@@ -20,10 +20,10 @@ export default function DashboardLayout({ children, title, subtitle }: Dashboard
   }
 
   return (
-    <div className="h-screen flex bg-gray-50">
+    <div className="h-screen flex" style={{ backgroundColor: 'hsl(var(--solar-bg))' }}>
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex lg:flex-shrink-0">
-        <div className="w-64 bg-white shadow-lg">
+        <div className="w-64 bg-white shadow-xl border-r border-blue-100">
           <Sidebar 
             isOpen={false}
             setIsOpen={setSidebarOpen}
@@ -53,7 +53,7 @@ export default function DashboardLayout({ children, title, subtitle }: Dashboard
           user={user}
         />
         
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto p-6 bg-gradient-to-br from-blue-50/30 to-white">
           {children}
         </main>
       </div>

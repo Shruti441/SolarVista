@@ -78,7 +78,12 @@ export default function Overview() {
       change: '+12.3%',
       trend: 'up',
       icon: Zap,
-      color: 'blue'
+      color: 'blue',
+      bgGradient: 'bg-gradient-to-br from-blue-50 to-blue-100',
+      borderColor: 'border-blue-200',
+      iconColor: 'text-blue-600',
+      textColor: 'text-blue-900',
+      trendColor: 'text-green-700'
     },
     {
       title: 'Daily Energy',
@@ -86,7 +91,12 @@ export default function Overview() {
       change: '+5.7%',
       trend: 'up',
       icon: TrendingUp,
-      color: 'green'
+      color: 'green',
+      bgGradient: 'bg-gradient-to-br from-green-50 to-green-100',
+      borderColor: 'border-green-200',
+      iconColor: 'text-green-600',
+      textColor: 'text-green-900',
+      trendColor: 'text-green-700'
     },
     {
       title: 'Avg Performance Ratio',
@@ -94,7 +104,12 @@ export default function Overview() {
       change: '-2.1%',
       trend: 'down',
       icon: Percent,
-      color: 'orange'
+      color: 'orange',
+      bgGradient: 'bg-gradient-to-br from-orange-50 to-orange-100',
+      borderColor: 'border-orange-200',
+      iconColor: 'text-orange-600',
+      textColor: 'text-orange-900',
+      trendColor: 'text-red-700'
     },
     {
       title: 'CO₂ Savings Today',
@@ -102,7 +117,12 @@ export default function Overview() {
       change: 'Today',
       trend: 'neutral',
       icon: Leaf,
-      color: 'green'
+      color: 'emerald',
+      bgGradient: 'bg-gradient-to-br from-emerald-50 to-emerald-100',
+      borderColor: 'border-emerald-200',
+      iconColor: 'text-emerald-600',
+      textColor: 'text-emerald-900',
+      trendColor: 'text-emerald-700'
     }
   ];
 
@@ -122,32 +142,32 @@ export default function Overview() {
         {kpiCards.map((kpi, index) => {
           const Icon = kpi.icon;
           return (
-            <Card key={index} className="metric-card">
+            <Card key={index} className={`relative overflow-hidden ${kpi.bgGradient} ${kpi.borderColor} shadow-lg hover:shadow-xl transition-all duration-300`}>
               <CardContent className="p-4 lg:p-6">
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 lg:gap-3 mb-2 lg:mb-3">
-                      <div className="w-8 h-8 lg:w-10 lg:h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg flex-shrink-0">
-                        <Icon size={16} className="text-white lg:w-5 lg:h-5" />
+                      <div className={`w-8 h-8 lg:w-10 lg:h-10 rounded-xl flex items-center justify-center ${kpi.iconColor} bg-white/80 shadow-sm flex-shrink-0`}>
+                        <Icon size={16} className="lg:w-5 lg:h-5" />
                       </div>
-                      <p className="text-xs lg:text-sm font-semibold text-gray-700 truncate">{kpi.title}</p>
+                      <p className={`text-xs lg:text-sm font-semibold ${kpi.textColor} truncate`}>{kpi.title}</p>
                     </div>
-                    <p className="text-xl lg:text-3xl font-bold text-gray-900 mb-2 lg:mb-3 truncate">{kpi.value}</p>
+                    <p className={`text-xl lg:text-3xl font-bold ${kpi.textColor} mb-2 lg:mb-3 truncate`}>{kpi.value}</p>
                     <div className="flex items-center">
                       {kpi.trend === 'up' && (
-                        <div className="flex items-center gap-1 px-3 py-1 bg-green-100 rounded-full">
+                        <div className="flex items-center gap-1 px-3 py-1 bg-green-100/80 rounded-full backdrop-blur-sm">
                           <ArrowUp size={14} className="text-green-600" />
                           <span className="text-xs font-medium text-green-600">{kpi.change}</span>
                         </div>
                       )}
                       {kpi.trend === 'down' && (
-                        <div className="flex items-center gap-1 px-3 py-1 bg-red-100 rounded-full">
+                        <div className="flex items-center gap-1 px-3 py-1 bg-red-100/80 rounded-full backdrop-blur-sm">
                           <ArrowDown size={14} className="text-red-600" />
                           <span className="text-xs font-medium text-red-600">{kpi.change}</span>
                         </div>
                       )}
                       {kpi.trend === 'neutral' && (
-                        <div className="flex items-center gap-1 px-3 py-1 bg-blue-100 rounded-full">
+                        <div className="flex items-center gap-1 px-3 py-1 bg-blue-100/80 rounded-full backdrop-blur-sm">
                           <Leaf size={14} className="text-blue-600" />
                           <span className="text-xs font-medium text-blue-600">{kpi.change}</span>
                         </div>

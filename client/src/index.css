@@ -32,6 +32,28 @@
   --volttera-orange: hsl(41, 96%, 48%);
   --volttera-orange-foreground: hsl(0, 0%, 100%);
   --solar-bg: hsl(216, 50%, 98%);
+  
+  /* Enhanced Dashboard Colors */
+  --dashboard-primary: hsl(220, 90%, 56%);
+  --dashboard-secondary: hsl(41, 96%, 48%);
+  --success-green: hsl(158, 80%, 44%);
+  --warning-orange: hsl(25, 95%, 53%);
+  --error-red: hsl(0, 84%, 60%);
+  --info-blue: hsl(217, 91%, 60%);
+  --neutral-gray: hsl(220, 9%, 46%);
+  
+  /* Status Colors */
+  --status-optimal: hsl(158, 80%, 44%);
+  --status-good: hsl(130, 60%, 50%);
+  --status-warning: hsl(25, 95%, 53%);
+  --status-critical: hsl(0, 84%, 60%);
+  --status-offline: hsl(220, 9%, 46%);
+  
+  /* Card Background Gradients */
+  --gradient-blue: linear-gradient(135deg, hsl(220, 100%, 97%) 0%, hsl(220, 100%, 94%) 100%);
+  --gradient-green: linear-gradient(135deg, hsl(158, 100%, 97%) 0%, hsl(158, 100%, 94%) 100%);
+  --gradient-orange: linear-gradient(135deg, hsl(41, 100%, 97%) 0%, hsl(41, 100%, 94%) 100%);
+  --gradient-purple: linear-gradient(135deg, hsl(270, 100%, 97%) 0%, hsl(270, 100%, 94%) 100%);
 }
 
 .dark {
@@ -73,6 +95,74 @@
 }
 
 @layer utilities {
+  /* Custom gradient cards */
+  .gradient-card-blue {
+    @apply bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 shadow-lg hover:shadow-xl transition-all duration-300;
+  }
+  
+  .gradient-card-green {
+    @apply bg-gradient-to-br from-green-50 to-green-100 border-green-200 shadow-lg hover:shadow-xl transition-all duration-300;
+  }
+  
+  .gradient-card-orange {
+    @apply bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 shadow-lg hover:shadow-xl transition-all duration-300;
+  }
+  
+  .gradient-card-purple {
+    @apply bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200 shadow-lg hover:shadow-xl transition-all duration-300;
+  }
+  
+  .gradient-card-emerald {
+    @apply bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200 shadow-lg hover:shadow-xl transition-all duration-300;
+  }
+  
+  /* Status indicator pulses */
+  .status-pulse-green {
+    @apply w-2 h-2 bg-green-500 rounded-full animate-pulse;
+  }
+  
+  .status-pulse-blue {
+    @apply w-2 h-2 bg-blue-500 rounded-full animate-pulse;
+  }
+  
+  .status-pulse-orange {
+    @apply w-2 h-2 bg-orange-500 rounded-full animate-pulse;
+  }
+  
+  /* Gradient text */
+  .gradient-text-blue {
+    @apply bg-gradient-to-r from-blue-700 to-blue-900 bg-clip-text text-transparent;
+  }
+  
+  .gradient-text-green {
+    @apply bg-gradient-to-r from-green-700 to-green-900 bg-clip-text text-transparent;
+  }
+  
+  /* Icon containers */
+  .icon-container-blue {
+    @apply w-8 h-8 rounded-lg bg-blue-600/10 flex items-center justify-center;
+  }
+  
+  .icon-container-green {
+    @apply w-8 h-8 rounded-lg bg-green-600/10 flex items-center justify-center;
+  }
+  
+  .icon-container-orange {
+    @apply w-8 h-8 rounded-lg bg-orange-600/10 flex items-center justify-center;
+  }
+  
+  /* Badge styles */
+  .badge-success {
+    @apply bg-green-100/80 text-green-700 border-green-200 backdrop-blur-sm;
+  }
+  
+  .badge-warning {
+    @apply bg-orange-100/80 text-orange-700 border-orange-200 backdrop-blur-sm;
+  }
+  
+  .badge-info {
+    @apply bg-blue-100/80 text-blue-700 border-blue-200 backdrop-blur-sm;
+  }
   .volttera-gradient {
     background: linear-gradient(135deg, var(--volttera-blue), var(--volttera-green));
   }

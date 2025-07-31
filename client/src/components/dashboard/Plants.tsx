@@ -55,13 +55,13 @@ export default function Plants() {
   return (
     <div className="space-y-6">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Solar Plants</h2>
-        <p className="text-gray-600">Manage and monitor all connected solar installations</p>
+        <h2 className="text-2xl font-bold gradient-text-blue mb-2">Solar Plants</h2>
+        <p className="text-blue-600/80">Manage and monitor all connected solar installations</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
         {plants?.map((plant: any) => (
-          <Card key={plant.id} className="solar-card overflow-hidden">
+          <Card key={plant.id} className="gradient-card-blue relative overflow-hidden">
             <img 
               src={plant.imageUrl || 'https://images.unsplash.com/photo-1509391366360-2e959784a276?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=300'}
               alt={plant.name}
@@ -69,30 +69,33 @@ export default function Plants() {
             />
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xl font-semibold text-gray-900">{plant.name}</h3>
+                <h3 className="text-xl font-semibold text-blue-900">{plant.name}</h3>
                 {getStatusBadge(plant.status)}
+              </div>
+              <div className="absolute top-4 right-4">
+                <div className="status-pulse-blue"></div>
               </div>
               
               <div className="grid grid-cols-2 gap-4 mb-4">
                 <div>
-                  <p className="text-sm text-gray-600">Capacity</p>
-                  <p className="font-semibold text-gray-900">{parseFloat(plant.capacity).toFixed(0)} kW</p>
+                  <p className="text-sm text-blue-600">Capacity</p>
+                  <p className="font-bold text-blue-900">{parseFloat(plant.capacity).toFixed(0)} kW</p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600">Current Output</p>
-                  <p className="font-semibold text-gray-900">
+                  <p className="text-sm text-blue-600">Current Output</p>
+                  <p className="font-bold text-blue-900">
                     {plant.latestData?.currentPower ? `${parseFloat(plant.latestData.currentPower).toFixed(1)} kW` : 'N/A'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600">Today's Generation</p>
-                  <p className="font-semibold text-gray-900">
+                  <p className="text-sm text-blue-600">Today's Generation</p>
+                  <p className="font-bold text-blue-900">
                     {plant.latestData?.dailyEnergy ? `${parseFloat(plant.latestData.dailyEnergy).toFixed(0)} kWh` : 'N/A'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600">Efficiency</p>
-                  <p className="font-semibold text-gray-900">
+                  <p className="text-sm text-blue-600">Efficiency</p>
+                  <p className="font-bold text-blue-900">
                     {plant.latestData?.performanceRatio ? `${parseFloat(plant.latestData.performanceRatio).toFixed(1)}%` : `${parseFloat(plant.efficiency).toFixed(1)}%`}
                   </p>
                 </div>

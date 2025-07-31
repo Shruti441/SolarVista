@@ -36,7 +36,7 @@ export default function Header({
   };
 
   return (
-    <header className="bg-white shadow-sm border-b border-gray-200">
+    <header className="bg-white/90 backdrop-blur-sm shadow-lg border-b border-blue-100">
       <div className="flex items-center justify-between h-16 px-6">
         <div className="flex items-center space-x-4">
           <Button 
@@ -52,8 +52,8 @@ export default function Header({
               <img src="/volttera-logo.jpeg" alt="Volttera Logo" className="w-8 h-8 object-contain rounded-lg" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
-              <p className="text-sm text-gray-600">{subtitle}</p>
+              <h1 className="text-xl font-semibold bg-gradient-to-r from-blue-700 to-blue-900 bg-clip-text text-transparent">{title}</h1>
+              <p className="text-sm text-blue-600/80">{subtitle}</p>
             </div>
           </div>
         </div>

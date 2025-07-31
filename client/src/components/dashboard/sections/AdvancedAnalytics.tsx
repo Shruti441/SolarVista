@@ -188,39 +188,55 @@ export default function AdvancedAnalytics() {
 
       {/* Key Performance Indicators */}
       <div className="grid gap-4 md:grid-cols-4">
-        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+        <Card className="relative overflow-hidden bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 shadow-lg hover:shadow-xl transition-all duration-300">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-blue-900">Total Production</CardTitle>
-            <Zap className="h-4 w-4 text-blue-600" />
+            <div className="w-8 h-8 rounded-lg bg-blue-600/10 flex items-center justify-center">
+              <Zap className="h-4 w-4 text-blue-600" />
+            </div>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-blue-900">{kpis.totalProduction.toLocaleString()} MWh</div>
             <div className="flex items-center mt-2">
-              <Progress value={(kpis.totalProduction / kpis.targetProduction) * 100} className="flex-1" />
-              <span className="text-xs text-blue-700 ml-2">
+              <Progress value={(kpis.totalProduction / kpis.targetProduction) * 100} className="flex-1 h-2 bg-blue-200" />
+              <span className="text-xs text-blue-700 ml-2 font-semibold">
                 {((kpis.totalProduction / kpis.targetProduction) * 100).toFixed(1)}%
               </span>
             </div>
-            <p className="text-xs text-blue-600 mt-1">Target: {kpis.targetProduction} MWh</p>
+            <p className="text-xs text-blue-600 mt-1 font-medium">Target: {kpis.targetProduction} MWh</p>
           </CardContent>
+          <div className="absolute top-2 right-2">
+            <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+          </div>
         </Card>
 
-        <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
+        <Card className="relative overflow-hidden bg-gradient-to-br from-green-50 to-green-100 border-green-200 shadow-lg hover:shadow-xl transition-all duration-300">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-green-900">Performance Ratio</CardTitle>
-            <Target className="h-4 w-4 text-green-600" />
+            <div className="w-8 h-8 rounded-lg bg-green-600/10 flex items-center justify-center">
+              <Target className="h-4 w-4 text-green-600" />
+            </div>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-900">{(kpis.performanceRatio * 100).toFixed(1)}%</div>
             <div className="flex items-center mt-2">
               {kpis.performanceRatio >= 0.85 ? (
-                <><TrendingUp className="w-4 h-4 text-green-600 mr-1" /><span className="text-xs text-green-700">Excellent</span></>
+                <div className="flex items-center gap-1 px-2 py-1 bg-green-100/80 rounded-full">
+                  <TrendingUp className="w-3 h-3 text-green-600" />
+                  <span className="text-xs text-green-700 font-medium">Excellent</span>
+                </div>
               ) : (
-                <><TrendingDown className="w-4 h-4 text-orange-600 mr-1" /><span className="text-xs text-orange-700">Needs Attention</span></>
+                <div className="flex items-center gap-1 px-2 py-1 bg-orange-100/80 rounded-full">
+                  <TrendingDown className="w-3 h-3 text-orange-600" />
+                  <span className="text-xs text-orange-700 font-medium">Needs Attention</span>
+                </div>
               )}
             </div>
-            <p className="text-xs text-green-600 mt-1">Industry avg: 85%</p>
+            <p className="text-xs text-green-600 mt-1 font-medium">Industry avg: 85%</p>
           </CardContent>
+          <div className="absolute top-2 right-2">
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+          </div>
         </Card>
 
         <Card className="bg-gradient-to-br from-yellow-50 to-yellow-100 border-yellow-200">
