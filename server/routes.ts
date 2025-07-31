@@ -542,6 +542,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Energy Storage endpoints
+  app.get('/api/energy-storage/overview', authenticateToken, async (req: any, res) => {
+    try {
+      const timeRange = req.query.timeRange as string || '24h';
+      const data = generateEnergyStorageData();
+      res.json(data);
+    } catch (error) {
+      console.error('Error fetching energy storage overview:', error);
+      res.status(500).json({ message: 'Failed to fetch energy storage data' });
+    }
+  });
+
+  app.get('/api/energy-storage/optimization', authenticateToken, async (req: any, res) => {
+    try {
+      const optimizationData = {
+        strategies: [
+          {
+            id: 'peak-shaving',
+            name: 'Peak Demand Shaving',
+            description: 'Reduce peak electricity costs by discharging batteries during high-demand periods',
+            enabled: true,
+            priority: 'high',
+            estimatedSavings: 245000,
+            impact: 'Reduces peak demand charges by 25-35%',
+            parameters: {
+              triggerThreshold: 75,
+              minSOC: 20,
+              duration: 4,
+              aggressiveness: 85
+            }
+          }
+        ],
+        metrics: {
+          currentSavings: 425000,
+          potentialSavings: 645000,
+          efficiency: 94.5,
+          costReduction: 32.5,
+          peakShaving: 28.3,
+          loadShifting: 15.7,
+          gridIndependence: 67.2
+        },
+        hourlyData: []
+      };
+      res.json(optimizationData);
+    } catch (error) {
+      console.error('Error fetching optimization data:', error);
+      res.status(500).json({ message: 'Failed to fetch optimization data' });
+    }
+  });
+
+  app.get('/api/energy-storage/health', authenticateToken, async (req: any, res) => {
+    try {
+      const healthData = {
+        batteries: [
+          {
+            id: 'bess-001',
+            name: 'Main Battery Bank A',
+            overallHealth: 87.5,
+            capacityRetention: 89.2,
+            internalResistance: 125.8,
+            cycleCount: 1247,
+            estimatedRemainingLife: 8.3,
+            temperatureHealth: 92.1,
+            voltageHealth: 94.7,
+            currentHealth: 88.4,
+            lastMaintenanceDate: '2025-06-15',
+            nextMaintenanceDate: '2025-09-15',
+            healthTrend: 'degrading',
+            criticalAlerts: [],
+            recommendations: ['Schedule capacity recalibration', 'Monitor cell balancing performance']
+          }
+        ],
+        metrics: {
+          averageHealth: 86.7,
+          systemsAtRisk: 2,
+          totalMaintenanceEvents: 12,
+          predictedFailures: 1,
+          maintenanceCostSavings: 185000,
+          uptimeImprovement: 15.3
+        },
+        healthTrendData: [],
+        healthDistribution: []
+      };
+      res.json(healthData);
+    } catch (error) {
+      console.error('Error fetching health data:', error);
+      res.status(500).json({ message: 'Failed to fetch health data' });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time updates
@@ -977,4 +1067,70 @@ function generatePredictiveMaintenanceData(timeRange: string) {
   ];
 
   return { equipment, recommendations };
+}
+
+// Energy Storage API endpoints
+function generateEnergyStorageData() {
+  const batteries = [
+    {
+      id: 'bess-001',
+      name: 'Main Battery Bank A',
+      capacity: 500,
+      currentCharge: 78,
+      powerOutput: 125.5,
+      status: 'discharging',
+      temperature: 24.5,
+      voltage: 800.2,
+      current: 156.8,
+      cycleCount: 1247,
+      health: 94.2,
+      efficiency: 96.8,
+      estimatedLife: 12.5
+    },
+    {
+      id: 'bess-002',
+      name: 'Battery Bank B',
+      capacity: 350,
+      currentCharge: 45,
+      powerOutput: -87.2,
+      status: 'charging',
+      temperature: 23.8,
+      voltage: 802.5,
+      current: -108.7,
+      cycleCount: 891,
+      health: 97.1,
+      efficiency: 97.2,
+      estimatedLife: 14.2
+    }
+  ];
+
+  const metrics = {
+    totalCapacity: 1050,
+    totalStored: 687.5,
+    avgSOC: 71.7,
+    totalPowerFlow: 38.3,
+    dailyThroughput: 2347.8,
+    efficiency: 97.1,
+    activeSystems: 2,
+    totalSystems: 3
+  };
+
+  // Generate hourly data
+  const hourlyData = [];
+  for (let i = 23; i >= 0; i--) {
+    const time = new Date(Date.now() - i * 3600000);
+    const hour = time.getHours();
+    const solarActive = hour >= 6 && hour <= 18;
+    let powerFlow = solarActive ? Math.random() * 80 + 40 : -(Math.random() * 60 + 30);
+    
+    hourlyData.push({
+      time: time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+      powerFlow: Math.round(powerFlow * 10) / 10,
+      soc: Math.max(20, Math.min(95, 65 + Math.sin((hour - 6) / 12 * Math.PI) * 20)),
+      efficiency: Math.round((96 + Math.random() * 2) * 10) / 10,
+      temperature: Math.round((22 + Math.random() * 4) * 10) / 10
+    });
+  }
+
+  return { batteries, metrics, hourlyData };
 }

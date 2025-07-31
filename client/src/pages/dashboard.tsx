@@ -22,6 +22,9 @@ import LiveDashboard from '@/components/dashboard/sections/LiveDashboard';
 import InverterStatus from '@/components/dashboard/sections/InverterStatus';
 import AdvancedAnalytics from '@/components/dashboard/sections/AdvancedAnalytics';
 import PredictiveMaintenance from '@/components/dashboard/sections/PredictiveMaintenance';
+import BatteryOverview from '@/components/dashboard/sections/BatteryOverview';
+import BatteryOptimization from '@/components/dashboard/sections/BatteryOptimization';
+import BatteryHealthMonitoring from '@/components/dashboard/sections/BatteryHealthMonitoring';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -103,6 +106,19 @@ export default function Dashboard() {
           return <LiveMapView />;
         default:
           return <Monitoring />;
+      }
+    }
+
+    if (section === 'energy-storage') {
+      switch (subsection) {
+        case 'overview':
+          return <BatteryOverview />;
+        case 'optimization':
+          return <BatteryOptimization />;
+        case 'health':
+          return <BatteryHealthMonitoring />;
+        default:
+          return <EnergyStorage />;
       }
     }
 
