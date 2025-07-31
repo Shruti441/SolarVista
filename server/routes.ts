@@ -661,6 +661,120 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }, 120000); // Check every 2 minutes
 
+  // Advanced Analytics API endpoint
+  app.get('/api/analytics/comprehensive', authenticateToken, async (req: any, res) => {
+    try {
+      const now = new Date();
+      const hourlyData = [];
+      const weeklyData = [];
+      const monthlyData = [];
+      
+      // Generate hourly data for last 24 hours
+      for (let i = 23; i >= 0; i--) {
+        const time = new Date(now.getTime() - i * 3600000);
+        const hour = time.getHours();
+        const solarIntensity = Math.max(0, Math.sin((hour - 6) / 12 * Math.PI));
+        
+        hourlyData.push({
+          time: time.toLocaleTimeString('en-US', { hour: '2-digit' }),
+          power: Math.round(solarIntensity * 850 + Math.random() * 100),
+          efficiency: Math.round((85 + solarIntensity * 10 + Math.random() * 5) * 10) / 10,
+          temperature: Math.round((25 + solarIntensity * 15 + Math.random() * 5) * 10) / 10,
+          irradiance: Math.round(solarIntensity * 900 + Math.random() * 100),
+          pr: Math.round((0.75 + solarIntensity * 0.15 + Math.random() * 0.05) * 100) / 100,
+          yield: Math.round((solarIntensity * 4.2 + Math.random() * 0.5) * 10) / 10
+        });
+      }
+      
+      // Generate weekly data
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      for (let i = 6; i >= 0; i--) {
+        const baseProduction = 15 + Math.random() * 10;
+        weeklyData.push({
+          day: days[6 - i],
+          production: Math.round(baseProduction * 10) / 10,
+          target: 20,
+          efficiency: Math.round((85 + Math.random() * 10) * 10) / 10,
+          revenue: Math.round(baseProduction * 0.12 * 100) / 100,
+          co2Saved: Math.round(baseProduction * 0.85 * 10) / 10
+        });
+      }
+      
+      // Generate monthly data
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      for (let i = 11; i >= 0; i--) {
+        const seasonal = Math.sin((12 - i) / 12 * 2 * Math.PI) * 0.3 + 0.7;
+        const baseProduction = seasonal * 400 + Math.random() * 100;
+        monthlyData.push({
+          month: months[11 - i],
+          production: Math.round(baseProduction * 10) / 10,
+          target: 450,
+          efficiency: Math.round((80 + seasonal * 15) * 10) / 10,
+          revenue: Math.round(baseProduction * 0.12 * 100) / 100,
+          maintenance: Math.round(Math.random() * 50 * 100) / 100
+        });
+      }
+
+      res.json({
+        hourlyData,
+        weeklyData,
+        monthlyData,
+        performanceData: [
+          { name: 'Inverter 1', value: 95, status: 'optimal' },
+          { name: 'Inverter 2', value: 88, status: 'good' },
+          { name: 'Inverter 3', value: 92, status: 'optimal' },
+          { name: 'Inverter 4', value: 78, status: 'warning' },
+          { name: 'String 1-10', value: 96, status: 'optimal' },
+          { name: 'String 11-20', value: 85, status: 'good' }
+        ],
+        energyDistribution: [
+          { name: 'Grid Export', value: 65, amount: 1250 },
+          { name: 'Self Consumption', value: 30, amount: 580 },
+          { name: 'Battery Storage', value: 5, amount: 95 }
+        ],
+        alerts: [
+          { 
+            id: 1, 
+            type: 'warning', 
+            message: 'Inverter 4 efficiency below threshold', 
+            timestamp: new Date(now.getTime() - 3600000) 
+          },
+          { 
+            id: 2, 
+            type: 'info', 
+            message: 'Scheduled maintenance due next week', 
+            timestamp: new Date(now.getTime() - 7200000) 
+          },
+          { 
+            id: 3, 
+            type: 'success', 
+            message: 'Monthly production target achieved', 
+            timestamp: new Date(now.getTime() - 10800000) 
+          }
+        ],
+        kpis: {
+          totalProduction: 1925.4,
+          targetProduction: 2100,
+          averageEfficiency: 89.2,
+          peakPower: 987.5,
+          capacity: 1200,
+          performanceRatio: 0.87,
+          availabilty: 99.2,
+          co2Avoided: 1847.3,
+          revenue: 231.05
+        },
+        forecast: {
+          next7Days: 142.5,
+          nextMonth: 580.2,
+          confidence: 89
+        }
+      });
+    } catch (error) {
+      console.error('Analytics API error:', error);
+      res.status(500).json({ message: 'Failed to fetch analytics data' });
+    }
+  });
+
   return httpServer;
 }
 

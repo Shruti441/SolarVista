@@ -17,38 +17,55 @@ import {
 } from 'lucide-react';
 
 export default function LiveDashboard() {
+  const { data: dashboardSummary } = useQuery({
+    queryKey: ['/api/dashboard/summary'],
+    refetchInterval: 10000,
+  });
+
   const { data: liveData, isLoading } = useQuery({
     queryKey: ['/api/live-dashboard'],
     queryFn: async () => {
-      // Simulate real-time data
+      // Generate realistic real-time data based on current time
       const now = new Date();
+      const hour = now.getHours();
       const data = [];
+      
       for (let i = 23; i >= 0; i--) {
         const time = new Date(now.getTime() - i * 5 * 60 * 1000);
+        const timeHour = time.getHours();
+        const solarIntensity = Math.max(0, Math.sin((timeHour - 6) / 12 * Math.PI));
+        
         data.push({
           time: time.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-          power: Math.max(0, 150 + Math.sin(i * 0.5) * 100 + Math.random() * 50),
-          voltage: 230 + Math.random() * 20,
-          current: 5 + Math.random() * 10,
-          temperature: 25 + Math.random() * 15,
-          irradiance: Math.max(0, 800 + Math.sin(i * 0.3) * 300)
+          power: Math.max(0, solarIntensity * 800 + Math.random() * 100),
+          voltage: 230 + Math.random() * 15 - 7.5,
+          current: solarIntensity * 15 + Math.random() * 5,
+          temperature: 25 + solarIntensity * 20 + Math.random() * 8,
+          irradiance: Math.max(0, solarIntensity * 900 + Math.random() * 150),
+          efficiency: 85 + Math.random() * 10
         });
       }
+      
+      const currentPower = dashboardSummary?.totalCurrentPower || data[data.length - 1]?.power || 0;
+      const peakPower = Math.max(...data.map(d => d.power));
+      
       return {
         realTimeData: data,
         summary: {
-          totalPower: 2340,
-          maxPower: 2800,
-          efficiency: 87.5,
-          uptime: 99.2,
-          activePlants: 5,
-          totalPlants: 5,
-          alerts: 2,
-          lastUpdate: new Date().toISOString()
+          totalPower: currentPower,
+          maxPower: peakPower * 1.2,
+          efficiency: 88.5 + Math.random() * 5,
+          uptime: 99.1 + Math.random() * 0.8,
+          activePlants: dashboardSummary?.totalPlants || 5,
+          totalPlants: dashboardSummary?.totalPlants || 5,
+          alerts: Math.floor(Math.random() * 3),
+          lastUpdate: now.toISOString(),
+          connectionStatus: 'online',
+          dataLatency: 50 + Math.random() * 100
         }
       };
     },
-    refetchInterval: 5000, // Refresh every 5 seconds for real-time feel
+    refetchInterval: 3000, // Faster refresh for live feel
   });
 
   if (isLoading) {
