@@ -16,7 +16,7 @@ import Financial from '@/components/dashboard/sections/Financial';
 import DataLoggers from '@/components/dashboard/sections/DataLoggers';
 import Profile from '@/components/dashboard/sections/Profile';
 import PlantList from '@/components/dashboard/sections/PlantList';
-import MapView from '@/components/dashboard/sections/MapView';
+import LiveMapView from '@/components/dashboard/sections/LiveMapView';
 import PerformanceComparison from '@/components/dashboard/sections/PerformanceComparison';
 import LiveDashboard from '@/components/dashboard/sections/LiveDashboard';
 import InverterStatus from '@/components/dashboard/sections/InverterStatus';
@@ -79,7 +79,7 @@ export default function Dashboard() {
         case 'list':
           return <PlantList />;
         case 'map':
-          return <MapView />;
+          return <LiveMapView />;
         case 'performance':
           return <PerformanceComparison />;
         default:
@@ -97,6 +97,8 @@ export default function Dashboard() {
           return <Monitoring />;
         case 'grid':
           return <Monitoring />;
+        case 'map-view':
+          return <LiveMapView />;
         default:
           return <Monitoring />;
       }
