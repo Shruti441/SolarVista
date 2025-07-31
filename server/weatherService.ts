@@ -522,6 +522,14 @@ class WeatherService {
     }
     
     return forecasts;
+  }
+
+  private parseOriginalSolcastData(data: any, lat: number, lon: number, type: string): WeatherData | WeatherData[] | null {
+    if (!data.forecasts || data.forecasts.length === 0) {
+      return type === 'current' ? null : [];
+    }
+
+    const forecasts = data.forecasts.map((forecast: any) => ({
       timestamp: new Date(forecast.period_end),
       temperature: 25, // Solcast doesn't provide temperature, use reasonable default
       humidity: 60,
@@ -541,7 +549,7 @@ class WeatherService {
     return type === 'current' ? forecasts[0] : forecasts;
   }
 
-  private parseVisualCrossingData(data: any, lat: number, lon: number, type: string): WeatherData | WeatherData[] {
+  private parseOriginalVisualCrossingData(data: any, lat: number, lon: number, type: string): WeatherData | WeatherData[] {
     if (type === 'current' && data.currentConditions) {
       const current = data.currentConditions;
       return {
