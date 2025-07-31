@@ -5,8 +5,55 @@ import { storage } from "./storage";
 import { insertUserSchema, insertPlantSchema, insertAlertSchema } from "@shared/schema";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import { weatherService, type WeatherData, type WeatherForecast } from "./weatherService";
 
 const JWT_SECRET = process.env.JWT_SECRET || "volttera-rms-secret-key";
+
+// Helper functions for solar calculations
+function calculateEstimatedSolarPower(irradiance: number, temperature: number): number {
+  // Simplified solar power calculation
+  // In production, this would consider panel efficiency, degradation, etc.
+  const systemCapacity = 10; // kW system capacity
+  const efficiencyFactor = 0.85; // System efficiency
+  const temperatureFactor = 1 - (temperature - 25) * 0.004; // Temperature coefficient
+  
+  const estimatedPower = (irradiance / 1000) * systemCapacity * efficiencyFactor * Math.max(0.6, temperatureFactor);
+  return Math.max(0, estimatedPower);
+}
+
+function calculateSolarScore(weatherData: WeatherData): number {
+  // Calculate a solar production score (0-10)
+  let score = 10;
+  
+  // Irradiance factor (most important)
+  if (weatherData.irradiance < 200) score -= 4;
+  else if (weatherData.irradiance < 400) score -= 2;
+  else if (weatherData.irradiance < 600) score -= 1;
+  
+  // Cloud cover factor
+  if (weatherData.cloudCover > 80) score -= 2;
+  else if (weatherData.cloudCover > 60) score -= 1;
+  else if (weatherData.cloudCover > 40) score -= 0.5;
+  
+  // Temperature factor (too hot reduces efficiency)
+  if (weatherData.temperature > 35) score -= 1;
+  else if (weatherData.temperature > 30) score -= 0.5;
+  
+  // Precipitation factor
+  if (weatherData.precipitationProbability > 70) score -= 1.5;
+  else if (weatherData.precipitationProbability > 40) score -= 0.5;
+  
+  return Math.max(0, Math.min(10, score));
+}
+
+function calculateDailyEnergyEstimate(dailyWeather: WeatherData): number {
+  // Estimate daily energy production in kWh
+  const peakSunHours = Math.max(1, dailyWeather.irradiance / 1000 * 8); // Simplified calculation
+  const systemCapacity = 10; // kW
+  const efficiencyFactor = 0.85;
+  
+  return peakSunHours * systemCapacity * efficiencyFactor;
+}
 
 // Middleware to verify JWT token
 const authenticateToken = (req: any, res: any, next: any) => {
@@ -283,6 +330,148 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ]);
     } catch (error) {
       console.error('Get users error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Enhanced Weather API Routes
+  app.get('/api/weather/current/:lat/:lon', authenticateToken, async (req: any, res) => {
+    try {
+      const { lat, lon } = req.params;
+      const latitude = parseFloat(lat);
+      const longitude = parseFloat(lon);
+      
+      if (isNaN(latitude) || isNaN(longitude)) {
+        return res.status(400).json({ message: 'Invalid coordinates' });
+      }
+
+      const currentWeather = await weatherService.getCurrentWeather(latitude, longitude);
+      
+      if (!currentWeather) {
+        return res.status(503).json({ 
+          message: 'Weather data temporarily unavailable',
+          fallback: {
+            timestamp: new Date(),
+            temperature: 25,
+            humidity: 60,
+            windSpeed: 10,
+            windDirection: 180,
+            irradiance: 800,
+            cloudCover: 20,
+            uvIndex: 5,
+            pressure: 1013.25,
+            visibility: 10,
+            precipitationProbability: 0,
+            precipitationAmount: 0,
+            provider: 'Fallback',
+            location: { lat: latitude, lon: longitude }
+          }
+        });
+      }
+
+      res.json(currentWeather);
+    } catch (error) {
+      console.error('Current weather API error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/weather/forecast/:lat/:lon', authenticateToken, async (req: any, res) => {
+    try {
+      const { lat, lon } = req.params;
+      const { days = 7 } = req.query;
+      const latitude = parseFloat(lat);
+      const longitude = parseFloat(lon);
+      const forecastDays = parseInt(days as string);
+      
+      if (isNaN(latitude) || isNaN(longitude)) {
+        return res.status(400).json({ message: 'Invalid coordinates' });
+      }
+
+      const forecast = await weatherService.getWeatherForecast(latitude, longitude, forecastDays);
+      
+      if (!forecast) {
+        return res.status(503).json({ 
+          message: 'Weather forecast temporarily unavailable'
+        });
+      }
+
+      res.json(forecast);
+    } catch (error) {
+      console.error('Weather forecast API error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/weather/enhanced/:lat/:lon', authenticateToken, async (req: any, res) => {
+    try {
+      const { lat, lon } = req.params;
+      const latitude = parseFloat(lat);
+      const longitude = parseFloat(lon);
+      
+      if (isNaN(latitude) || isNaN(longitude)) {
+        return res.status(400).json({ message: 'Invalid coordinates' });
+      }
+
+      const enhancedForecast = await weatherService.getEnhancedForecast(latitude, longitude);
+      res.json(enhancedForecast);
+    } catch (error) {
+      console.error('Enhanced weather API error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/weather/providers', authenticateToken, async (req: any, res) => {
+    try {
+      const providers = weatherService.getProviderStatus();
+      res.json(providers);
+    } catch (error) {
+      console.error('Weather providers API error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/weather/solar-forecast/:lat/:lon', authenticateToken, async (req: any, res) => {
+    try {
+      const { lat, lon } = req.params;
+      const { days = 7 } = req.query;
+      const latitude = parseFloat(lat);
+      const longitude = parseFloat(lon);
+      const forecastDays = parseInt(days as string);
+      
+      if (isNaN(latitude) || isNaN(longitude)) {
+        return res.status(400).json({ message: 'Invalid coordinates' });
+      }
+
+      // Get enhanced forecast focused on solar irradiance
+      const forecast = await weatherService.getWeatherForecast(latitude, longitude, forecastDays);
+      
+      if (!forecast) {
+        return res.status(503).json({ message: 'Solar forecast temporarily unavailable' });
+      }
+
+      // Calculate solar production estimates
+      const solarForecast = {
+        current: {
+          ...forecast.current,
+          estimatedPower: calculateEstimatedSolarPower(forecast.current.irradiance, forecast.current.temperature),
+          solarScore: calculateSolarScore(forecast.current)
+        },
+        hourly: forecast.hourly.map(hour => ({
+          ...hour,
+          estimatedPower: calculateEstimatedSolarPower(hour.irradiance, hour.temperature),
+          solarScore: calculateSolarScore(hour)
+        })),
+        daily: forecast.daily.map(day => ({
+          ...day,
+          estimatedDailyEnergy: calculateDailyEnergyEstimate(day),
+          solarScore: calculateSolarScore(day)
+        }))
+      };
+
+      res.json(solarForecast);
+    } catch (error) {
+      console.error('Solar forecast API error:', error);
       res.status(500).json({ message: 'Internal server error' });
     }
   });

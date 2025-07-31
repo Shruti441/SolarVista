@@ -1,17 +1,26 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { apiRequest } from '@/lib/queryClient';
 import { 
   Sun, 
   Wind, 
   Thermometer, 
-  ThermometerSun 
+  ThermometerSun,
+  TrendingUp,
+  Cloud,
+  RefreshCw,
+  Zap
 } from 'lucide-react';
 import WeatherChart from '@/components/charts/WeatherChart';
+import WeatherForecast from './sections/WeatherForecast';
 
 export default function Weather() {
-  const { data: plants, isLoading } = useQuery({
+  const [showEnhancedForecast, setShowEnhancedForecast] = useState(false);
+  
+  const { data: plants, isLoading, refetch } = useQuery({
     queryKey: ['/api/plants'],
     queryFn: async () => {
       const token = localStorage.getItem('volttera_token');
@@ -26,40 +35,37 @@ export default function Weather() {
   // Get latest weather data from the first plant
   const weatherData = plants?.[0]?.weatherData;
 
-  const weatherCards = [
-    {
-      title: 'Solar Irradiance',
-      value: weatherData ? `${parseFloat(weatherData.irradiance).toFixed(0)} W/m²` : 'N/A',
-      status: 'Excellent conditions',
-      icon: Sun,
-      color: 'yellow-500'
+  // Get enhanced weather data from third-party APIs
+  const { data: enhancedWeather } = useQuery({
+    queryKey: ['/api/weather/current', 28.6139, 77.2090], // Default Delhi coordinates
+    queryFn: async () => {
+      const token = localStorage.getItem('volttera_token');
+      const res = await apiRequest('GET', '/api/weather/current/28.6139/77.2090', undefined, {
+        Authorization: `Bearer ${token}`
+      });
+      return res.json();
     },
-    {
-      title: 'Wind Speed',
-      value: weatherData ? `${parseFloat(weatherData.windSpeed).toFixed(1)} km/h` : 'N/A',
-      status: 'Light breeze',
-      icon: Wind,
-      color: 'blue-500'
-    },
-    {
-      title: 'Module Temperature',
-      value: weatherData ? `${parseFloat(weatherData.moduleTemperature).toFixed(1)}°C` : 'N/A',
-      status: 'Within range',
-      icon: Thermometer,
-      color: 'red-500'
-    },
-    {
-      title: 'Ambient Temperature',
-      value: weatherData ? `${parseFloat(weatherData.ambientTemperature).toFixed(1)}°C` : 'N/A',
-      status: 'Optimal',
-      icon: ThermometerSun,
-      color: 'orange-500'
-    }
-  ];
+    refetchInterval: 300000, // 5 minutes
+  });
 
-  const getIconColor = (color: string) => {
-    return `text-${color}`;
-  };
+  // Get provider status
+  const { data: providers } = useQuery({
+    queryKey: ['/api/weather/providers'],
+    queryFn: async () => {
+      const token = localStorage.getItem('volttera_token');
+      const res = await apiRequest('GET', '/api/weather/providers', undefined, {
+        Authorization: `Bearer ${token}`
+      });
+      return res.json();
+    },
+    refetchInterval: 300000,
+  });
+
+  if (showEnhancedForecast) {
+    return <WeatherForecast />;
+  }
+
+
 
   if (isLoading) {
     return (
@@ -80,32 +86,164 @@ export default function Weather() {
     );
   }
 
+  const currentWeather = enhancedWeather?.fallback || enhancedWeather || weatherData;
+
   return (
     <div className="space-y-6">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Weather Monitoring</h2>
-        <p className="text-gray-600">Real-time environmental data from weather sensors</p>
+      <div className="flex justify-between items-center mb-6">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Weather Monitoring</h2>
+          <p className="text-gray-600">Real-time environmental data from weather sensors and third-party APIs</p>
+        </div>
+        <div className="flex items-center space-x-4">
+          <Button 
+            onClick={() => refetch()}
+            variant="outline"
+            size="sm"
+            className="flex items-center space-x-2"
+          >
+            <RefreshCw size={16} />
+            <span>Refresh</span>
+          </Button>
+          <Button 
+            onClick={() => setShowEnhancedForecast(true)}
+            className="flex items-center space-x-2"
+            style={{ backgroundColor: 'hsl(var(--volttera-blue))' }}
+          >
+            <TrendingUp size={16} />
+            <span>Enhanced Forecast</span>
+          </Button>
+        </div>
       </div>
+
+      {/* Third-party API Provider Status */}
+      {providers && (
+        <Card className="solar-card">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Cloud size={20} />
+              <span>Weather API Status</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-2">
+              {providers.map((provider: any, index: number) => (
+                <Badge 
+                  key={index} 
+                  className={
+                    provider.available && provider.apiKey
+                      ? 'bg-green-100 text-green-800'
+                      : 'bg-gray-100 text-gray-800'
+                  }
+                >
+                  {provider.name}: {provider.available ? 'Active' : 'Inactive'}
+                  {provider.apiKey && ` (${provider.requests}/${provider.rateLimit})`}
+                </Badge>
+              ))}
+            </div>
+            <p className="text-sm text-gray-600 mt-3">
+              Integrated with OpenWeatherMap, Solcast, Visual Crossing, and Meteomatics for enhanced forecasting
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Enhanced Weather Data Alert */}
+      {enhancedWeather && (
+        <Card className="solar-card border-blue-200 bg-blue-50">
+          <CardContent className="p-4">
+            <div className="flex items-center space-x-3">
+              <Zap className="text-blue-600" size={20} />
+              <div>
+                <h4 className="font-semibold text-blue-900">Enhanced Weather Data Available</h4>
+                <p className="text-sm text-blue-700">
+                  Real-time data from {enhancedWeather.provider} with solar irradiance: {enhancedWeather.irradiance} W/m²
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Weather Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {weatherCards.map((card, index) => {
-          const Icon = card.icon;
-          return (
-            <Card key={index} className="solar-card">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h4 className="font-medium text-gray-900">{card.title}</h4>
-                  <Icon className={getIconColor(card.color)} size={20} />
-                </div>
-                <div className={`text-3xl font-bold mb-2 ${getIconColor(card.color)}`}>
-                  {card.value}
-                </div>
-                <div className="text-sm text-gray-600">{card.status}</div>
-              </CardContent>
-            </Card>
-          );
-        })}
+        <Card className="solar-card">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="font-medium text-gray-900">Solar Irradiance</h4>
+              <Sun className="text-yellow-500" size={20} />
+            </div>
+            <div className="text-3xl font-bold mb-2 text-yellow-500">
+              {currentWeather?.irradiance 
+                ? (typeof currentWeather.irradiance === 'string' 
+                    ? parseFloat(currentWeather.irradiance).toFixed(0) 
+                    : currentWeather.irradiance.toFixed(0))
+                : 'N/A'} W/m²
+            </div>
+            <div className="text-sm text-gray-600">
+              {enhancedWeather ? `From ${enhancedWeather.provider}` : 'Sensor data'}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="solar-card">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="font-medium text-gray-900">Wind Speed</h4>
+              <Wind className="text-blue-500" size={20} />
+            </div>
+            <div className="text-3xl font-bold mb-2 text-blue-500">
+              {currentWeather?.windSpeed 
+                ? (typeof currentWeather.windSpeed === 'string' 
+                    ? parseFloat(currentWeather.windSpeed).toFixed(1) 
+                    : currentWeather.windSpeed.toFixed(1))
+                : 'N/A'} km/h
+            </div>
+            <div className="text-sm text-gray-600">
+              {enhancedWeather?.windDirection ? `Direction: ${enhancedWeather.windDirection}°` : 'Light breeze'}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="solar-card">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="font-medium text-gray-900">Temperature</h4>
+              <Thermometer className="text-red-500" size={20} />
+            </div>
+            <div className="text-3xl font-bold mb-2 text-red-500">
+              {currentWeather?.temperature 
+                ? currentWeather.temperature.toFixed(1)
+                : (currentWeather?.moduleTemperature 
+                    ? parseFloat(currentWeather.moduleTemperature).toFixed(1) 
+                    : 'N/A')
+              }°C
+            </div>
+            <div className="text-sm text-gray-600">
+              {enhancedWeather?.humidity ? `Humidity: ${enhancedWeather.humidity}%` : 'Within range'}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="solar-card">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="font-medium text-gray-900">Ambient Temperature</h4>
+              <ThermometerSun className="text-orange-500" size={20} />
+            </div>
+            <div className="text-3xl font-bold mb-2 text-orange-500">
+              {currentWeather?.temperature 
+                ? currentWeather.temperature.toFixed(1)
+                : (currentWeather?.ambientTemperature 
+                    ? parseFloat(currentWeather.ambientTemperature).toFixed(1) 
+                    : 'N/A')
+              }°C
+            </div>
+            <div className="text-sm text-gray-600">
+              {enhancedWeather?.cloudCover ? `Cloud cover: ${enhancedWeather.cloudCover}%` : 'Optimal'}
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Weather Trends Chart */}
