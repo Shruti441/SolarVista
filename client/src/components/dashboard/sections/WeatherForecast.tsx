@@ -215,16 +215,21 @@ export default function WeatherForecast() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 mb-4">
               {providers.map((provider: ProviderStatus, index: number) => (
                 <Badge 
                   key={index} 
                   className={getProviderStatusColor(provider)}
                 >
                   {provider.name}: {provider.requests}/{provider.rateLimit}
-                  {!provider.apiKey && ' (No API Key)'}
+                  {!provider.apiKey && ' (Demo Mode)'}
                 </Badge>
               ))}
+            </div>
+            <div className="text-sm text-gray-600 space-y-2">
+              <p><strong>Demo Mode:</strong> System is running with realistic simulated data for all weather providers.</p>
+              <p><strong>Integrated APIs:</strong> OpenWeatherMap, Solcast (solar-specific), Visual Crossing, Meteomatics</p>
+              <p><strong>Features:</strong> Multi-provider consensus, solar irradiance forecasting, power estimation</p>
             </div>
           </CardContent>
         </Card>

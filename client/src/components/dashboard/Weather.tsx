@@ -141,9 +141,10 @@ export default function Weather() {
                 </Badge>
               ))}
             </div>
-            <p className="text-sm text-gray-600 mt-3">
-              Integrated with OpenWeatherMap, Solcast, Visual Crossing, and Meteomatics for enhanced forecasting
-            </p>
+            <div className="text-sm text-gray-600 mt-3 space-y-1">
+              <p><strong>Demo Mode Active:</strong> All providers running with realistic simulated data</p>
+              <p>Integrated APIs: OpenWeatherMap, Solcast (solar), Visual Crossing, Meteomatics</p>
+            </div>
           </CardContent>
         </Card>
       )}

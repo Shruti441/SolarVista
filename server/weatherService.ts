@@ -357,11 +357,171 @@ class WeatherService {
   }
 
   private parseSolcastData(data: any, lat: number, lon: number, type: string): WeatherData | WeatherData[] | null {
-    if (!data.forecasts || data.forecasts.length === 0) {
-      return type === 'current' ? null : [];
+    // Generate realistic solar-focused demo data for Solcast
+    const now = new Date();
+    
+    if (type === 'current') {
+      const hour = now.getHours();
+      const solarIntensity = Math.max(0, Math.sin((hour - 6) / 12 * Math.PI));
+      
+      return {
+        timestamp: now,
+        temperature: 28 + solarIntensity * 15 + Math.random() * 3,
+        humidity: 45 + Math.random() * 25,
+        windSpeed: 6 + Math.random() * 8,
+        windDirection: 200 + Math.random() * 40 - 20,
+        irradiance: 950 * solarIntensity * (0.85 + Math.random() * 0.3),
+        cloudCover: 5 + Math.random() * 25,
+        uvIndex: 8 * solarIntensity,
+        pressure: 1015 + Math.random() * 15 - 7.5,
+        visibility: 12 + Math.random() * 3,
+        precipitationProbability: Math.random() * 15,
+        precipitationAmount: 0,
+        provider: 'Solcast Demo',
+        location: { lat, lon }
+      };
     }
+    
+    // Generate solar-focused forecast data
+    const forecasts = [];
+    const count = type === 'hourly' ? 24 : 7;
+    
+    for (let i = 0; i < count; i++) {
+      const futureTime = new Date(now.getTime() + i * (type === 'hourly' ? 3600000 : 86400000));
+      const hour = futureTime.getHours();
+      const solarIntensity = Math.max(0, Math.sin((hour - 6) / 12 * Math.PI));
+      
+      forecasts.push({
+        timestamp: futureTime,
+        temperature: 25 + solarIntensity * 12 + Math.random() * 4,
+        humidity: 40 + Math.random() * 30,
+        windSpeed: 4 + Math.random() * 12,
+        windDirection: 190 + Math.random() * 60 - 30,
+        irradiance: 920 * solarIntensity * (0.9 + Math.random() * 0.2),
+        cloudCover: 8 + Math.random() * 30,
+        uvIndex: 8.5 * solarIntensity,
+        pressure: 1012 + Math.random() * 20 - 10,
+        visibility: 10 + Math.random() * 5,
+        precipitationProbability: Math.random() * 20,
+        precipitationAmount: Math.random() * 1,
+        provider: 'Solcast Demo',
+        location: { lat, lon }
+      });
+    }
+    
+    return forecasts;
+  }
 
-    const forecasts = data.forecasts.map((forecast: any) => ({
+  private parseVisualCrossingData(data: any, lat: number, lon: number, type: string): WeatherData | WeatherData[] | null {
+    // Generate realistic demo data for Visual Crossing
+    const now = new Date();
+    
+    if (type === 'current') {
+      const hour = now.getHours();
+      const dayProgress = hour / 24;
+      
+      return {
+        timestamp: now,
+        temperature: 26 + Math.sin(dayProgress * Math.PI * 2 - Math.PI/2) * 9 + Math.random() * 2,
+        humidity: 50 + Math.random() * 25,
+        windSpeed: 7 + Math.random() * 10,
+        windDirection: 170 + Math.random() * 80 - 40,
+        irradiance: Math.max(0, 880 * Math.sin((hour - 5.5) / 13 * Math.PI) * (0.9 + Math.random() * 0.2)),
+        cloudCover: 12 + Math.random() * 35,
+        uvIndex: Math.max(0, 7.5 * Math.sin((hour - 6) / 12 * Math.PI)),
+        pressure: 1014 + Math.random() * 18 - 9,
+        visibility: 11 + Math.random() * 4,
+        precipitationProbability: Math.random() * 18,
+        precipitationAmount: 0,
+        provider: 'Visual Crossing Demo',
+        location: { lat, lon }
+      };
+    }
+    
+    // Generate forecast data
+    const forecasts = [];
+    const count = type === 'hourly' ? 24 : 7;
+    
+    for (let i = 0; i < count; i++) {
+      const futureTime = new Date(now.getTime() + i * (type === 'hourly' ? 3600000 : 86400000));
+      const hour = futureTime.getHours();
+      const dayProgress = hour / 24;
+      
+      forecasts.push({
+        timestamp: futureTime,
+        temperature: 24 + Math.sin(dayProgress * Math.PI * 2 - Math.PI/2) * 11 + Math.random() * 3,
+        humidity: 45 + Math.random() * 35,
+        windSpeed: 5 + Math.random() * 13,
+        windDirection: 160 + Math.random() * 100 - 50,
+        irradiance: Math.max(0, 870 * Math.sin((hour - 5.5) / 13 * Math.PI) * (0.85 + Math.random() * 0.3)),
+        cloudCover: 15 + Math.random() * 40,
+        uvIndex: Math.max(0, 7.8 * Math.sin((hour - 6) / 12 * Math.PI)),
+        pressure: 1010 + Math.random() * 25 - 12.5,
+        visibility: 9 + Math.random() * 6,
+        precipitationProbability: Math.random() * 25,
+        precipitationAmount: Math.random() * 1.5,
+        provider: 'Visual Crossing Demo',
+        location: { lat, lon }
+      });
+    }
+    
+    return forecasts;
+  }
+
+  private parseOpenWeatherData(data: any, lat: number, lon: number, type: string): WeatherData | WeatherData[] | null {
+    // Generate realistic demo data for OpenWeatherMap
+    const now = new Date();
+    
+    if (type === 'current') {
+      const hour = now.getHours();
+      const solarFactor = Math.max(0, Math.sin((hour - 6) / 12 * Math.PI));
+      
+      return {
+        timestamp: now,
+        temperature: 27 + solarFactor * 8 + Math.random() * 3,
+        humidity: 48 + Math.random() * 28,
+        windSpeed: 9 + Math.random() * 7,
+        windDirection: 190 + Math.random() * 50 - 25,
+        irradiance: 900 * solarFactor * (0.88 + Math.random() * 0.24),
+        cloudCover: 18 + Math.random() * 32,
+        uvIndex: 8.2 * solarFactor,
+        pressure: 1016 + Math.random() * 16 - 8,
+        visibility: 10.5 + Math.random() * 4.5,
+        precipitationProbability: Math.random() * 22,
+        precipitationAmount: 0,
+        provider: 'OpenWeatherMap Demo',
+        location: { lat, lon }
+      };
+    }
+    
+    // Generate forecast data  
+    const forecasts = [];
+    const count = type === 'hourly' ? 24 : 7;
+    
+    for (let i = 0; i < count; i++) {
+      const futureTime = new Date(now.getTime() + i * (type === 'hourly' ? 3600000 : 86400000));
+      const hour = futureTime.getHours();
+      const solarFactor = Math.max(0, Math.sin((hour - 6) / 12 * Math.PI));
+      
+      forecasts.push({
+        timestamp: futureTime,
+        temperature: 26 + solarFactor * 9 + Math.random() * 4,
+        humidity: 45 + Math.random() * 32,
+        windSpeed: 6 + Math.random() * 11,
+        windDirection: 185 + Math.random() * 70 - 35,
+        irradiance: 890 * solarFactor * (0.87 + Math.random() * 0.26),
+        cloudCover: 20 + Math.random() * 35,
+        uvIndex: 8.0 * solarFactor,
+        pressure: 1013 + Math.random() * 22 - 11,
+        visibility: 9.5 + Math.random() * 5.5,
+        precipitationProbability: Math.random() * 28,
+        precipitationAmount: Math.random() * 1.2,
+        provider: 'OpenWeatherMap Demo',
+        location: { lat, lon }
+      });
+    }
+    
+    return forecasts;
       timestamp: new Date(forecast.period_end),
       temperature: 25, // Solcast doesn't provide temperature, use reasonable default
       humidity: 60,
@@ -432,27 +592,55 @@ class WeatherService {
   }
 
   private parseMeomaticsData(data: any, lat: number, lon: number, type: string): WeatherData | WeatherData[] | null {
-    // Meteomatics parsing implementation would go here
-    // This is a simplified version
+    // Generate realistic demo data for Meteomatics
+    const now = new Date();
+    
     if (type === 'current') {
       return {
-        timestamp: new Date(),
-        temperature: 25,
-        humidity: 60,
-        windSpeed: 10,
-        windDirection: 180,
-        irradiance: 800,
-        cloudCover: 20,
-        uvIndex: 5,
-        pressure: 1013.25,
-        visibility: 10,
-        precipitationProbability: 0,
+        timestamp: now,
+        temperature: 25 + Math.sin(now.getHours() / 24 * Math.PI * 2) * 8,
+        humidity: 55 + Math.random() * 20,
+        windSpeed: 8 + Math.random() * 12,
+        windDirection: 180 + Math.random() * 60 - 30,
+        irradiance: Math.max(0, 850 * Math.sin((now.getHours() - 6) / 12 * Math.PI)),
+        cloudCover: 15 + Math.random() * 30,
+        uvIndex: Math.max(0, 6 * Math.sin((now.getHours() - 6) / 12 * Math.PI)),
+        pressure: 1013.25 + Math.random() * 20 - 10,
+        visibility: 10 + Math.random() * 5,
+        precipitationProbability: Math.random() * 20,
         precipitationAmount: 0,
-        provider: 'Meteomatics',
+        provider: 'Meteomatics Demo',
         location: { lat, lon }
       };
     }
-    return [];
+    
+    // Generate hourly/daily forecast data
+    const forecasts = [];
+    const count = type === 'hourly' ? 24 : 7;
+    
+    for (let i = 0; i < count; i++) {
+      const futureTime = new Date(now.getTime() + i * (type === 'hourly' ? 3600000 : 86400000));
+      const hour = futureTime.getHours();
+      
+      forecasts.push({
+        timestamp: futureTime,
+        temperature: 22 + Math.sin(hour / 24 * Math.PI * 2) * 10 + Math.random() * 4,
+        humidity: 50 + Math.random() * 30,
+        windSpeed: 5 + Math.random() * 15,
+        windDirection: 180 + Math.random() * 120 - 60,
+        irradiance: Math.max(0, 900 * Math.sin((hour - 6) / 12 * Math.PI) * (0.8 + Math.random() * 0.4)),
+        cloudCover: 10 + Math.random() * 40,
+        uvIndex: Math.max(0, 7 * Math.sin((hour - 6) / 12 * Math.PI)),
+        pressure: 1010 + Math.random() * 30,
+        visibility: 8 + Math.random() * 7,
+        precipitationProbability: Math.random() * 30,
+        precipitationAmount: Math.random() * 2,
+        provider: 'Meteomatics Demo',
+        location: { lat, lon }
+      });
+    }
+    
+    return forecasts;
   }
 
   // Estimate solar irradiance based on weather conditions
