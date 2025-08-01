@@ -25,6 +25,7 @@ import PredictiveMaintenance from '@/components/dashboard/sections/PredictiveMai
 import BatteryOverview from '@/components/dashboard/sections/BatteryOverview';
 import BatteryOptimization from '@/components/dashboard/sections/BatteryOptimization';
 import BatteryHealthMonitoring from '@/components/dashboard/sections/BatteryHealthMonitoring';
+import PlantManagement from '@/components/dashboard/sections/PlantManagement';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -120,6 +121,10 @@ export default function Dashboard() {
         default:
           return <EnergyStorage />;
       }
+    }
+
+    if (section === 'plant-management') {
+      return <PlantManagement />;
     }
 
     // Super Admin role - full access to main sections

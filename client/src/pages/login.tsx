@@ -135,25 +135,25 @@ export default function Login() {
         </div>
 
         {/* Right Side - Login Form */}
-        <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-12">
-          <Card className="w-full max-w-md bg-white/95 backdrop-blur-xl border-0 shadow-2xl">
-            <CardContent className="pt-8 pb-8 px-8">
-              <div className="text-center mb-8">
+        <div className="w-full lg:w-1/2 flex items-center justify-center px-4 py-8">
+          <Card className="w-full max-w-sm bg-white/95 backdrop-blur-xl border-0 shadow-2xl">
+            <CardContent className="pt-6 pb-6 px-6">
+              <div className="text-center mb-6">
                 {/* Mobile Logo */}
-                <div className="lg:hidden flex items-center justify-center mb-6">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 p-2 shadow-2xl">
+                <div className="lg:hidden flex items-center justify-center mb-4">
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 p-2 shadow-2xl">
                     <img src={logoPath} alt="Volttera Logo" className="w-full h-full object-contain rounded-xl" />
                   </div>
                 </div>
                 
-                <h2 className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent mb-2">
+                <h2 className="text-2xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent mb-1">
                   System Access
                 </h2>
-                <p className="text-gray-600">Enter your credentials to continue</p>
-                <div className="w-16 h-1 bg-gradient-to-r from-blue-500 to-indigo-500 mx-auto mt-4 rounded-full"></div>
+                <p className="text-sm text-gray-600">Enter your credentials to continue</p>
+                <div className="w-12 h-1 bg-gradient-to-r from-blue-500 to-indigo-500 mx-auto mt-3 rounded-full"></div>
               </div>
               
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="email" className="text-sm font-semibold text-gray-700">
                     Email Address
@@ -163,7 +163,7 @@ export default function Login() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="h-12 px-4 border-2 border-gray-200 focus:border-blue-500 rounded-xl transition-colors"
+                    className="h-10 px-3 border-2 border-gray-200 focus:border-blue-500 rounded-lg transition-colors text-sm"
                     placeholder="your@email.com"
                     required
                   />
@@ -178,7 +178,7 @@ export default function Login() {
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-12 px-4 border-2 border-gray-200 focus:border-blue-500 rounded-xl transition-colors"
+                    className="h-10 px-3 border-2 border-gray-200 focus:border-blue-500 rounded-lg transition-colors text-sm"
                     placeholder="••••••••"
                     required
                   />
@@ -186,7 +186,7 @@ export default function Login() {
                 
                 <Button 
                   type="submit" 
-                  className="w-full h-12 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-base rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+                  className="w-full h-10 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-sm rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
                   disabled={isLoading}
                 >
                   {isLoading ? (
@@ -203,24 +203,24 @@ export default function Login() {
                 </Button>
               </form>
               
-              <div className="mt-8 p-6 bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl border border-gray-200">
+              <div className="mt-6 p-4 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl border border-gray-200">
                 <p className="text-sm font-semibold text-gray-700 mb-4 text-center flex items-center justify-center">
                   <Wifi className="w-4 h-4 mr-2 text-blue-500" />
                   Demo Environment
                 </p>
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <Button
                     variant="outline"
                     size="sm"
-                    className="w-full text-sm justify-start hover:bg-blue-50 hover:border-blue-400 transition-all duration-200 rounded-xl p-4 border-2"
+                    className="w-full text-xs justify-start hover:bg-blue-50 hover:border-blue-400 transition-all duration-200 rounded-lg p-3 border-2"
                     onClick={() => fillDemoCredentials('admin')}
                   >
                     <div className="flex items-center w-full">
-                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mr-4 shadow-md">
-                        <Shield className="w-5 h-5 text-white" />
+                      <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mr-3 shadow-md">
+                        <Shield className="w-4 h-4 text-white" />
                       </div>
                       <div className="text-left flex-1">
-                        <div className="font-bold text-gray-900">Super Administrator</div>
+                        <div className="font-bold text-gray-900 text-xs">Super Administrator</div>
                         <div className="text-xs text-gray-600">Complete system control & analytics</div>
                       </div>
                       <div className="text-xs text-blue-600 font-semibold">FULL ACCESS</div>

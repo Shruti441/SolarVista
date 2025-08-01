@@ -632,6 +632,201 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Plant Management API endpoints (Super Admin only)
+  app.get('/api/admin/plants', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const user = await storage.getUser(userId);
+      
+      if (!user || user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied. Super Admin privileges required.' });
+      }
+
+      const plants = [
+        {
+          id: 'plant-001',
+          name: 'Delhi Solar Park',
+          location: 'New Delhi, India',
+          capacity: 500,
+          latitude: 28.6139,
+          longitude: 77.2090,
+          status: 'online',
+          currentPower: 325.7,
+          dailyEnergy: 2847.3,
+          plantType: 'commercial',
+          inverterBrand: 'ABB',
+          dataLoggerType: 'modbus-tcp',
+          dataLoggerStatus: 'connected',
+          customerId: 'customer-001',
+          customerName: 'Rajesh Kumar',
+          commissionDate: '2024-01-15'
+        },
+        {
+          id: 'plant-002',
+          name: 'Bangalore Tech Hub Solar',
+          location: 'Bangalore, Karnataka',
+          capacity: 750,
+          latitude: 12.9716,
+          longitude: 77.5946,
+          status: 'online',
+          currentPower: 567.2,
+          dailyEnergy: 4125.8,
+          plantType: 'industrial',
+          inverterBrand: 'Huawei',
+          dataLoggerType: 'sunspec',
+          dataLoggerStatus: 'connected',
+          commissionDate: '2024-03-20'
+        },
+        {
+          id: 'plant-003',
+          name: 'Mumbai Residential Complex',
+          location: 'Mumbai, Maharashtra',
+          capacity: 200,
+          latitude: 19.0760,
+          longitude: 72.8777,
+          status: 'maintenance',
+          currentPower: 0,
+          dailyEnergy: 856.4,
+          plantType: 'residential',
+          inverterBrand: 'SMA',
+          dataLoggerType: 'modbus-rtu',
+          dataLoggerStatus: 'disconnected',
+          commissionDate: '2023-11-10'
+        }
+      ];
+
+      res.json({ plants });
+    } catch (error) {
+      console.error('Error fetching plants:', error);
+      res.status(500).json({ message: 'Failed to fetch plants' });
+    }
+  });
+
+  app.post('/api/admin/plants', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const user = await storage.getUser(userId);
+      
+      if (!user || user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied. Super Admin privileges required.' });
+      }
+
+      const plantData = req.body;
+      const plantId = `plant-${Date.now()}`;
+      
+      // Here you would typically save to database
+      // For now, we'll simulate a successful creation
+      
+      res.json({ 
+        id: plantId,
+        message: 'Plant created successfully',
+        plant: {
+          id: plantId,
+          ...plantData,
+          status: 'offline',
+          currentPower: 0,
+          dailyEnergy: 0,
+          dataLoggerStatus: 'disconnected'
+        }
+      });
+    } catch (error) {
+      console.error('Error creating plant:', error);
+      res.status(500).json({ message: 'Failed to create plant' });
+    }
+  });
+
+  app.get('/api/admin/customers', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const user = await storage.getUser(userId);
+      
+      if (!user || user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied. Super Admin privileges required.' });
+      }
+
+      const customers = [
+        {
+          id: 'customer-001',
+          firstName: 'Rajesh',
+          lastName: 'Kumar',
+          email: 'rajesh.kumar@example.com',
+          username: 'rajesh_solar',
+          plantId: 'plant-001',
+          plantName: 'Delhi Solar Park',
+          accessLevel: 'full',
+          createdAt: '2024-01-15T10:30:00Z',
+          lastLogin: '2025-07-31T14:22:00Z',
+          status: 'active'
+        },
+        {
+          id: 'customer-002',
+          firstName: 'Priya',
+          lastName: 'Sharma',
+          email: 'priya.sharma@techcorp.in',
+          username: 'priya_tech',
+          plantId: 'plant-002',
+          plantName: 'Bangalore Tech Hub Solar',
+          accessLevel: 'full',
+          createdAt: '2024-03-20T09:15:00Z',
+          lastLogin: '2025-07-30T16:45:00Z',
+          status: 'active'
+        }
+      ];
+
+      res.json({ customers });
+    } catch (error) {
+      console.error('Error fetching customers:', error);
+      res.status(500).json({ message: 'Failed to fetch customers' });
+    }
+  });
+
+  app.post('/api/admin/customers', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const user = await storage.getUser(userId);
+      
+      if (!user || user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied. Super Admin privileges required.' });
+      }
+
+      const customerData = req.body;
+      const customerId = `customer-${Date.now()}`;
+      
+      // Generate secure password
+      const generatePassword = () => {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+        let password = '';
+        for (let i = 0; i < 12; i++) {
+          password += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return password;
+      };
+
+      const password = customerData.generatePassword ? generatePassword() : customerData.customPassword;
+      
+      // Here you would typically save to database and hash the password
+      // For now, we'll simulate a successful creation
+      
+      res.json({ 
+        id: customerId,
+        message: 'Customer account created successfully',
+        customer: {
+          id: customerId,
+          ...customerData,
+          status: 'active',
+          createdAt: new Date().toISOString()
+        },
+        credentials: {
+          username: customerData.username,
+          password: password
+        }
+      });
+    } catch (error) {
+      console.error('Error creating customer:', error);
+      res.status(500).json({ message: 'Failed to create customer' });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time updates

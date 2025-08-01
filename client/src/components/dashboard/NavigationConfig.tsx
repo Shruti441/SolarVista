@@ -116,6 +116,13 @@ export const navigationConfig: NavigationItem[] = [
     ]
   },
   {
+    id: 'plant-management',
+    label: 'Plant Management',
+    path: '/dashboard/plant-management',
+    icon: Settings,
+    requiredRole: 'super_admin'
+  },
+  {
     id: 'financial',
     label: 'Financial Analysis',
     path: '/dashboard/financial',
