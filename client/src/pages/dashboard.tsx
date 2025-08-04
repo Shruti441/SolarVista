@@ -26,6 +26,8 @@ import BatteryOverview from '@/components/dashboard/sections/BatteryOverview';
 import BatteryOptimization from '@/components/dashboard/sections/BatteryOptimization';
 import BatteryHealthMonitoring from '@/components/dashboard/sections/BatteryHealthMonitoring';
 import PlantManagement from '@/components/dashboard/sections/PlantManagement';
+import CredentialsManagement from '@/components/dashboard/sections/CredentialsManagement';
+import CustomerPortal from '@/components/dashboard/sections/CustomerPortal';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -58,6 +60,7 @@ export default function Dashboard() {
     'predictive-maintenance': { title: 'Predictive Maintenance AI', subtitle: 'Machine learning-powered equipment health monitoring' },
     reports: { title: 'Reports & Analytics', subtitle: 'Generate comprehensive PDF and Excel reports' },
     users: { title: 'User Management', subtitle: 'Manage system users and permissions' },
+    credentials: { title: 'Credentials Management', subtitle: 'Secure access control and password management' },
     settings: { title: 'System Settings', subtitle: 'Configure system parameters' },
     profile: { title: 'User Profile', subtitle: 'Manage your account settings' }
   };
@@ -67,7 +70,7 @@ export default function Dashboard() {
     if (user?.role !== 'admin') {
       switch (section) {
         case 'overview':
-          return <Overview />;
+          return <CustomerPortal />; // Enhanced customer portal experience
         case 'plants':
           return <Plants />; // Will show only customer's assigned plants
         case 'monitoring':
@@ -75,7 +78,7 @@ export default function Dashboard() {
         case 'alerts':
           return <Alerts />; // Alerts for customer's plants only
         default:
-          return <Overview />; // Redirect any other access to overview
+          return <CustomerPortal />; // Redirect any other access to enhanced customer portal
       }
     }
 
@@ -155,6 +158,8 @@ export default function Dashboard() {
         return <Reports />;
       case 'users':
         return <Users />;
+      case 'credentials':
+        return <CredentialsManagement />;
       case 'settings':
         return <Settings />;
       case 'profile':

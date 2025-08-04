@@ -168,6 +168,13 @@ export const navigationConfig: NavigationItem[] = [
     requiredRole: 'super_admin'
   },
   {
+    id: 'credentials',
+    label: 'Credentials Management',
+    path: '/dashboard/credentials',
+    icon: Shield,
+    requiredRole: 'super_admin'
+  },
+  {
     id: 'settings',
     label: 'Settings',
     path: '/dashboard/settings',

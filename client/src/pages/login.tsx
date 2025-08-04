@@ -36,15 +36,6 @@ export default function Login() {
     }
   };
 
-  const fillDemoCredentials = (role: 'admin' | 'customer') => {
-    if (role === 'admin') {
-      setEmail('admin@volttera.in');
-      setPassword('Volttera@123!');
-    } else {
-      setEmail('customer@volttera.in');
-      setPassword('VoltteraCustomer@123!');
-    }
-  };
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-gray-900">
@@ -203,48 +194,39 @@ export default function Login() {
                 </Button>
               </form>
               
-              <div className="mt-6 p-4 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl border border-gray-200">
-                <p className="text-sm font-semibold text-gray-700 mb-4 text-center flex items-center justify-center">
-                  <Wifi className="w-4 h-4 mr-2 text-blue-500" />
-                  Demo Environment
-                </p>
-                <div className="space-y-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full text-xs justify-start hover:bg-blue-50 hover:border-blue-400 transition-all duration-200 rounded-lg p-3 border-2"
-                    onClick={() => fillDemoCredentials('admin')}
-                  >
-                    <div className="flex items-center w-full">
-                      <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mr-3 shadow-md">
-                        <Shield className="w-4 h-4 text-white" />
-                      </div>
-                      <div className="text-left flex-1">
-                        <div className="font-bold text-gray-900 text-xs">Super Administrator</div>
-                        <div className="text-xs text-gray-600">Complete system control & analytics</div>
-                      </div>
-                      <div className="text-xs text-blue-600 font-semibold">FULL ACCESS</div>
+              {/* Security Features */}
+              <div className="mt-6 p-4 bg-gradient-to-br from-slate-50 to-blue-50 rounded-xl border border-slate-200">
+                <div className="text-center">
+                  <p className="text-sm font-semibold text-slate-700 mb-3 flex items-center justify-center">
+                    <Shield className="w-4 h-4 mr-2 text-blue-600" />
+                    Enterprise Security
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="flex items-center justify-center space-x-2 p-2 bg-white/60 rounded-lg">
+                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                      <span className="text-slate-600">256-bit Encryption</span>
                     </div>
-                  </Button>
-                  
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full text-sm justify-start hover:bg-green-50 hover:border-green-400 transition-all duration-200 rounded-xl p-4 border-2"
-                    onClick={() => fillDemoCredentials('customer')}
-                  >
-                    <div className="flex items-center w-full">
-                      <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center mr-4 shadow-md">
-                        <Activity className="w-5 h-5 text-white" />
-                      </div>
-                      <div className="text-left flex-1">
-                        <div className="font-bold text-gray-900">Customer Portal</div>
-                        <div className="text-xs text-gray-600">Plant monitoring & reports</div>
-                      </div>
-                      <div className="text-xs text-green-600 font-semibold">LIMITED</div>
+                    <div className="flex items-center justify-center space-x-2 p-2 bg-white/60 rounded-lg">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                      <span className="text-slate-600">Multi-Factor Auth</span>
                     </div>
-                  </Button>
+                    <div className="flex items-center justify-center space-x-2 p-2 bg-white/60 rounded-lg">
+                      <div className="w-2 h-2 bg-purple-500 rounded-full animate-pulse"></div>
+                      <span className="text-slate-600">Role-Based Access</span>
+                    </div>
+                    <div className="flex items-center justify-center space-x-2 p-2 bg-white/60 rounded-lg">
+                      <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
+                      <span className="text-slate-600">SOC2 Compliant</span>
+                    </div>
+                  </div>
                 </div>
+              </div>
+
+              {/* Contact Admin Note */}
+              <div className="mt-4 text-center">
+                <p className="text-xs text-gray-500">
+                  New to Volttera? Contact your system administrator for access credentials.
+                </p>
               </div>
             </CardContent>
           </Card>
