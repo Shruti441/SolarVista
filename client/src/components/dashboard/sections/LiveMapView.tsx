@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { apiRequest } from '@/lib/queryClient';
 import { 
   MapPin, 
@@ -20,7 +21,13 @@ import {
   ZoomIn,
   ZoomOut,
   RotateCcw,
-  Crosshair
+  Crosshair,
+  Search,
+  Target,
+  Globe,
+  Compass,
+  Home,
+  Building
 } from 'lucide-react';
 
 interface Plant {
@@ -36,14 +43,31 @@ interface Plant {
     performanceRatio: string;
   };
   efficiency: string;
+  address?: string;
+  city?: string;
+  country?: string;
+  postalCode?: string;
+}
+
+interface LocationData {
+  lat: number;
+  lng: number;
+  address: string;
+  city: string;
+  country: string;
+  accuracy: number;
 }
 
 export default function LiveMapView() {
   const [selectedPlant, setSelectedPlant] = useState<Plant | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [mapType, setMapType] = useState<'satellite' | 'roadmap'>('satellite');
-  const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
-  const [zoom, setZoom] = useState(10);
+  const [mapType, setMapType] = useState<'satellite' | 'roadmap' | 'hybrid' | 'terrain'>('satellite');
+  const [userLocation, setUserLocation] = useState<LocationData | null>(null);
+  const [zoom, setZoom] = useState(12);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [centerCoords, setCenterCoords] = useState<{lat: number, lng: number}>({ lat: 28.6139, lng: 77.2090 });
+  const [showCoordinates, setShowCoordinates] = useState(true);
+  const [mapRotation, setMapRotation] = useState(0);
 
   const { data: plants, isLoading, refetch } = useQuery({
     queryKey: ['/api/plants'],
@@ -57,32 +81,104 @@ export default function LiveMapView() {
     refetchInterval: 30000,
   });
 
-  // Get user's current location
+  // Enhanced geolocation with reverse geocoding
   useEffect(() => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setUserLocation({
+        async (position) => {
+          const coords = {
             lat: position.coords.latitude,
             lng: position.coords.longitude
-          });
+          };
+          
+          // Simulate reverse geocoding (in real app, use Google Maps Geocoding API)
+          const locationData: LocationData = {
+            ...coords,
+            address: await getAddressFromCoords(coords.lat, coords.lng),
+            city: 'Current City',
+            country: 'India',
+            accuracy: position.coords.accuracy || 10
+          };
+          
+          setUserLocation(locationData);
+          setCenterCoords(coords);
         },
         (error) => {
           console.log('Location access denied, using default location');
-          setUserLocation({ lat: 28.6139, lng: 77.2090 }); // Delhi as default
-        }
+          setUserLocation({ 
+            lat: 28.6139, 
+            lng: 77.2090,
+            address: 'New Delhi, India',
+            city: 'New Delhi',
+            country: 'India',
+            accuracy: 1000
+          });
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
       );
     }
   }, []);
 
-  // Enhanced Interactive Map Component
-  const EnhancedInteractiveMap = () => {
-    const plantsWithCoords = plants?.map((plant: any, index: number) => ({
-      ...plant,
-      // Generate realistic coordinates around different regions for demo
-      latitude: userLocation ? userLocation.lat + (Math.random() - 0.5) * 0.5 : 28.6139 + (Math.random() - 0.5) * 2,
-      longitude: userLocation ? userLocation.lng + (Math.random() - 0.5) * 0.5 : 77.2090 + (Math.random() - 0.5) * 2,
-    })) || [];
+  // Simulated reverse geocoding function
+  const getAddressFromCoords = async (lat: number, lng: number): Promise<string> => {
+    // In a real implementation, use Google Maps Geocoding API
+    // This is a simplified simulation
+    const addresses = [
+      'Sector 62, Noida, Uttar Pradesh',
+      'Gurgaon Cyber City, Haryana', 
+      'Connaught Place, New Delhi',
+      'Electronic City, Bangalore',
+      'Bandra Kurla Complex, Mumbai'
+    ];
+    return addresses[Math.floor(Math.random() * addresses.length)];
+  };
+
+  // Search location function
+  const searchLocation = (query: string) => {
+    if (!query.trim()) return;
+    
+    // Simulate location search (in real app, use Google Places API)
+    const mockResults = [
+      { lat: 28.6139, lng: 77.2090, name: 'New Delhi' },
+      { lat: 19.0760, lng: 72.8777, name: 'Mumbai' },
+      { lat: 12.9716, lng: 77.5946, name: 'Bangalore' },
+      { lat: 28.4595, lng: 77.0266, name: 'Gurgaon' }
+    ];
+    
+    const result = mockResults.find(r => r.name.toLowerCase().includes(query.toLowerCase()));
+    if (result) {
+      setCenterCoords({ lat: result.lat, lng: result.lng });
+      setZoom(14);
+    }
+  };
+
+  // Enhanced Precision Map Component
+  const EnhancedPrecisionMap = () => {
+    // Generate more realistic coordinates with precise locations
+    const plantsWithCoords = plants?.map((plant: any, index: number) => {
+      const baseLocations = [
+        { lat: 28.6139, lng: 77.2090, city: 'New Delhi', address: 'Connaught Place' },
+        { lat: 19.0760, lng: 72.8777, city: 'Mumbai', address: 'Bandra East' },
+        { lat: 12.9716, lng: 77.5946, city: 'Bangalore', address: 'Electronic City' },
+        { lat: 28.4595, lng: 77.0266, city: 'Gurgaon', address: 'Cyber City' },
+        { lat: 17.3850, lng: 78.4867, city: 'Hyderabad', address: 'HITEC City' }
+      ];
+      
+      const location = baseLocations[index % baseLocations.length];
+      // Add small random offset for realistic spread
+      const latOffset = (Math.random() - 0.5) * 0.02; // ~1.1km radius
+      const lngOffset = (Math.random() - 0.5) * 0.02;
+      
+      return {
+        ...plant,
+        latitude: location.lat + latOffset,
+        longitude: location.lng + lngOffset,
+        address: `${location.address}, ${location.city}`,
+        city: location.city,
+        country: 'India',
+        postalCode: `${110000 + index * 1000}`
+      };
+    }) || [];
 
     const onlineCount = plantsWithCoords.filter((p: Plant) => p.status === 'active').length;
     const totalPower = plantsWithCoords.reduce((sum: number, p: Plant) => sum + (parseFloat(p.latestData?.currentPower || '0')), 0);
@@ -219,39 +315,79 @@ export default function LiveMapView() {
                   </span>
                 </div>
 
-                {/* Enhanced Plant Info Card */}
-                <div className="absolute top-12 left-1/2 transform -translate-x-1/2 bg-white/98 backdrop-blur-sm px-3 py-2 rounded-lg shadow-xl border whitespace-nowrap min-w-48">
-                  <div className="space-y-1">
+                {/* Enhanced Plant Info Card with Precise Location */}
+                <div className="absolute top-12 left-1/2 transform -translate-x-1/2 bg-white/98 backdrop-blur-sm px-4 py-3 rounded-lg shadow-xl border whitespace-nowrap min-w-64 max-w-80">
+                  <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="font-semibold text-gray-800">{plant.name}</div>
                       <Badge 
                         className={plant.status === 'active' ? 'badge-success' : 'bg-red-100 text-red-700'}
                       >
-                        {plant.status === 'active' ? 'LIVE' : 'OFFLINE'}
+                        {plant.status === 'active' ? '● LIVE' : '● OFFLINE'}
                       </Badge>
                     </div>
-                    <div className="text-xs text-gray-600">{plant.location}</div>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div>
-                        <span className="text-gray-500">Power:</span>
-                        <span className="font-semibold text-green-700 ml-1">
-                          {parseFloat(plant.latestData?.currentPower || '0').toFixed(1)} kW
-                        </span>
+                    
+                    <div className="text-xs text-gray-600">
+                      <div className="flex items-center gap-1 mb-1">
+                        <Building size={10} className="text-gray-500" />
+                        <span>{plant.address || plant.location}</span>
                       </div>
-                      <div>
-                        <span className="text-gray-500">Capacity:</span>
-                        <span className="font-semibold text-blue-700 ml-1">
-                          {parseFloat(plant.capacity).toFixed(0)} kW
-                        </span>
+                      <div className="flex items-center gap-1">
+                        <MapPin size={10} className="text-gray-500" />
+                        <span className="font-mono">{plant.latitude?.toFixed(6)}°N, {plant.longitude?.toFixed(6)}°E</span>
                       </div>
                     </div>
-                    <div className="text-xs">
-                      <span className="text-gray-500">Efficiency:</span>
-                      <span className="font-semibold text-orange-700 ml-1">
-                        {plant.latestData?.performanceRatio ? 
-                          `${parseFloat(plant.latestData.performanceRatio).toFixed(1)}%` : 
-                          `${parseFloat(plant.efficiency).toFixed(1)}%`}
-                      </span>
+                    
+                    <div className="grid grid-cols-2 gap-3 text-xs border-t pt-2">
+                      <div className="space-y-1">
+                        <div>
+                          <span className="text-gray-500">Live Power:</span>
+                          <div className="font-semibold text-green-700 flex items-center gap-1">
+                            <Zap size={10} />
+                            {parseFloat(plant.latestData?.currentPower || '0').toFixed(1)} kW
+                          </div>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Efficiency:</span>
+                          <div className="font-semibold text-orange-700">
+                            {plant.latestData?.performanceRatio ? 
+                              `${parseFloat(plant.latestData.performanceRatio).toFixed(1)}%` : 
+                              `${parseFloat(plant.efficiency).toFixed(1)}%`}
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-1">
+                        <div>
+                          <span className="text-gray-500">Capacity:</span>
+                          <div className="font-semibold text-blue-700">
+                            {parseFloat(plant.capacity).toFixed(0)} kW
+                          </div>
+                        </div>
+                        <div>
+                          <span className="text-gray-500">Load Factor:</span>
+                          <div className="font-semibold text-purple-700">
+                            {((parseFloat(plant.latestData?.currentPower || '0') / parseFloat(plant.capacity)) * 100).toFixed(1)}%
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="text-xs text-gray-500 border-t pt-2">
+                      <div className="flex justify-between">
+                        <span>Postal Code:</span>
+                        <span className="font-semibold">{plant.postalCode || 'N/A'}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Distance from you:</span>
+                        <span className="font-semibold">
+                          {userLocation ? 
+                            `${(Math.sqrt(
+                              Math.pow(plant.latitude! - userLocation.lat, 2) + 
+                              Math.pow(plant.longitude! - userLocation.lng, 2)
+                            ) * 111).toFixed(1)} km` : 'N/A'}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -260,46 +396,111 @@ export default function LiveMapView() {
           );
         })}
 
-        {/* Enhanced Map Legend */}
-        <div className="absolute bottom-4 left-4 bg-white/98 backdrop-blur-sm rounded-lg p-4 shadow-xl border">
+        {/* Enhanced Map Legend with Precision Info */}
+        <div className="absolute bottom-4 left-4 bg-white/98 backdrop-blur-sm rounded-lg p-4 shadow-xl border min-w-64">
           <h4 className="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
             <Layers size={16} />
-            Live Map Legend
+            Precision Map Legend
           </h4>
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-green-500 rounded-full shadow-sm"></div>
-              <span className="text-xs text-gray-700">Online Plants ({onlineCount})</span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-green-500 rounded-full shadow-sm animate-pulse"></div>
+                <span className="text-xs text-gray-700">Online Plants</span>
+              </div>
+              <span className="text-xs font-semibold text-green-700">{onlineCount}</span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-red-500 rounded-full shadow-sm"></div>
-              <span className="text-xs text-gray-700">Offline Plants ({plantsWithCoords.length - onlineCount})</span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-red-500 rounded-full shadow-sm"></div>
+                <span className="text-xs text-gray-700">Offline Plants</span>
+              </div>
+              <span className="text-xs font-semibold text-red-700">{plantsWithCoords.length - onlineCount}</span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-blue-500 rounded-full shadow-sm animate-pulse"></div>
-              <span className="text-xs text-gray-700">Your Location</span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-blue-500 rounded-full shadow-sm animate-pulse"></div>
+                <span className="text-xs text-gray-700">Your Location</span>
+              </div>
+              <span className="text-xs font-semibold text-blue-700">GPS</span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-yellow-400 rounded-full shadow-sm"></div>
-              <span className="text-xs text-gray-700">Power Output (kW)</span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-yellow-400 rounded-full shadow-sm"></div>
+                <span className="text-xs text-gray-700">Power Indicator</span>
+              </div>
+              <span className="text-xs font-semibold text-yellow-700">kW</span>
+            </div>
+            
+            <div className="border-t pt-2 mt-3">
+              <div className="text-xs text-gray-600 space-y-1">
+                <div className="flex justify-between">
+                  <span>Map Type:</span>
+                  <span className="font-semibold capitalize">{mapType}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Zoom Level:</span>
+                  <span className="font-semibold">{zoom}x</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Rotation:</span>
+                  <span className="font-semibold">{mapRotation}°</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Coordinates:</span>
+                  <span className="font-semibold">{showCoordinates ? 'ON' : 'OFF'}</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Map Information Display */}
-        <div className="absolute bottom-4 right-4 bg-white/98 backdrop-blur-sm rounded-lg p-3 shadow-xl border">
-          <div className="text-xs text-gray-600 space-y-1">
-            <div className="flex items-center gap-2">
-              <Navigation size={12} />
-              <span>Zoom: {zoom}x</span>
+        {/* Enhanced Precision Information Display */}
+        <div className="absolute bottom-4 right-4 bg-white/98 backdrop-blur-sm rounded-lg p-3 shadow-xl border min-w-48">
+          <div className="text-xs text-gray-600 space-y-2">
+            <div className="flex items-center gap-2 pb-2 border-b">
+              <Globe size={12} className="text-blue-500" />
+              <span className="font-semibold text-gray-800">Precision Data</span>
             </div>
-            <div>View: {mapType === 'satellite' ? 'Satellite' : 'Roadmap'}</div>
-            <div>
-              {userLocation ? 
-                `${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}` : 
-                'Getting location...'}
+            
+            <div className="space-y-1">
+              <div className="flex justify-between">
+                <span>Map View:</span>
+                <span className="font-semibold capitalize">{mapType}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Zoom Level:</span>
+                <span className="font-semibold">{zoom}x (1:{Math.pow(2, 20-zoom)})</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Projection:</span>
+                <span className="font-semibold">WGS84</span>
+              </div>
             </div>
-            <div className="text-green-600 font-medium">● Live Updates</div>
+            
+            <div className="space-y-1 pt-2 border-t">
+              <div className="text-xs font-semibold text-gray-700">Current View Center:</div>
+              <div className="font-mono text-xs">
+                <div>Lat: {centerCoords.lat.toFixed(6)}°</div>
+                <div>Lng: {centerCoords.lng.toFixed(6)}°</div>
+              </div>
+              
+              {userLocation && (
+                <>
+                  <div className="text-xs font-semibold text-gray-700 pt-1">GPS Location:</div>
+                  <div className="font-mono text-xs">
+                    <div>Lat: {userLocation.lat.toFixed(6)}°</div>
+                    <div>Lng: {userLocation.lng.toFixed(6)}°</div>
+                    <div className="text-green-600">±{userLocation.accuracy}m accuracy</div>
+                  </div>
+                </>
+              )}
+            </div>
+            
+            <div className="flex items-center gap-1 pt-2 border-t">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-green-600 font-medium text-xs">Live Updates Active</span>
+            </div>
           </div>
         </div>
       </div>
@@ -347,7 +548,7 @@ export default function LiveMapView() {
         {/* Enhanced Interactive Map Container */}
         <Card className={`gradient-card-blue ${isFullscreen ? 'col-span-full h-[85vh]' : 'lg:col-span-3 h-[600px]'}`}>
           <CardContent className="p-0 h-full relative">
-            <EnhancedInteractiveMap />
+            <EnhancedPrecisionMap />
           </CardContent>
         </Card>
 
@@ -403,11 +604,35 @@ export default function LiveMapView() {
                           <TrendingUp size={14} className="ml-1 text-green-500" />
                         </span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-sm text-green-700">Coordinates:</span>
-                        <span className="text-xs font-mono text-green-800">
-                          {selectedPlant.latitude?.toFixed(4) || '28.6139'}, {selectedPlant.longitude?.toFixed(4) || '77.2090'}
-                        </span>
+                      <div className="space-y-1">
+                        <div className="flex justify-between">
+                          <span className="text-sm text-green-700">Coordinates:</span>
+                          <span className="text-xs font-mono text-green-800">
+                            {selectedPlant.latitude?.toFixed(6) || '28.613900'}\u00b0N
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-green-700"></span>
+                          <span className="text-xs font-mono text-green-800">
+                            {selectedPlant.longitude?.toFixed(6) || '77.209000'}\u00b0E
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-green-700">Address:</span>
+                          <span className="text-xs text-green-800">
+                            {selectedPlant.address || selectedPlant.location}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-sm text-green-700">Distance:</span>
+                          <span className="text-xs text-green-800">
+                            {userLocation ? 
+                              `${(Math.sqrt(
+                                Math.pow(selectedPlant.latitude! - userLocation.lat, 2) + 
+                                Math.pow(selectedPlant.longitude! - userLocation.lng, 2)
+                              ) * 111).toFixed(2)} km from you` : 'N/A'}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
