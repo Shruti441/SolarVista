@@ -152,57 +152,108 @@ export default function LiveMapView() {
     }
   };
 
-  // Enhanced Precision Map Component
-  const EnhancedPrecisionMap = () => {
-    // Generate more realistic coordinates with precise locations
+  // Simple Interactive Map Component
+  const InteractiveMap = () => {
+    // Generate plant locations
     const plantsWithCoords = plants?.map((plant: any, index: number) => {
-      const baseLocations = [
-        { lat: 28.6139, lng: 77.2090, city: 'New Delhi', address: 'Connaught Place' },
-        { lat: 19.0760, lng: 72.8777, city: 'Mumbai', address: 'Bandra East' },
-        { lat: 12.9716, lng: 77.5946, city: 'Bangalore', address: 'Electronic City' },
-        { lat: 28.4595, lng: 77.0266, city: 'Gurgaon', address: 'Cyber City' },
-        { lat: 17.3850, lng: 78.4867, city: 'Hyderabad', address: 'HITEC City' }
+      const positions = [
+        { x: 25, y: 30 },
+        { x: 65, y: 25 },
+        { x: 40, y: 55 },
+        { x: 75, y: 70 },
+        { x: 20, y: 75 }
       ];
       
-      const location = baseLocations[index % baseLocations.length];
-      // Add small random offset for realistic spread
-      const latOffset = (Math.random() - 0.5) * 0.02; // ~1.1km radius
-      const lngOffset = (Math.random() - 0.5) * 0.02;
-      
+      const pos = positions[index % positions.length];
       return {
         ...plant,
-        latitude: location.lat + latOffset,
-        longitude: location.lng + lngOffset,
-        address: `${location.address}, ${location.city}`,
-        city: location.city,
-        country: 'India',
-        postalCode: `${110000 + index * 1000}`
+        x: pos.x + (Math.random() - 0.5) * 10,
+        y: pos.y + (Math.random() - 0.5) * 10,
+        latitude: 28.6139 + (Math.random() - 0.5) * 0.1,
+        longitude: 77.2090 + (Math.random() - 0.5) * 0.1
       };
     }) || [];
 
-    const onlineCount = plantsWithCoords.filter((p: Plant) => p.status === 'active').length;
-    const totalPower = plantsWithCoords.reduce((sum: number, p: Plant) => sum + (parseFloat(p.latestData?.currentPower || '0')), 0);
+    const onlineCount = plantsWithCoords.filter((p: any) => p.status === 'active').length;
+    const totalPower = plantsWithCoords.reduce((sum: number, p: any) => sum + (parseFloat(p.latestData?.currentPower || '0')), 0);
 
     return (
-      <div className="relative w-full h-full bg-gradient-to-br from-blue-50 via-green-50 to-blue-100 rounded-lg overflow-hidden">
-        {/* Enhanced Map Background with Terrain */}
-        <div className="absolute inset-0">
-          <div className="absolute inset-0 opacity-20">
-            <svg className="w-full h-full">
-              <defs>
-                <pattern id="terrain-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#3B82F6" strokeWidth="0.5"/>
-                  <circle cx="20" cy="20" r="1" fill="#10B981" opacity="0.3"/>
-                </pattern>
-                <radialGradient id="locationGradient" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.3"/>
-                  <stop offset="100%" stopColor="#3B82F6" stopOpacity="0"/>
-                </radialGradient>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#terrain-grid)" />
-            </svg>
-          </div>
+      <div className="w-full h-full bg-blue-50 relative overflow-hidden rounded-lg border border-blue-200">
+        {/* Map Background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-green-50 to-blue-100">
+          {/* Grid Pattern */}
+          <div className="absolute inset-0" style={{
+            backgroundImage: `
+              linear-gradient(rgba(59, 130, 246, 0.1) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(59, 130, 246, 0.1) 1px, transparent 1px)
+            `,
+            backgroundSize: '40px 40px'
+          }}></div>
+          
+          {/* Geographic Elements */}
+          <div className="absolute top-1/3 left-0 w-full h-2 bg-gray-400 opacity-40"></div>
+          <div className="absolute top-2/3 left-0 w-full h-1 bg-gray-300 opacity-40"></div>
+          <div className="absolute left-1/3 top-0 h-full w-2 bg-gray-400 opacity-40"></div>
+          <div className="absolute left-2/3 top-0 h-full w-1 bg-gray-300 opacity-40"></div>
+          
+          {/* Water bodies */}
+          <div className="absolute top-10 right-10 w-24 h-16 bg-blue-300 rounded-full opacity-50"></div>
+          <div className="absolute bottom-16 left-16 w-32 h-12 bg-blue-300 rounded-lg opacity-50"></div>
+          
+          {/* Parks/Green areas */}
+          <div className="absolute top-20 left-10 w-16 h-16 bg-green-300 rounded-lg opacity-40"></div>
+          <div className="absolute bottom-20 right-20 w-20 h-20 bg-green-300 rounded-full opacity-40"></div>
         </div>
+
+        {/* Plant Markers */}
+        {plantsWithCoords.map((plant: any, index: number) => {
+          const isSelected = selectedPlant?.id === plant.id;
+          return (
+            <div
+              key={plant.id}
+              className="absolute cursor-pointer transform -translate-x-1/2 -translate-y-1/2 z-10"
+              style={{
+                left: `${plant.x}%`,
+                top: `${plant.y}%`
+              }}
+              onClick={() => setSelectedPlant(plant)}
+            >
+              <div className={`relative ${isSelected ? 'scale-125' : 'hover:scale-110'} transition-all duration-300`}>
+                <div className={`w-8 h-8 rounded-full border-2 border-white shadow-lg flex items-center justify-center ${
+                  plant.status === 'active' 
+                    ? 'bg-green-500' 
+                    : 'bg-red-500'
+                } ${isSelected ? 'ring-4 ring-yellow-300' : ''}`}>
+                  <Zap size={16} className="text-white" />
+                </div>
+                
+                {plant.status === 'active' && (
+                  <div className="absolute inset-0 bg-green-400 rounded-full animate-ping opacity-40"></div>
+                )}
+
+                <div className="absolute -top-1 -right-1 w-4 h-4 bg-yellow-400 rounded-full border border-white flex items-center justify-center">
+                  <span className="text-xs font-bold text-gray-800">
+                    {parseFloat(plant.latestData?.currentPower || '0').toFixed(0)}
+                  </span>
+                </div>
+
+                {/* Plant Info Popup */}
+                {isSelected && (
+                  <div className="absolute top-10 left-1/2 transform -translate-x-1/2 bg-white rounded-lg shadow-xl border p-3 whitespace-nowrap z-20">
+                    <div className="space-y-2">
+                      <div className="font-semibold text-gray-800">{plant.name}</div>
+                      <div className="text-xs text-gray-600">
+                        <div>📍 {plant.latitude?.toFixed(6)}°N, {plant.longitude?.toFixed(6)}°E</div>
+                        <div>⚡ {parseFloat(plant.latestData?.currentPower || '0').toFixed(1)} kW</div>
+                        <div>📊 {parseFloat(plant.capacity).toFixed(0)} kW capacity</div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
 
         {/* Map Controls Panel */}
         <div className="absolute top-4 right-4 z-20 flex flex-col gap-2">
@@ -548,7 +599,7 @@ export default function LiveMapView() {
         {/* Enhanced Interactive Map Container */}
         <Card className={`gradient-card-blue ${isFullscreen ? 'col-span-full h-[85vh]' : 'lg:col-span-3 h-[600px]'}`}>
           <CardContent className="p-0 h-full relative">
-            <EnhancedPrecisionMap />
+            <InteractiveMap />
           </CardContent>
         </Card>
 
