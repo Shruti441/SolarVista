@@ -43,182 +43,391 @@ export default function LiveMapView() {
     refetchInterval: 30000,
   });
 
-  // Simple, Reliable Map Component
-  const SimpleMap = () => {
+  // Basic Map Component - Guaranteed to Render
+  const BasicMap = () => {
     const [zoom, setZoom] = useState(10);
-    const [mapType, setMapType] = useState<'satellite' | 'roadmap'>('satellite');
-    
-    // Fixed plant coordinates for demonstration
-    const samplePlants = [
-      { id: '1', name: 'Solar Plant A', lat: 40.7128, lng: -74.0060, power: 45.2, status: 'active' },
-      { id: '2', name: 'Solar Plant B', lat: 40.7589, lng: -73.9851, power: 38.7, status: 'active' },
-      { id: '3', name: 'Solar Plant C', lat: 40.6892, lng: -74.0445, power: 0, status: 'offline' },
-      { id: '4', name: 'Solar Plant D', lat: 40.7282, lng: -73.7949, power: 22.1, status: 'maintenance' }
-    ];
-
-    const centerLat = 40.7128;
-    const centerLng = -74.0060;
-
-    const getStatusColor = (status: string) => {
-      switch (status) {
-        case 'active': return '#10b981';
-        case 'offline': return '#ef4444';
-        case 'maintenance': return '#f59e0b';
-        default: return '#6b7280';
-      }
-    };
 
     return (
-      <div className="w-full h-full relative overflow-hidden rounded-lg border-2 border-gray-200" 
-           style={{
-             background: mapType === 'satellite' 
-               ? 'radial-gradient(circle at 30% 20%, #1e3a8a 0%, #1e40af 25%, #065f46 50%, #047857 75%, #064e3b 100%)'
-               : 'linear-gradient(45deg, #f8fafc 0%, #e2e8f0 25%, #cbd5e1 50%, #94a3b8 75%, #64748b 100%)'
-           }}>
+      <div style={{
+        width: '100%',
+        height: '100%',
+        backgroundColor: '#2563eb',
+        position: 'relative',
+        borderRadius: '8px',
+        border: '2px solid #e5e7eb'
+      }}>
+        {/* Map Background with Pattern */}
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: `
+            linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px),
+            linear-gradient(180deg, rgba(255,255,255,0.1) 1px, transparent 1px),
+            radial-gradient(circle at 50% 50%, #1e40af 0%, #1e3a8a 50%, #1e293b 100%)
+          `,
+          backgroundSize: '50px 50px, 50px 50px, 100% 100%'
+        }}>
+        </div>
 
-        {/* Map Controls */}
-        <div className="absolute top-4 right-4 z-20 flex flex-col gap-2">
+        {/* Simple Controls */}
+        <div style={{
+          position: 'absolute',
+          top: '10px',
+          right: '10px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          zIndex: 20
+        }}>
           <button
-            onClick={() => setZoom(prev => Math.min(prev + 2, 20))}
-            className="bg-white hover:bg-gray-50 p-2 rounded-lg shadow-lg border text-gray-700"
-            title="Zoom In"
+            onClick={() => setZoom(prev => prev + 1)}
+            style={{
+              backgroundColor: 'white',
+              border: '1px solid #ccc',
+              padding: '8px',
+              borderRadius: '6px',
+              cursor: 'pointer',
+              fontSize: '14px',
+              fontWeight: 'bold'
+            }}
           >
-            <TrendingUp className="w-4 h-4" />
+            +
           </button>
           <button
-            onClick={() => setZoom(prev => Math.max(prev - 2, 2))}
-            className="bg-white hover:bg-gray-50 p-2 rounded-lg shadow-lg border text-gray-700"
-            title="Zoom Out"
+            onClick={() => setZoom(prev => Math.max(1, prev - 1))}
+            style={{
+              backgroundColor: 'white',
+              border: '1px solid #ccc',
+              padding: '8px',
+              borderRadius: '6px',
+              cursor: 'pointer',
+              fontSize: '14px',
+              fontWeight: 'bold'
+            }}
           >
-            <MapPin className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => setMapType(prev => prev === 'satellite' ? 'roadmap' : 'satellite')}
-            className="bg-white hover:bg-gray-50 px-3 py-2 rounded-lg shadow-lg border text-gray-700 text-xs font-bold"
-            title="Toggle Map Type"
-          >
-            {mapType.toUpperCase()}
-          </button>
-          <button
-            onClick={() => setIsFullscreen(!isFullscreen)}
-            className="bg-white hover:bg-gray-50 p-2 rounded-lg shadow-lg border text-gray-700"
-            title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
-          >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            -
           </button>
         </div>
 
-        {/* Coordinates Display */}
-        <div className="absolute top-4 left-4 z-20 bg-white/95 backdrop-blur px-3 py-2 rounded-lg shadow-lg border">
-          <div className="text-xs font-mono font-semibold">
-            Lat: {centerLat.toFixed(4)}, Lng: {centerLng.toFixed(4)}
+        {/* Coordinates */}
+        <div style={{
+          position: 'absolute',
+          top: '10px',
+          left: '10px',
+          backgroundColor: 'rgba(255,255,255,0.9)',
+          padding: '8px 12px',
+          borderRadius: '6px',
+          fontSize: '12px',
+          fontFamily: 'monospace',
+          zIndex: 20
+        }}>
+          <div style={{ fontWeight: 'bold' }}>Lat: 40.7128, Lng: -74.0060</div>
+          <div style={{ color: '#666' }}>Zoom: {zoom}x | Plants: 4</div>
+        </div>
+
+        {/* Plant Markers - Positioned with inline styles */}
+        <div
+          onClick={() => setSelectedPlant({
+            id: '1',
+            name: 'Solar Plant A',
+            location: 'New York, NY',
+            capacity: '100',
+            status: 'active',
+            latestData: { currentPower: '45.2', performanceRatio: '85.2' },
+            efficiency: '85.2'
+          })}
+          style={{
+            position: 'absolute',
+            left: '30%',
+            top: '40%',
+            transform: 'translate(-50%, -50%)',
+            cursor: 'pointer',
+            zIndex: 15
+          }}
+        >
+          <div style={{
+            width: '30px',
+            height: '30px',
+            backgroundColor: '#10b981',
+            borderRadius: '50%',
+            border: '3px solid white',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+            position: 'relative'
+          }}>
+            <Zap style={{ width: '16px', height: '16px', color: 'white' }} />
+            <div style={{
+              position: 'absolute',
+              top: '-8px',
+              right: '-8px',
+              backgroundColor: 'white',
+              padding: '2px 6px',
+              borderRadius: '4px',
+              fontSize: '10px',
+              fontWeight: 'bold',
+              border: '1px solid #ccc'
+            }}>
+              45kW
+            </div>
           </div>
-          <div className="text-xs text-gray-600">
-            Zoom: {zoom}x | Plants: {samplePlants.length}
+          <div style={{
+            position: 'absolute',
+            top: '100%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            marginTop: '4px',
+            backgroundColor: 'rgba(255,255,255,0.95)',
+            padding: '4px 8px',
+            borderRadius: '4px',
+            fontSize: '11px',
+            fontWeight: '500',
+            whiteSpace: 'nowrap',
+            border: '1px solid #ccc'
+          }}>
+            Solar Plant A
           </div>
         </div>
 
-        {/* Plant Markers */}
-        {samplePlants.map((plant) => {
-          // Calculate marker position based on coordinates
-          const x = 50 + (plant.lng - centerLng) * zoom * 5;
-          const y = 50 - (plant.lat - centerLat) * zoom * 5;
-          
-          return (
-            <div
-              key={plant.id}
-              className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10"
-              style={{ 
-                left: `${Math.max(10, Math.min(90, x))}%`, 
-                top: `${Math.max(10, Math.min(90, y))}%` 
-              }}
-              onClick={() => setSelectedPlant({
-                id: plant.id,
-                name: plant.name,
-                location: `${plant.lat.toFixed(4)}, ${plant.lng.toFixed(4)}`,
-                capacity: '100',
-                status: plant.status,
-                latestData: {
-                  currentPower: plant.power.toString(),
-                  performanceRatio: '85.2'
-                },
-                efficiency: '85.2'
-              })}
-            >
-              {/* Plant Marker Circle */}
-              <div 
-                className="w-8 h-8 rounded-full border-3 border-white shadow-lg flex items-center justify-center hover:scale-110 transition-transform"
-                style={{ backgroundColor: getStatusColor(plant.status) }}
-              >
-                <Zap className="w-4 h-4 text-white" />
-              </div>
-              
-              {/* Animated Pulse for Active Plants */}
-              {plant.status === 'active' && (
-                <div 
-                  className="absolute inset-0 w-8 h-8 rounded-full animate-ping opacity-60"
-                  style={{ backgroundColor: getStatusColor(plant.status) }}
-                />
-              )}
-              
-              {/* Power Badge */}
-              <div className="absolute -top-2 -right-2 bg-white text-xs font-bold px-1.5 py-0.5 rounded shadow border">
-                {plant.power}kW
-              </div>
-              
-              {/* Plant Label */}
-              <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-1 bg-white/95 backdrop-blur px-2 py-1 rounded text-xs font-medium shadow border whitespace-nowrap">
-                {plant.name}
-              </div>
+        <div
+          onClick={() => setSelectedPlant({
+            id: '2',
+            name: 'Solar Plant B',
+            location: 'Brooklyn, NY',
+            capacity: '100',
+            status: 'active',
+            latestData: { currentPower: '38.7', performanceRatio: '82.1' },
+            efficiency: '82.1'
+          })}
+          style={{
+            position: 'absolute',
+            left: '60%',
+            top: '25%',
+            transform: 'translate(-50%, -50%)',
+            cursor: 'pointer',
+            zIndex: 15
+          }}
+        >
+          <div style={{
+            width: '30px',
+            height: '30px',
+            backgroundColor: '#10b981',
+            borderRadius: '50%',
+            border: '3px solid white',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+            position: 'relative'
+          }}>
+            <Zap style={{ width: '16px', height: '16px', color: 'white' }} />
+            <div style={{
+              position: 'absolute',
+              top: '-8px',
+              right: '-8px',
+              backgroundColor: 'white',
+              padding: '2px 6px',
+              borderRadius: '4px',
+              fontSize: '10px',
+              fontWeight: 'bold',
+              border: '1px solid #ccc'
+            }}>
+              39kW
             </div>
-          );
-        })}
-
-        {/* Map Grid Overlay */}
-        <div className="absolute inset-0 pointer-events-none opacity-20">
-          {/* Vertical Grid Lines */}
-          {[20, 40, 60, 80].map(pos => (
-            <div 
-              key={`v-${pos}`}
-              className="absolute h-full w-px bg-white/30"
-              style={{ left: `${pos}%` }}
-            />
-          ))}
-          {/* Horizontal Grid Lines */}
-          {[25, 50, 75].map(pos => (
-            <div 
-              key={`h-${pos}`}
-              className="absolute w-full h-px bg-white/30"
-              style={{ top: `${pos}%` }}
-            />
-          ))}
+          </div>
+          <div style={{
+            position: 'absolute',
+            top: '100%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            marginTop: '4px',
+            backgroundColor: 'rgba(255,255,255,0.95)',
+            padding: '4px 8px',
+            borderRadius: '4px',
+            fontSize: '11px',
+            fontWeight: '500',
+            whiteSpace: 'nowrap',
+            border: '1px solid #ccc'
+          }}>
+            Solar Plant B
+          </div>
         </div>
 
-        {/* Map Legend */}
-        <div className="absolute bottom-4 left-4 z-20 bg-white/95 backdrop-blur p-3 rounded-lg shadow-lg border">
-          <h4 className="font-semibold text-sm mb-2 text-gray-800">Status Legend</h4>
-          <div className="space-y-1.5 text-xs">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-green-500 rounded-full border border-white"></div>
-              <span className="text-gray-700">Active Plants</span>
+        <div
+          onClick={() => setSelectedPlant({
+            id: '3',
+            name: 'Solar Plant C',
+            location: 'Queens, NY',
+            capacity: '100',
+            status: 'offline',
+            latestData: { currentPower: '0', performanceRatio: '0' },
+            efficiency: '0'
+          })}
+          style={{
+            position: 'absolute',
+            left: '45%',
+            top: '70%',
+            transform: 'translate(-50%, -50%)',
+            cursor: 'pointer',
+            zIndex: 15
+          }}
+        >
+          <div style={{
+            width: '30px',
+            height: '30px',
+            backgroundColor: '#ef4444',
+            borderRadius: '50%',
+            border: '3px solid white',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+            position: 'relative'
+          }}>
+            <Zap style={{ width: '16px', height: '16px', color: 'white' }} />
+            <div style={{
+              position: 'absolute',
+              top: '-8px',
+              right: '-8px',
+              backgroundColor: 'white',
+              padding: '2px 6px',
+              borderRadius: '4px',
+              fontSize: '10px',
+              fontWeight: 'bold',
+              border: '1px solid #ccc'
+            }}>
+              0kW
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-red-500 rounded-full border border-white"></div>
-              <span className="text-gray-700">Offline Plants</span>
+          </div>
+          <div style={{
+            position: 'absolute',
+            top: '100%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            marginTop: '4px',
+            backgroundColor: 'rgba(255,255,255,0.95)',
+            padding: '4px 8px',
+            borderRadius: '4px',
+            fontSize: '11px',
+            fontWeight: '500',
+            whiteSpace: 'nowrap',
+            border: '1px solid #ccc'
+          }}>
+            Solar Plant C
+          </div>
+        </div>
+
+        <div
+          onClick={() => setSelectedPlant({
+            id: '4',
+            name: 'Solar Plant D',
+            location: 'Bronx, NY',
+            capacity: '100',
+            status: 'maintenance',
+            latestData: { currentPower: '22.1', performanceRatio: '45.5' },
+            efficiency: '45.5'
+          })}
+          style={{
+            position: 'absolute',
+            left: '75%',
+            top: '55%',
+            transform: 'translate(-50%, -50%)',
+            cursor: 'pointer',
+            zIndex: 15
+          }}
+        >
+          <div style={{
+            width: '30px',
+            height: '30px',
+            backgroundColor: '#f59e0b',
+            borderRadius: '50%',
+            border: '3px solid white',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+            position: 'relative'
+          }}>
+            <Zap style={{ width: '16px', height: '16px', color: 'white' }} />
+            <div style={{
+              position: 'absolute',
+              top: '-8px',
+              right: '-8px',
+              backgroundColor: 'white',
+              padding: '2px 6px',
+              borderRadius: '4px',
+              fontSize: '10px',
+              fontWeight: 'bold',
+              border: '1px solid #ccc'
+            }}>
+              22kW
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 bg-yellow-500 rounded-full border border-white"></div>
-              <span className="text-gray-700">Maintenance</span>
+          </div>
+          <div style={{
+            position: 'absolute',
+            top: '100%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            marginTop: '4px',
+            backgroundColor: 'rgba(255,255,255,0.95)',
+            padding: '4px 8px',
+            borderRadius: '4px',
+            fontSize: '11px',
+            fontWeight: '500',
+            whiteSpace: 'nowrap',
+            border: '1px solid #ccc'
+          }}>
+            Solar Plant D
+          </div>
+        </div>
+
+        {/* Legend */}
+        <div style={{
+          position: 'absolute',
+          bottom: '10px',
+          left: '10px',
+          backgroundColor: 'rgba(255,255,255,0.95)',
+          padding: '12px',
+          borderRadius: '6px',
+          fontSize: '12px',
+          border: '1px solid #ccc',
+          zIndex: 20
+        }}>
+          <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>Status Legend</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ width: '12px', height: '12px', backgroundColor: '#10b981', borderRadius: '50%', border: '1px solid white' }}></div>
+              <span>Active Plants</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ width: '12px', height: '12px', backgroundColor: '#ef4444', borderRadius: '50%', border: '1px solid white' }}></div>
+              <span>Offline Plants</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ width: '12px', height: '12px', backgroundColor: '#f59e0b', borderRadius: '50%', border: '1px solid white' }}></div>
+              <span>Maintenance</span>
             </div>
           </div>
         </div>
 
-        {/* Location Status */}
-        <div className="absolute bottom-4 right-4 z-20 bg-blue-500 text-white px-3 py-2 rounded-lg shadow-lg text-xs font-medium">
-          <div className="flex items-center gap-2">
-            <Navigation className="w-3 h-3" />
-            New York Area
-          </div>
+        {/* Location Badge */}
+        <div style={{
+          position: 'absolute',
+          bottom: '10px',
+          right: '10px',
+          backgroundColor: '#2563eb',
+          color: 'white',
+          padding: '8px 12px',
+          borderRadius: '6px',
+          fontSize: '12px',
+          fontWeight: '500',
+          zIndex: 20
+        }}>
+          🗺️ New York Area
         </div>
       </div>
     );
@@ -272,7 +481,7 @@ export default function LiveMapView() {
         {/* Map Container */}
         <Card className={`${isFullscreen ? 'col-span-full h-[85vh]' : 'lg:col-span-3 h-[600px]'}`}>
           <CardContent className="p-4 h-full">
-            <SimpleMap />
+            <BasicMap />
           </CardContent>
         </Card>
 
