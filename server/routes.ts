@@ -827,6 +827,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Health check endpoint
+  app.get('/api/health', (req, res) => {
+    res.json({ 
+      status: 'healthy', 
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime()
+    });
+  });
+
+  // Data simulation endpoints (for testing with Python simulator)
+  app.post('/api/plants/:id/data', async (req, res) => {
+    try {
+      console.log(`📊 Received simulated data for plant ${req.params.id}:`, {
+        power: req.body.current_power,
+        status: req.body.status,
+        irradiance: req.body.irradiance
+      });
+      
+      const simulatedData = {
+        plantId: req.params.id,
+        ...req.body,
+        receivedAt: new Date().toISOString()
+      };
+      
+      res.status(200).json({ success: true, message: 'Data received' });
+    } catch (error) {
+      console.error('Error handling simulated plant data:', error);
+      res.status(500).json({ message: 'Error processing data' });
+    }
+  });
+
+  app.post('/api/weather/update', async (req, res) => {
+    try {
+      console.log(`🌤️ Received weather data:`, req.body.current);
+      res.status(200).json({ success: true, message: 'Weather data received' });
+    } catch (error) {
+      console.error('Error handling weather data:', error);
+      res.status(500).json({ message: 'Error processing weather data' });
+    }
+  });
+
+  app.post('/api/dashboard/summary', async (req, res) => {
+    try {
+      console.log(`📈 Dashboard summary:`, {
+        totalPower: req.body.total_current_power,
+        activePlants: req.body.active_plants,
+        performance: req.body.performance_ratio
+      });
+      res.status(200).json({ success: true, message: 'Summary data received' });
+    } catch (error) {
+      console.error('Error handling dashboard summary:', error);
+      res.status(500).json({ message: 'Error processing summary' });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time updates
