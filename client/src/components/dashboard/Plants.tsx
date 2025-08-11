@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
+import PlantDetail from './PlantDetail';
 import { 
   Settings, 
   Zap, 
@@ -19,6 +21,7 @@ import {
 
 export default function Plants() {
   const { user } = useAuth();
+  const [selectedPlantId, setSelectedPlantId] = useState<string | null>(null);
   const { data: plants, isLoading } = useQuery({
     queryKey: ['/api/plants'],
     queryFn: async () => {
@@ -215,7 +218,10 @@ export default function Plants() {
               </div>
               
               <div className="flex space-x-2">
-                <Button className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg">
+                <Button 
+                  onClick={() => setSelectedPlantId(plant.id)}
+                  className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg"
+                >
                   <Eye className="w-4 h-4 mr-2" />
                   View Details
                 </Button>
