@@ -71,6 +71,16 @@ export default function Plants() {
   // Enhanced customer experience
   const isCustomer = user?.role !== 'admin';
 
+  // Show plant detail if selected
+  if (selectedPlantId) {
+    return (
+      <PlantDetail 
+        plantId={selectedPlantId} 
+        onBack={() => setSelectedPlantId(null)} 
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="mb-6">

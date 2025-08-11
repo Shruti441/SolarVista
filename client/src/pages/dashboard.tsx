@@ -28,6 +28,7 @@ import BatteryHealthMonitoring from '@/components/dashboard/sections/BatteryHeal
 import PlantManagement from '@/components/dashboard/sections/PlantManagement';
 import CredentialsManagement from '@/components/dashboard/sections/CredentialsManagement';
 import CustomerPortal from '@/components/dashboard/sections/CustomerPortal';
+import WeatherForecast from '@/components/dashboard/sections/WeatherForecast';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -90,6 +91,7 @@ export default function Dashboard() {
         case 'map':
           return <LiveMapView />;
         case 'performance':
+        case 'comparison':
           return <PerformanceComparison />;
         default:
           return <Plants />;
@@ -102,8 +104,9 @@ export default function Dashboard() {
           return <LiveDashboard />;
         case 'inverters':
           return <InverterStatus />;
+        case 'performance':
         case 'analytics':
-          return <Monitoring />;
+          return <AdvancedAnalytics />;
         case 'grid':
           return <Monitoring />;
         case 'map-view':
@@ -123,6 +126,75 @@ export default function Dashboard() {
           return <BatteryHealthMonitoring />;
         default:
           return <EnergyStorage />;
+      }
+    }
+
+    if (section === 'weather') {
+      switch (subsection) {
+        case 'current':
+          return <Weather />;
+        case 'forecast':
+          return <WeatherForecast />;
+        case 'history':
+          return <Weather />;
+        case 'correlation':
+          return <Weather />;
+        default:
+          return <Weather />;
+      }
+    }
+
+    if (section === 'alerts') {
+      switch (subsection) {
+        case 'active':
+          return <Alerts />;
+        case 'history':
+          return <Alerts />;
+        case 'rules':
+          return <Alerts />;
+        case 'notifications':
+          return <Alerts />;
+        default:
+          return <Alerts />;
+      }
+    }
+
+    if (section === 'maintenance') {
+      switch (subsection) {
+        case 'schedule':
+          return <Maintenance />;
+        case 'history':
+          return <Maintenance />;
+        case 'predictive':
+          return <PredictiveMaintenance />;
+        default:
+          return <Maintenance />;
+      }
+    }
+
+    if (section === 'financial') {
+      switch (subsection) {
+        case 'revenue':
+          return <Financial />;
+        case 'costs':
+          return <Financial />;
+        case 'roi':
+          return <Financial />;
+        default:
+          return <Financial />;
+      }
+    }
+
+    if (section === 'data-loggers') {
+      switch (subsection) {
+        case 'modbus':
+          return <DataLoggers />;
+        case 'connectivity':
+          return <DataLoggers />;
+        case 'testing':
+          return <DataLoggers />;
+        default:
+          return <DataLoggers />;
       }
     }
 
