@@ -12,7 +12,7 @@ import NotFound from "@/pages/not-found";
 function Router() {
   const { user, isLoading } = useAuth();
 
-  console.log('Router rendering, user:', user?.email, 'isLoading:', isLoading, 'path:', window.location.pathname);
+  // console.log('Router rendering, user:', user?.email, 'isLoading:', isLoading, 'path:', window.location.pathname);
 
   if (isLoading) {
     return (
@@ -31,8 +31,12 @@ function Router() {
     <Switch>
       <Route path="/login" component={Login} />
       <Route path="/mobile" component={MobileApp} />
-      <Route path="/dashboard*" component={Dashboard} />
-      <Route path="/" component={Dashboard} />
+      <Route path="/dashboard*">
+        {user ? <Dashboard /> : <Login />}
+      </Route>
+      <Route path="/">
+        {user ? <Dashboard /> : <Login />}
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );

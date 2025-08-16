@@ -47,7 +47,21 @@ export default function Dashboard() {
     }
   }, [currentPath]);
   
-  console.log('Dashboard component, user:', user?.email, 'currentPath:', currentPath);
+  // console.log('Dashboard component, user:', user?.email, 'isLoading:', isLoading, 'currentPath:', currentPath);
+  
+  // Show loading state if still checking auth
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--solar-bg))' }}>
+        <div className="text-center">
+          <div className="w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: 'hsl(var(--volttera-blue))' }}>
+            <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+          </div>
+          <p className="text-muted-foreground">Loading Dashboard...</p>
+        </div>
+      </div>
+    );
+  }
   
   // Redirect to login if not authenticated (after hooks)
   if (!user) {
