@@ -13,6 +13,7 @@ function Router() {
   const { user, isLoading } = useAuth();
 
   console.log('Router rendering, user:', user?.email, 'isLoading:', isLoading);
+  console.log('Current location:', window.location.pathname);
 
   if (isLoading) {
     return (
@@ -27,23 +28,16 @@ function Router() {
     );
   }
 
-  // Use conditional rendering for better reliability
-  if (!user) {
-    return (
-      <Switch>
-        <Route path="/login" component={Login} />
-        <Route path="/mobile" component={MobileApp} />
-        <Route component={Login} />
-      </Switch>
-    );
-  }
-
   return (
     <Switch>
       <Route path="/login" component={Login} />
       <Route path="/mobile" component={MobileApp} />
-      <Route path="/dashboard*" component={Dashboard} />
-      <Route path="/" component={Dashboard} />
+      <Route path="/dashboard*">
+        {user ? <Dashboard /> : <Login />}
+      </Route>
+      <Route path="/">
+        {user ? <Dashboard /> : <Login />}
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );

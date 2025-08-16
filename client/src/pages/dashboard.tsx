@@ -34,15 +34,21 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [location] = useLocation();
   
+  console.log('Dashboard rendering, location:', location, 'user:', user?.email);
+  
   // Extract section from URL path and redirect to overview if at root
   const currentPath = location || '/dashboard/overview';
   const pathParts = currentPath.split('/');
   const section = pathParts[2] || 'overview';
   const subsection = pathParts[3] || null;
+  
+  console.log('Dashboard path analysis:', { currentPath, pathParts, section, subsection });
 
   // Redirect to dashboard/overview if at root path
   useEffect(() => {
-    if (currentPath === '/' || currentPath === '/dashboard' || currentPath === '/login') {
+    console.log('Dashboard useEffect, currentPath:', currentPath);
+    if (currentPath === '/' || currentPath === '/dashboard') {
+      console.log('Redirecting to /dashboard/overview');
       window.history.replaceState(null, '', '/dashboard/overview');
     }
   }, [currentPath]);
