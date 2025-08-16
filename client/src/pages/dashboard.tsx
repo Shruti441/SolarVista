@@ -28,6 +28,7 @@ import BatteryHealthMonitoring from '@/components/dashboard/sections/BatteryHeal
 import PlantManagement from '@/components/dashboard/sections/PlantManagement';
 import CredentialsManagement from '@/components/dashboard/sections/CredentialsManagement';
 import CustomerPortal from '@/components/dashboard/sections/CustomerPortal';
+import CustomerManagement from '@/components/dashboard/sections/CustomerManagement';
 import WeatherForecast from '@/components/dashboard/sections/WeatherForecast';
 
 interface DashboardProps {
@@ -99,6 +100,7 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     'predictive-maintenance': { title: 'Predictive Maintenance AI', subtitle: 'Machine learning-powered equipment health monitoring' },
     reports: { title: 'Reports & Analytics', subtitle: 'Generate comprehensive PDF and Excel reports' },
     users: { title: 'User Management', subtitle: 'Manage system users and permissions' },
+    'customer-management': { title: 'Customer Management', subtitle: 'Manage customer accounts and plant access' },
     credentials: { title: 'Credentials Management', subtitle: 'Secure access control and password management' },
     settings: { title: 'System Settings', subtitle: 'Configure system parameters' },
     profile: { title: 'User Profile', subtitle: 'Manage your account settings' }
@@ -268,6 +270,8 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
         return <Reports />;
       case 'users':
         return <Users />;
+      case 'customer-management':
+        return <CustomerManagement />;
       case 'credentials':
         return <CredentialsManagement />;
       case 'settings':

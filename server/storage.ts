@@ -48,8 +48,15 @@ export interface IStorage {
   // Alert operations
   getActiveAlerts(): Promise<Alert[]>;
   getPlantAlerts(plantId: string): Promise<Alert[]>;
+  getAlerts(): Promise<Alert[]>;
   createAlert(alert: InsertAlert): Promise<Alert>;
   resolveAlert(id: string): Promise<Alert>;
+
+  // Customer management operations
+  getCustomers(): Promise<User[]>;
+  createCustomer(customer: InsertUser & { plantIds: string[] }): Promise<User>;
+  updateCustomer(id: string, updates: Partial<InsertUser & { plantIds: string[] }>): Promise<User>;
+  updateCustomerStatus(id: string, isActive: boolean): Promise<User>;
   
   // Historical data operations
   getHistoricalData(plantId: string, days: number): Promise<HistoricalData[]>;
@@ -221,6 +228,88 @@ export class DatabaseStorage implements IStorage {
 
   async assignUserToPlant(userId: string, plantId: string): Promise<void> {
     await db.insert(userPlants).values({ userId, plantId });
+  }
+
+  async getAlerts(): Promise<Alert[]> {
+    return await db.select().from(alerts).orderBy(desc(alerts.createdAt));
+  }
+
+  // Customer management methods
+  async getCustomers(): Promise<User[]> {
+    return await db
+      .select()
+      .from(users)
+      .where(eq(users.role, 'customer'))
+      .orderBy(desc(users.createdAt));
+  }
+
+  async createCustomer(customer: InsertUser & { plantIds: string[] }): Promise<User> {
+    const { plantIds, ...customerData } = customer;
+    
+    // Create user with customer role
+    const [newUser] = await db
+      .insert(users)
+      .values({
+        ...customerData,
+        role: 'customer',
+        assignedPlants: plantIds,
+      })
+      .returning();
+
+    // Assign plants to customer
+    if (plantIds && plantIds.length > 0) {
+      const plantAssignments = plantIds.map(plantId => ({
+        userId: newUser.id,
+        plantId
+      }));
+      await db.insert(userPlants).values(plantAssignments);
+    }
+
+    return newUser;
+  }
+
+  async updateCustomer(id: string, updates: Partial<InsertUser & { plantIds: string[] }>): Promise<User> {
+    const { plantIds, ...userUpdates } = updates;
+    
+    // Update user data
+    const [updatedUser] = await db
+      .update(users)
+      .set({
+        ...userUpdates,
+        assignedPlants: plantIds,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, id))
+      .returning();
+
+    // Update plant assignments if provided
+    if (plantIds !== undefined) {
+      // Remove existing assignments
+      await db.delete(userPlants).where(eq(userPlants.userId, id));
+      
+      // Add new assignments
+      if (plantIds.length > 0) {
+        const plantAssignments = plantIds.map(plantId => ({
+          userId: id,
+          plantId
+        }));
+        await db.insert(userPlants).values(plantAssignments);
+      }
+    }
+
+    return updatedUser;
+  }
+
+  async updateCustomerStatus(id: string, isActive: boolean): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({ 
+        isActive,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, id))
+      .returning();
+    return updatedUser;
   }
 }
 

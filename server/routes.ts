@@ -1208,6 +1208,108 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Customer Management routes
+  app.get('/api/customers', authenticateToken, async (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      const customers = await storage.getCustomers();
+      res.json(customers);
+    } catch (error) {
+      console.error('Get customers error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/customers', authenticateToken, async (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      const { name, email, phoneNumber, company, address, plantIds } = req.body;
+      
+      // Generate secure password
+      const generatePassword = () => {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%';
+        let password = '';
+        for (let i = 0; i < 12; i++) {
+          password += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return password;
+      };
+
+      const generatedPassword = generatePassword();
+      const hashedPassword = await bcrypt.hash(generatedPassword, 10);
+
+      const customer = await storage.createCustomer({
+        name,
+        email,
+        password: hashedPassword,
+        phoneNumber,
+        company,
+        address,
+        plantIds: plantIds || []
+      });
+
+      res.json({ 
+        customer,
+        generatedPassword // Send back for display to admin
+      });
+    } catch (error) {
+      console.error('Create customer error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.put('/api/customers/:id', authenticateToken, async (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      const customerId = req.params.id;
+      const updates = req.body;
+
+      const customer = await storage.updateCustomer(customerId, updates);
+      res.json(customer);
+    } catch (error) {
+      console.error('Update customer error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.put('/api/customers/:id/status', authenticateToken, async (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+
+      const customerId = req.params.id;
+      const { isActive } = req.body;
+
+      const customer = await storage.updateCustomerStatus(customerId, isActive);
+      res.json(customer);
+    } catch (error) {
+      console.error('Update customer status error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/plants/all', authenticateToken, async (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      const plants = await storage.getPlants();
+      res.json(plants);
+    } catch (error) {
+      console.error('Get all plants error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
   return httpServer;
 }
 

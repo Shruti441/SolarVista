@@ -21,7 +21,8 @@ import {
   Shield,
   HardDrive,
   Brain,
-  Smartphone
+  Smartphone,
+  UserCog
 } from 'lucide-react';
 
 export interface NavigationItem {
@@ -165,6 +166,13 @@ export const navigationConfig: NavigationItem[] = [
     id: 'users',
     label: 'Users',
     path: '/dashboard/users',
+    icon: Users,
+    requiredRole: 'super_admin'
+  },
+  {
+    id: 'customer-management',
+    label: 'Customer Management',
+    path: '/dashboard/customer-management',
     icon: Users,
     requiredRole: 'super_admin'
   },
