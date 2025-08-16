@@ -90,7 +90,7 @@ export default function MobileApp() {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <Smartphone className="w-6 h-6" />
-            <h1 className="text-lg font-semibold">Field Tech App</h1>
+            <h1 className="text-lg font-semibold">Volttera Field Tech App</h1>
           </div>
           <div className="flex items-center space-x-2">
             {isOnline ? (

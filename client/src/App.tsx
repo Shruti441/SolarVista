@@ -29,15 +29,21 @@ function Router() {
 
   return (
     <Switch>
-      <Route path="/login" component={Login} />
-      <Route path="/mobile" component={MobileApp} />
+      <Route path="/login">
+        <Login />
+      </Route>
+      <Route path="/mobile">
+        <MobileApp />
+      </Route>
       <Route path="/dashboard*">
         {user ? <Dashboard /> : <Login />}
       </Route>
       <Route path="/">
         {user ? <Dashboard /> : <Login />}
       </Route>
-      <Route component={NotFound} />
+      <Route path="*">
+        <NotFound />
+      </Route>
     </Switch>
   );
 }
