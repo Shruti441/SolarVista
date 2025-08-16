@@ -77,10 +77,12 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     );
   }
   
-  // Redirect to login if no user
+  // This should not happen as routing handles auth, but just in case
   if (!user) {
-    window.location.href = '/login';
-    return null;
+    return <div style={{ padding: '50px' }}>
+      <h2>Authentication Required</h2>
+      <p><a href="/login">Please login to continue</a></p>
+    </div>;
   }
 
   const sectionTitles = {

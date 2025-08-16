@@ -56,20 +56,26 @@ function Router() {
     );
   }
 
-  return (
-    <Switch>
-      <Route path="/login" component={Login} />
-      <Route path="/mobile" component={MobileApp} />
-      <Route path="/test" component={TestDashboard} />
-      <Route path="/dashboard*">
-        <Dashboard user={user} isLoading={isLoading} />
-      </Route>
-      <Route path="/">
-        <TestDashboard />
-      </Route>
-      <Route component={NotFound} />
-    </Switch>
-  );
+  // Direct routing based on current path and auth state
+  const currentPath = window.location.pathname;
+  
+  if (currentPath === '/login') {
+    return user ? <TestDashboard /> : <Login />;
+  }
+  
+  if (currentPath === '/mobile') {
+    return <MobileApp />;
+  }
+  
+  if (currentPath === '/test') {
+    return <TestDashboard />;
+  }
+  
+  if (currentPath.startsWith('/dashboard') || currentPath === '/') {
+    return user ? <Dashboard user={user} isLoading={isLoading} /> : <Login />;
+  }
+  
+  return <NotFound />;
 }
 
 function App() {
