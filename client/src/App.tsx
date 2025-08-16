@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
+import MobileApp from "@/pages/mobile-app";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -26,12 +27,15 @@ function Router() {
     );
   }
 
-  // Use conditional rendering instead of Switch to prevent multiple route matching
-  if (!user) {
-    return <Login />;
-  }
-
-  return <Dashboard />;
+  return (
+    <Switch>
+      <Route path="/login" component={Login} />
+      <Route path="/mobile" component={MobileApp} />
+      <Route path="/dashboard*" component={user ? Dashboard : Login} />
+      <Route path="/" component={user ? Dashboard : Login} />
+      <Route component={NotFound} />
+    </Switch>
+  );
 }
 
 function App() {

@@ -882,6 +882,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Mobile API endpoints for field technicians
+  app.get('/api/mobile/work-orders', (req, res) => {
+    const workOrders = [
+      {
+        id: 'WO-001',
+        plant: 'Solar Plant A',
+        type: 'Maintenance',
+        priority: 'high',
+        status: 'assigned',
+        assignedTime: '08:30 AM',
+        estimatedDuration: '2 hours',
+        description: 'Monthly panel cleaning and inspection',
+        location: { lat: 28.6139, lng: 77.2090 }
+      },
+      {
+        id: 'WO-002',
+        plant: 'Solar Plant B',
+        type: 'Inspection',
+        priority: 'medium',
+        status: 'in-progress',
+        assignedTime: '09:00 AM',
+        estimatedDuration: '1.5 hours',
+        description: 'Quarterly electrical system check',
+        location: { lat: 28.7041, lng: 77.1025 }
+      },
+      {
+        id: 'WO-003',
+        plant: 'Solar Plant C',
+        type: 'Repair',
+        priority: 'urgent',
+        status: 'pending',
+        assignedTime: '10:00 AM',
+        estimatedDuration: '3 hours',
+        description: 'Inverter fault repair - Critical',
+        location: { lat: 28.5355, lng: 77.3910 }
+      }
+    ];
+    
+    res.json(workOrders);
+  });
+
+  app.get('/api/mobile/inspection/:workOrderId', (req, res) => {
+    const inspectionItems = [
+      { id: 'INS-001', item: 'Panel Cleaning Status', status: 'completed', photo: true, notes: 'All panels cleaned successfully' },
+      { id: 'INS-002', item: 'Inverter Temperature Check', status: 'pending', photo: false, notes: '' },
+      { id: 'INS-003', item: 'Cable Connection Inspection', status: 'completed', photo: true, notes: 'Minor corrosion on terminal 3' },
+      { id: 'INS-004', item: 'Ground Fault Testing', status: 'in-progress', photo: false, notes: 'Testing in progress' },
+    ];
+    
+    res.json(inspectionItems);
+  });
+
+  app.post('/api/mobile/report', (req, res) => {
+    const { workOrderId, description, photos, location } = req.body;
+    
+    const report = {
+      id: `RPT-${Date.now()}`,
+      workOrderId,
+      description,
+      photos: photos || [],
+      location,
+      timestamp: new Date().toISOString(),
+      status: 'submitted'
+    };
+    
+    res.json(report);
+  });
+
+  app.get('/api/mobile/environmental', (req, res) => {
+    const environmentalData = {
+      temperature: Math.round(20 + Math.random() * 15),
+      irradiance: Math.round(600 + Math.random() * 400),
+      powerOutput: +(2.0 + Math.random() * 1.5).toFixed(1),
+      humidity: Math.round(40 + Math.random() * 30),
+      windSpeed: +(5 + Math.random() * 15).toFixed(1),
+      timestamp: new Date().toISOString()
+    };
+    
+    res.json(environmentalData);
+  });
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time updates
@@ -1384,3 +1465,5 @@ function generateEnergyStorageData() {
 
   return { batteries, metrics, hourlyData };
 }
+
+
