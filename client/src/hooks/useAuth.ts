@@ -34,7 +34,7 @@ export function useAuth(): AuthState {
             setUser(userData);
           }
         })
-        .catch(() => {
+        .catch((error) => {
           if (isMounted) {
             localStorage.removeItem('volttera_token');
             setUser(null);
