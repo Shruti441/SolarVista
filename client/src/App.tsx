@@ -9,6 +9,30 @@ import Dashboard from "@/pages/dashboard";
 import MobileApp from "@/pages/mobile-app";
 import NotFound from "@/pages/not-found";
 
+// Simple test component
+function TestDashboard() {
+  const { user, isLoading } = useAuth();
+  
+  if (isLoading) {
+    return <div style={{ padding: '50px' }}>Loading authentication...</div>;
+  }
+  
+  if (!user) {
+    return <div style={{ padding: '50px' }}>
+      <p>Not authenticated. <a href="/login">Go to login</a></p>
+    </div>;
+  }
+  
+  return <div style={{ padding: '50px' }}>
+    <h1>Authentication Test Success!</h1>
+    <p>User: {user.email}</p>
+    <p>Role: {user.role}</p>
+    <button onClick={() => window.location.href = '/dashboard/overview'}>
+      Continue to Dashboard
+    </button>
+  </div>;
+}
+
 function Router() {
   const { user, isLoading } = useAuth();
 
@@ -32,23 +56,17 @@ function Router() {
     );
   }
 
-  // If not authenticated and not on login page, redirect to login
-  if (!user && window.location.pathname !== '/login' && window.location.pathname !== '/mobile') {
-    return <Login />;
-  }
-  
-  // If authenticated and on login page, redirect to dashboard
-  if (user && window.location.pathname === '/login') {
-    window.location.href = '/dashboard/overview';
-    return null;
-  }
-
   return (
     <Switch>
       <Route path="/login" component={Login} />
       <Route path="/mobile" component={MobileApp} />
-      <Route path="/dashboard*" component={Dashboard} />
-      <Route path="/" component={Dashboard} />
+      <Route path="/test" component={TestDashboard} />
+      <Route path="/dashboard*">
+        <Dashboard user={user} isLoading={isLoading} />
+      </Route>
+      <Route path="/">
+        <TestDashboard />
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );

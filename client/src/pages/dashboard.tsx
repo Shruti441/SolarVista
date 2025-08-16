@@ -30,8 +30,15 @@ import CredentialsManagement from '@/components/dashboard/sections/CredentialsMa
 import CustomerPortal from '@/components/dashboard/sections/CustomerPortal';
 import WeatherForecast from '@/components/dashboard/sections/WeatherForecast';
 
-export default function Dashboard() {
-  const { user, isLoading } = useAuth();
+interface DashboardProps {
+  user?: any;
+  isLoading?: boolean;
+}
+
+export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }: DashboardProps = {}) {
+  const authHook = useAuth();
+  const user = propsUser || authHook.user;
+  const isLoading = propsIsLoading !== undefined ? propsIsLoading : authHook.isLoading;
   const [location] = useLocation();
   
   // Extract section from URL path and redirect to overview if at root
@@ -51,12 +58,28 @@ export default function Dashboard() {
     userEmail: user?.email, 
     isLoading, 
     currentPath, 
-    hasUser: !!user 
+    hasUser: !!user,
+    propsUser: !!propsUser,
+    hookUser: !!authHook.user
   });
   
-  // Dashboard should only be rendered if user exists (handled by Router)
+  // Show loading if still loading
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'hsl(var(--solar-bg))' }}>
+        <div className="text-center">
+          <div className="w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: 'hsl(var(--volttera-blue))' }}>
+            <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+          </div>
+          <p className="text-muted-foreground">Loading Dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+  
+  // Redirect to login if no user
   if (!user) {
-    console.log('Dashboard: No user, should not be here');
+    window.location.href = '/login';
     return null;
   }
 

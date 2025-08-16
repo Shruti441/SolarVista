@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Dashboard Direct</title>
+</head>
+<body>
+    <h1>Dashboard Test</h1>
+    <p>If you see this, the routing is working</p>
+    <script>
+        // Test authentication
+        const token = localStorage.getItem('volttera_token');
+        if (token) {
+            fetch('/api/auth/me', {
+                headers: { Authorization: `Bearer ${token}` }
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.body.innerHTML += `<p>User: ${data.email}</p>`;
+                // Redirect to actual dashboard
+                setTimeout(() => window.location.href = '/dashboard/overview', 1000);
+            })
+            .catch(() => {
+                document.body.innerHTML += '<p>Auth failed</p>';
+            });
+        } else {
+            document.body.innerHTML += '<p>No token found</p>';
+            setTimeout(() => window.location.href = '/login', 1000);
+        }
+    </script>
+</body>
+</html>
