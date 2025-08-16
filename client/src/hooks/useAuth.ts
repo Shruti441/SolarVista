@@ -63,9 +63,8 @@ export function useAuth(): AuthState {
     localStorage.setItem('volttera_token', data.token);
     setUser(data.user);
     
-    // Use history API instead of location.href to prevent page reload
-    window.history.pushState(null, '', '/dashboard/overview');
-    window.location.reload();
+    // Navigate directly without reload
+    window.location.href = '/dashboard/overview';
   };
 
   const logout = () => {

@@ -12,7 +12,7 @@ import NotFound from "@/pages/not-found";
 function Router() {
   const { user, isLoading } = useAuth();
 
-  // console.log('Router rendering, user:', user?.email, 'isLoading:', isLoading);
+  console.log('Router rendering, user:', user?.email, 'isLoading:', isLoading, 'path:', window.location.pathname);
 
   if (isLoading) {
     return (

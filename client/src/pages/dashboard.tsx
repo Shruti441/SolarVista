@@ -47,6 +47,8 @@ export default function Dashboard() {
     }
   }, [currentPath]);
   
+  console.log('Dashboard component, user:', user?.email, 'currentPath:', currentPath);
+  
   // Redirect to login if not authenticated (after hooks)
   if (!user) {
     window.location.href = '/login';
