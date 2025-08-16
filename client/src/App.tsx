@@ -27,23 +27,24 @@ function Router() {
     );
   }
 
+  // Use conditional rendering for better reliability
+  if (!user) {
+    return (
+      <Switch>
+        <Route path="/login" component={Login} />
+        <Route path="/mobile" component={MobileApp} />
+        <Route component={Login} />
+      </Switch>
+    );
+  }
+
   return (
     <Switch>
-      <Route path="/login">
-        <Login />
-      </Route>
-      <Route path="/mobile">
-        <MobileApp />
-      </Route>
-      <Route path="/dashboard*">
-        {user ? <Dashboard /> : <Login />}
-      </Route>
-      <Route path="/">
-        {user ? <Dashboard /> : <Login />}
-      </Route>
-      <Route path="*">
-        <NotFound />
-      </Route>
+      <Route path="/login" component={Login} />
+      <Route path="/mobile" component={MobileApp} />
+      <Route path="/dashboard*" component={Dashboard} />
+      <Route path="/" component={Dashboard} />
+      <Route component={NotFound} />
     </Switch>
   );
 }
