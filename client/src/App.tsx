@@ -12,7 +12,12 @@ import NotFound from "@/pages/not-found";
 function Router() {
   const { user, isLoading } = useAuth();
 
-  // console.log('Router rendering, user:', user?.email, 'isLoading:', isLoading, 'path:', window.location.pathname);
+  console.log('Router DEBUG:', { 
+    userEmail: user?.email, 
+    isLoading, 
+    pathname: window.location.pathname,
+    hasUser: !!user 
+  });
 
   if (isLoading) {
     return (
@@ -27,16 +32,23 @@ function Router() {
     );
   }
 
+  // If not authenticated and not on login page, redirect to login
+  if (!user && window.location.pathname !== '/login' && window.location.pathname !== '/mobile') {
+    return <Login />;
+  }
+  
+  // If authenticated and on login page, redirect to dashboard
+  if (user && window.location.pathname === '/login') {
+    window.location.href = '/dashboard/overview';
+    return null;
+  }
+
   return (
     <Switch>
       <Route path="/login" component={Login} />
       <Route path="/mobile" component={MobileApp} />
-      <Route path="/dashboard*">
-        {user ? <Dashboard /> : <Login />}
-      </Route>
-      <Route path="/">
-        {user ? <Dashboard /> : <Login />}
-      </Route>
+      <Route path="/dashboard*" component={Dashboard} />
+      <Route path="/" component={Dashboard} />
       <Route component={NotFound} />
     </Switch>
   );
