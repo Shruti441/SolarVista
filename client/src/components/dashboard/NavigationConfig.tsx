@@ -20,7 +20,8 @@ import {
   TrendingUp,
   Shield,
   HardDrive,
-  Brain
+  Brain,
+  Smartphone
 } from 'lucide-react';
 
 export interface NavigationItem {
@@ -180,6 +181,13 @@ export const navigationConfig: NavigationItem[] = [
     path: '/dashboard/settings',
     icon: Settings,
     requiredRole: 'super_admin'
+  },
+  {
+    id: 'mobile-app',
+    label: 'Field Technician App',
+    path: '/mobile',
+    icon: Smartphone,
+    requiredRole: 'both'
   }
 ];
 

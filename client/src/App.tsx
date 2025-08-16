@@ -31,8 +31,12 @@ function Router() {
     <Switch>
       <Route path="/login" component={Login} />
       <Route path="/mobile" component={MobileApp} />
-      <Route path="/dashboard*" component={user ? Dashboard : Login} />
-      <Route path="/" component={user ? Dashboard : Login} />
+      <Route path="/dashboard*">
+        {user ? <Dashboard /> : <Login />}
+      </Route>
+      <Route path="/">
+        {user ? <Dashboard /> : <Login />}
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );

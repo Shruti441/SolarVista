@@ -4,6 +4,12 @@
 Volttera RMS is a comprehensive solar plant monitoring and management system. It provides real-time monitoring, data visualization, and management capabilities for solar power installations, featuring a modern dashboard for tracking performance, weather conditions, alerts, and system administration. It offers extensive PDF/Excel reporting and is compatible with industrial solar data loggers and weather sensors. The project aims to provide a scalable and maintainable solution for solar plant management, with a clear vision for market potential in the renewable energy sector.
 
 ## Recent Changes (January 2025)
+- **Mobile App for Field Technicians**: Complete mobile application development with comprehensive features:
+  - Work Order Management: Interactive cards with priority indicators and navigation controls
+  - Photo Capture System: Modal interface for taking photos with GPS tagging and descriptions
+  - Offline Sync Functionality: Offline mode support with pending data synchronization
+  - Field Tools Integration: Environmental readings, QR scanner, GPS location, diagnostics
+  - Backend API Support: Mobile-specific endpoints for work orders, inspections, and reports
 - **Data Logger Subsections Enhancement**: Completed comprehensive implementation of all three Data Logger subsections with distinct functionality:
   - Modbus Configuration: TCP/IP and RTU settings, register mapping, connection testing
   - Connectivity Status: Real-time monitoring, device analytics, network diagnostics
