@@ -1,53 +1,122 @@
 # Volttera RMS - Solar Plant Management System
 
-## Setup Instructions for Local Development
+## Complete Setup Guide for Local Environment
 
 ### Prerequisites
-- Node.js 18+ 
-- PostgreSQL database
-- npm or yarn package manager
+- **Node.js 18+** (Download from [nodejs.org](https://nodejs.org/))
+- **PostgreSQL 13+** (Download from [postgresql.org](https://www.postgresql.org/download/))
+- **Git** (for cloning the repository)
+- **npm** or **yarn** package manager
 
-### 1. Install Dependencies
+### Step 1: Get the Project Files
+
+If you have the project as a zip file:
+```bash
+# Extract the files and navigate to the directory
+cd volttera-rms
+```
+
+If cloning from a repository:
+```bash
+git clone [repository-url]
+cd volttera-rms
+```
+
+### Step 2: Install Dependencies
 ```bash
 npm install
 ```
 
-### 2. Database Setup
-Create a PostgreSQL database and set up the following environment variables:
+This will install all required dependencies including React, Express.js, PostgreSQL drivers, and UI components.
 
-Create a `.env` file in the root directory:
+### Step 3: Database Setup
+
+#### Option A: Local PostgreSQL
+1. **Install PostgreSQL** on your system
+2. **Create a database**:
+```sql
+CREATE DATABASE volttera_rms;
+CREATE USER volttera_user WITH PASSWORD 'your_secure_password';
+GRANT ALL PRIVILEGES ON DATABASE volttera_rms TO volttera_user;
+```
+
+#### Option B: Cloud Database (Recommended)
+Use a cloud PostgreSQL service like:
+- **Neon** (Free tier available): [neon.tech](https://neon.tech)
+- **Supabase** (Free tier): [supabase.com](https://supabase.com)
+- **Railway** (Free tier): [railway.app](https://railway.app)
+
+### Step 4: Environment Configuration
+
+1. **Copy the example environment file**:
+```bash
+cp .env.example .env
+```
+
+2. **Edit the `.env` file** with your database credentials:
 ```env
+# Required Database Configuration
 DATABASE_URL=postgresql://username:password@localhost:5432/volttera_rms
 PGHOST=localhost
 PGPORT=5432
 PGDATABASE=volttera_rms
 PGUSER=your_username
 PGPASSWORD=your_password
-PGUSER=your_username
+
+# Application Settings
 NODE_ENV=development
+PORT=5000
+JWT_SECRET=your_super_secure_jwt_secret_here_make_it_long_and_random
 ```
 
-### 3. Database Migration
+**Important**: Replace all placeholder values with your actual database credentials.
+
+### Step 5: Database Migration
 ```bash
 npm run db:push
 ```
 
-### 4. Start Development Server
+This command will:
+- Create all necessary database tables
+- Set up the schema for users, plants, sensor data, alerts, etc.
+- Prepare the database for the application
+
+### Step 6: Start the Application
 ```bash
 npm run dev
 ```
 
-The application will be available at `http://localhost:5000`
+The application will start and be available at:
+- **Frontend & Backend**: `http://localhost:5000`
 
-### 5. Default Login Credentials
+### Step 7: Access the Application
 
-**Super Admin:**
+**Default Login Credentials:**
+
+**Super Admin (Full Access):**
 - Email: `admin@volttera.in`
-- Password: `admin123`
+- Password: `password`
 
-**Customer:**
+**Customer (Limited Access):**
 - Email: `customer@volttera.in`
-- Password: `customer123`
+- Password: `password`
+
+### Step 8: Verify Installation
+
+1. **Open your browser** and go to `http://localhost:5000`
+2. **Login** with the admin credentials
+3. **Check the dashboard** - you should see:
+   - Real-time solar plant data
+   - Interactive charts and graphs
+   - Navigation sidebar with all sections
+   - Live data updates every 30 seconds
+
+### Step 9: Customer Management (Optional)
+
+As an admin, you can:
+1. Navigate to **"Customer Management"** in the sidebar
+2. **Create new customers** with plant assignments
+3. **Test customer access** by logging in with customer credentials
 
 ## Project Structure
 
