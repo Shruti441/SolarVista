@@ -4,6 +4,13 @@
 Volttera RMS is a comprehensive solar plant monitoring and management system. It provides real-time monitoring, data visualization, and management capabilities for solar power installations, featuring a modern dashboard for tracking performance, weather conditions, alerts, and system administration. It offers extensive PDF/Excel reporting and is compatible with industrial solar data loggers and weather sensors. The project aims to provide a scalable and maintainable solution for solar plant management, with a clear vision for market potential in the renewable energy sector.
 
 ## Recent Changes (January 2025)
+- **Complete Customer Management System**: Full admin workflow for customer onboarding and plant access control:
+  - Customer Creation: Form with secure 12-character password generation including symbols
+  - Plant Assignment System: Select and assign specific plants to each customer account
+  - Access Control Implementation: Customers only see their assigned plants across all dashboard sections
+  - Customer Information Management: Complete profile management with company details and contact info
+  - Status Management: Admin toggle to enable/disable customer access with real-time updates
+  - Backend Integration: Complete REST API endpoints for customer CRUD operations with database relationships
 - **Mobile App for Field Technicians**: Complete mobile application development with comprehensive features:
   - Work Order Management: Interactive cards with priority indicators and navigation controls
   - Photo Capture System: Modal interface for taking photos with GPS tagging and descriptions
@@ -17,6 +24,7 @@ Volttera RMS is a comprehensive solar plant monitoring and management system. It
 - **Navigation System**: All dashboard sections and subsections now have proper routing and functional content
 - **Live Map Integration**: Interactive solar plant markers with real-time data and detail views
 - **Python Data Simulation**: Comprehensive data simulator generating realistic solar plant data every 8 seconds
+- **Complete Setup Documentation**: Created comprehensive setup guides, environment templates, and deployment documentation for local and production environments
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
