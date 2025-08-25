@@ -13,6 +13,9 @@ import Reports from '@/components/dashboard/Reports';
 import EnergyStorage from '@/components/dashboard/sections/EnergyStorage';
 import Maintenance from '@/components/dashboard/sections/Maintenance';
 import Financial from '@/components/dashboard/sections/Financial';
+import RevenueAnalysis from '@/components/dashboard/sections/RevenueAnalysis';
+import CostAnalysis from '@/components/dashboard/sections/CostAnalysis';
+import ROIAnalysis from '@/components/dashboard/sections/ROIAnalysis';
 import DataLoggers from '@/components/dashboard/sections/DataLoggers';
 import Profile from '@/components/dashboard/sections/Profile';
 import PlantList from '@/components/dashboard/sections/PlantList';
@@ -215,11 +218,11 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     if (section === 'financial') {
       switch (subsection) {
         case 'revenue':
-          return <Financial />;
+          return <RevenueAnalysis />;
         case 'costs':
-          return <Financial />;
+          return <CostAnalysis />;
         case 'roi':
-          return <Financial />;
+          return <ROIAnalysis />;
         default:
           return <Financial />;
       }
