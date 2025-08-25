@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -13,10 +14,47 @@ import {
   Activity,
   AlertTriangle,
   TriangleAlert,
-  Thermometer
+  Thermometer,
+  Sparkles
 } from 'lucide-react';
 import PowerChart from '@/components/charts/PowerChart';
 import IrradianceChart from '@/components/charts/IrradianceChart';
+
+// Animated counter component
+function AnimatedCounter({ value, suffix = '', duration = 2000 }: { value: number | string, suffix?: string, duration?: number }) {
+  const [displayValue, setDisplayValue] = useState(0);
+  const numericValue = typeof value === 'string' ? parseFloat(value) || 0 : value;
+
+  useEffect(() => {
+    if (numericValue === 0) {
+      setDisplayValue(0);
+      return;
+    }
+
+    const increment = numericValue / (duration / 16); // 60 FPS
+    let current = 0;
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= numericValue) {
+        setDisplayValue(numericValue);
+        clearInterval(timer);
+      } else {
+        setDisplayValue(current);
+      }
+    }, 16);
+
+    return () => clearInterval(timer);
+  }, [numericValue, duration]);
+
+  return (
+    <span>
+      {typeof value === 'string' && value.includes('.') 
+        ? displayValue.toFixed(1) 
+        : Math.round(displayValue)
+      }{suffix}
+    </span>
+  );
+}
 
 export default function Overview() {
   const { data: summary, isLoading } = useQuery({
@@ -142,34 +180,53 @@ export default function Overview() {
         {kpiCards.map((kpi, index) => {
           const Icon = kpi.icon;
           return (
-            <Card key={index} className={`relative overflow-hidden ${kpi.bgGradient} ${kpi.borderColor} shadow-lg hover:shadow-xl transition-all duration-300`}>
-              <CardContent className="p-4 lg:p-6">
+            <Card key={index} className={`group relative overflow-hidden ${kpi.bgGradient} ${kpi.borderColor} shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-1 hover:scale-[1.02] backdrop-blur-sm border-opacity-50`}>
+              <CardContent className="p-4 lg:p-6 relative">
+                {/* Floating particles effect */}
+                <div className="absolute inset-0 pointer-events-none">
+                  <div className="absolute top-2 right-2 w-1 h-1 bg-white/30 rounded-full animate-ping delay-0"></div>
+                  <div className="absolute top-4 right-8 w-0.5 h-0.5 bg-white/20 rounded-full animate-ping delay-1000"></div>
+                  <div className="absolute top-8 right-4 w-0.5 h-0.5 bg-white/25 rounded-full animate-ping delay-2000"></div>
+                </div>
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 lg:gap-3 mb-2 lg:mb-3">
-                      <div className={`w-8 h-8 lg:w-10 lg:h-10 rounded-xl flex items-center justify-center ${kpi.iconColor} bg-white/80 shadow-sm flex-shrink-0`}>
-                        <Icon size={16} className="lg:w-5 lg:h-5" />
+                      <div className={`w-8 h-8 lg:w-12 lg:h-12 rounded-2xl flex items-center justify-center ${kpi.iconColor} bg-white/90 backdrop-blur-sm shadow-lg flex-shrink-0 group-hover:scale-110 transition-all duration-300 border border-white/40`}>
+                        <Icon size={16} className="lg:w-6 lg:h-6 group-hover:rotate-12 transition-transform duration-300" />
                       </div>
-                      <p className={`text-xs lg:text-sm font-semibold ${kpi.textColor} truncate`}>{kpi.title}</p>
+                      <div className="flex-1">
+                        <p className={`text-xs lg:text-sm font-semibold ${kpi.textColor} truncate opacity-90`}>{kpi.title}</p>
+                        <div className="w-8 h-0.5 bg-gradient-to-r from-white/40 to-transparent rounded-full mt-1"></div>
+                      </div>
                     </div>
-                    <p className={`text-xl lg:text-3xl font-bold ${kpi.textColor} mb-2 lg:mb-3 truncate`}>{kpi.value}</p>
+                    <p className={`text-xl lg:text-3xl font-bold ${kpi.textColor} mb-2 lg:mb-3 truncate group-hover:scale-105 transition-transform duration-300`}>
+                      {kpi.title.includes('Power') || kpi.title.includes('Energy') || kpi.title.includes('Ratio') ? (
+                        <>
+                          <AnimatedCounter value={parseFloat(kpi.value)} />
+                          {kpi.value.match(/[a-zA-Z%°]+/)?.[0] || ''}
+                        </>
+                      ) : (
+                        kpi.value
+                      )}
+                    </p>
                     <div className="flex items-center">
                       {kpi.trend === 'up' && (
-                        <div className="flex items-center gap-1 px-3 py-1 bg-green-100/80 rounded-full backdrop-blur-sm">
-                          <ArrowUp size={14} className="text-green-600" />
-                          <span className="text-xs font-medium text-green-600">{kpi.change}</span>
+                        <div className="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-green-100/90 to-green-50/90 rounded-full backdrop-blur-sm border border-green-200/50 shadow-sm group-hover:shadow-md transition-shadow duration-300">
+                          <ArrowUp size={14} className="text-green-600 animate-bounce" />
+                          <span className="text-xs font-semibold text-green-700">{kpi.change}</span>
+                          <Sparkles size={12} className="text-green-500 opacity-70" />
                         </div>
                       )}
                       {kpi.trend === 'down' && (
-                        <div className="flex items-center gap-1 px-3 py-1 bg-red-100/80 rounded-full backdrop-blur-sm">
-                          <ArrowDown size={14} className="text-red-600" />
-                          <span className="text-xs font-medium text-red-600">{kpi.change}</span>
+                        <div className="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-red-100/90 to-red-50/90 rounded-full backdrop-blur-sm border border-red-200/50 shadow-sm group-hover:shadow-md transition-shadow duration-300">
+                          <ArrowDown size={14} className="text-red-600 animate-bounce" />
+                          <span className="text-xs font-semibold text-red-700">{kpi.change}</span>
                         </div>
                       )}
                       {kpi.trend === 'neutral' && (
-                        <div className="flex items-center gap-1 px-3 py-1 bg-blue-100/80 rounded-full backdrop-blur-sm">
-                          <Leaf size={14} className="text-blue-600" />
-                          <span className="text-xs font-medium text-blue-600">{kpi.change}</span>
+                        <div className="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-emerald-100/90 to-emerald-50/90 rounded-full backdrop-blur-sm border border-emerald-200/50 shadow-sm group-hover:shadow-md transition-shadow duration-300">
+                          <Leaf size={14} className="text-emerald-600 group-hover:rotate-12 transition-transform duration-300" />
+                          <span className="text-xs font-semibold text-emerald-700">{kpi.change}</span>
                         </div>
                       )}
                     </div>
@@ -183,34 +240,59 @@ export default function Overview() {
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
-        <Card className="solar-card">
-          <CardHeader>
+        <Card className="chart-modern group">
+          <CardHeader className="pb-4">
             <div className="flex items-center justify-between">
-              <CardTitle>Power Generation Today</CardTitle>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg">
+                  <Activity className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <CardTitle className="bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">Power Generation Today</CardTitle>
+                  <p className="text-sm text-gray-600 mt-1">Real-time monitoring</p>
+                </div>
+              </div>
               <div className="flex space-x-2">
-                <Button size="sm" variant="default" style={{ backgroundColor: 'hsl(var(--volttera-blue))' }}>Live</Button>
-                <Button size="sm" variant="outline">Day</Button>
+                <Button size="sm" className="btn-modern text-xs px-4 py-2">
+                  <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse mr-2"></div>
+                  Live
+                </Button>
+                <Button size="sm" variant="outline" className="text-xs px-4 py-2 hover:bg-blue-50 transition-colors">Day</Button>
               </div>
             </div>
           </CardHeader>
-          <CardContent>
-            <PowerChart />
+          <CardContent className="pt-0">
+            <div className="relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 via-green-400 to-blue-400 rounded-full opacity-60 animate-pulse"></div>
+              <PowerChart />
+            </div>
           </CardContent>
         </Card>
         
-        <Card className="solar-card">
-          <CardHeader>
+        <Card className="chart-modern group">
+          <CardHeader className="pb-4">
             <div className="flex items-center justify-between">
-              <CardTitle>Power vs Irradiance</CardTitle>
-              <select className="px-3 py-1 text-sm border border-gray-300 rounded-lg">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center shadow-lg">
+                  <Thermometer className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <CardTitle className="bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">Power vs Irradiance</CardTitle>
+                  <p className="text-sm text-gray-600 mt-1">Performance correlation</p>
+                </div>
+              </div>
+              <select className="px-4 py-2 text-sm border border-gray-200 rounded-xl bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50">
                 <option>Today</option>
                 <option>Yesterday</option>
                 <option>Last 7 days</option>
               </select>
             </div>
           </CardHeader>
-          <CardContent>
-            <IrradianceChart />
+          <CardContent className="pt-0">
+            <div className="relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-400 via-yellow-400 to-orange-400 rounded-full opacity-60 animate-pulse"></div>
+              <IrradianceChart />
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -218,32 +300,43 @@ export default function Overview() {
       {/* Plant Status Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
         {/* Active Plants */}
-        <Card className="solar-card">
-          <CardHeader>
-            <CardTitle>Active Plants</CardTitle>
+        <Card className="glass-card animate-float" style={{ animationDelay: '0s' }}>
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-md">
+                <Zap className="w-4 h-4 text-white" />
+              </div>
+              <CardTitle className="bg-gradient-to-r from-green-700 to-emerald-700 bg-clip-text text-transparent">Active Plants</CardTitle>
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {plants?.filter((plant: any) => plant.status === 'online').map((plant: any) => (
-                <div key={plant.id} className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
+            <div className="space-y-3">
+              {plants?.filter((plant: any) => plant.status === 'online').map((plant: any, index: number) => (
+                <div key={plant.id} className="flex items-center justify-between p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200/50 hover:shadow-md transition-all duration-300 hover:scale-[1.02] group">
                   <div className="flex items-center space-x-3">
-                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                    <span className="font-medium text-gray-900">{plant.name}</span>
+                    <div className="w-3 h-3 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full animate-pulse shadow-sm"></div>
+                    <span className="font-semibold text-gray-900 group-hover:text-green-700 transition-colors">{plant.name}</span>
                   </div>
-                  <span className="text-sm text-gray-600">
-                    {plant.latestData?.currentPower ? `${parseFloat(plant.latestData.currentPower).toFixed(1)} kW` : 'N/A'}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-gray-600">
+                      {plant.latestData?.currentPower ? `${parseFloat(plant.latestData.currentPower).toFixed(1)} kW` : 'N/A'}
+                    </span>
+                    <TrendingUp className="w-4 h-4 text-green-600 opacity-70" />
+                  </div>
                 </div>
               ))}
-              {plants?.filter((plant: any) => plant.status === 'maintenance').map((plant: any) => (
-                <div key={plant.id} className="flex items-center justify-between p-4 bg-yellow-50 rounded-lg">
+              {plants?.filter((plant: any) => plant.status === 'maintenance').map((plant: any, index: number) => (
+                <div key={plant.id} className="flex items-center justify-between p-4 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl border border-yellow-200/50 hover:shadow-md transition-all duration-300 hover:scale-[1.02] group">
                   <div className="flex items-center space-x-3">
-                    <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-                    <span className="font-medium text-gray-900">{plant.name}</span>
+                    <div className="w-3 h-3 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-full animate-pulse shadow-sm"></div>
+                    <span className="font-semibold text-gray-900 group-hover:text-orange-700 transition-colors">{plant.name}</span>
                   </div>
-                  <span className="text-sm text-gray-600">
-                    {plant.latestData?.currentPower ? `${parseFloat(plant.latestData.currentPower).toFixed(1)} kW` : 'N/A'}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-gray-600">
+                      {plant.latestData?.currentPower ? `${parseFloat(plant.latestData.currentPower).toFixed(1)} kW` : 'N/A'}
+                    </span>
+                    <AlertTriangle className="w-4 h-4 text-orange-600 opacity-70" />
+                  </div>
                 </div>
               ))}
             </div>
@@ -251,13 +344,18 @@ export default function Overview() {
         </Card>
 
         {/* Recent Alerts */}
-        <Card className="solar-card">
-          <CardHeader>
-            <CardTitle>Recent Alerts</CardTitle>
+        <Card className="glass-card animate-float" style={{ animationDelay: '0.5s' }}>
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-orange-600 flex items-center justify-center shadow-md">
+                <AlertTriangle className="w-4 h-4 text-white" />
+              </div>
+              <CardTitle className="bg-gradient-to-r from-red-700 to-orange-700 bg-clip-text text-transparent">Recent Alerts</CardTitle>
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {alerts?.slice(0, 3).map((alert: any) => {
+            <div className="space-y-3">
+              {alerts?.slice(0, 3).map((alert: any, index: number) => {
                 const getAlertIcon = (type: string) => {
                   switch (type) {
                     case 'critical': return <AlertTriangle className="text-red-500" size={16} />;
@@ -269,19 +367,22 @@ export default function Overview() {
 
                 const getAlertBg = (type: string) => {
                   switch (type) {
-                    case 'critical': return 'bg-red-50';
-                    case 'high': return 'bg-orange-50';
-                    case 'medium': return 'bg-yellow-50';
-                    default: return 'bg-blue-50';
+                    case 'critical': return 'bg-gradient-to-r from-red-50 to-pink-50 border-red-200/50';
+                    case 'high': return 'bg-gradient-to-r from-orange-50 to-yellow-50 border-orange-200/50';
+                    case 'medium': return 'bg-gradient-to-r from-yellow-50 to-amber-50 border-yellow-200/50';
+                    default: return 'bg-gradient-to-r from-blue-50 to-cyan-50 border-blue-200/50';
                   }
                 };
 
                 return (
-                  <div key={alert.id} className={`flex items-start space-x-3 p-3 rounded-lg ${getAlertBg(alert.type)}`}>
-                    {getAlertIcon(alert.type)}
+                  <div key={alert.id} className={`flex items-start space-x-3 p-4 rounded-xl border hover:shadow-md transition-all duration-300 hover:scale-[1.02] group ${getAlertBg(alert.type)}`}>
+                    <div className="mt-0.5 group-hover:scale-110 transition-transform duration-300">
+                      {getAlertIcon(alert.type)}
+                    </div>
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">{alert.title}</p>
-                      <p className="text-xs text-gray-600 mt-1">
+                      <p className="text-sm font-semibold text-gray-900 group-hover:text-gray-800 transition-colors">{alert.title}</p>
+                      <p className="text-xs text-gray-600 mt-1 flex items-center gap-1">
+                        <Activity className="w-3 h-3 opacity-50" />
                         {new Date(alert.createdAt).toLocaleString()}
                       </p>
                     </div>
@@ -293,41 +394,71 @@ export default function Overview() {
         </Card>
 
         {/* Weather Summary */}
-        <Card className="solar-card">
-          <CardHeader>
-            <CardTitle>Weather Summary</CardTitle>
+        <Card className="glass-card animate-float" style={{ animationDelay: '1s' }}>
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center shadow-md">
+                <Thermometer className="w-4 h-4 text-white" />
+              </div>
+              <CardTitle className="bg-gradient-to-r from-sky-700 to-blue-700 bg-clip-text text-transparent">Weather Summary</CardTitle>
+            </div>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               {plants?.[0]?.weatherData && (
                 <>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Irradiance</span>
-                    <span className="font-medium text-gray-900">
+                  <div className="flex items-center justify-between p-3 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl border border-yellow-200/50 hover:shadow-sm transition-all duration-300 group">
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center">
+                        <Sparkles className="w-3 h-3 text-white" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700">Irradiance</span>
+                    </div>
+                    <span className="font-bold text-gray-900 group-hover:text-orange-700 transition-colors">
                       {parseFloat(plants[0].weatherData.irradiance).toFixed(0)} W/m²
                     </span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Wind Speed</span>
-                    <span className="font-medium text-gray-900">
+                  <div className="flex items-center justify-between p-3 bg-gradient-to-r from-cyan-50 to-blue-50 rounded-xl border border-cyan-200/50 hover:shadow-sm transition-all duration-300 group">
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg flex items-center justify-center">
+                        <Activity className="w-3 h-3 text-white" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700">Wind Speed</span>
+                    </div>
+                    <span className="font-bold text-gray-900 group-hover:text-blue-700 transition-colors">
                       {parseFloat(plants[0].weatherData.windSpeed).toFixed(1)} km/h
                     </span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Module Temp</span>
-                    <span className="font-medium text-gray-900">
+                  <div className="flex items-center justify-between p-3 bg-gradient-to-r from-red-50 to-orange-50 rounded-xl border border-red-200/50 hover:shadow-sm transition-all duration-300 group">
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center">
+                        <Thermometer className="w-3 h-3 text-white" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700">Module Temp</span>
+                    </div>
+                    <span className="font-bold text-gray-900 group-hover:text-red-700 transition-colors">
                       {parseFloat(plants[0].weatherData.moduleTemperature).toFixed(1)}°C
                     </span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Ambient Temp</span>
-                    <span className="font-medium text-gray-900">
+                  <div className="flex items-center justify-between p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200/50 hover:shadow-sm transition-all duration-300 group">
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
+                        <Leaf className="w-3 h-3 text-white" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700">Ambient Temp</span>
+                    </div>
+                    <span className="font-bold text-gray-900 group-hover:text-green-700 transition-colors">
                       {parseFloat(plants[0].weatherData.ambientTemperature).toFixed(1)}°C
                     </span>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">Humidity</span>
-                    <span className="font-medium text-gray-900">
+                  <div className="flex items-center justify-between p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200/50 hover:shadow-sm transition-all duration-300 group">
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+                        <Activity className="w-3 h-3 text-white" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-700">Humidity</span>
+                    </div>
+                    <span className="font-bold text-gray-900 group-hover:text-purple-700 transition-colors">
                       {parseFloat(plants[0].weatherData.humidity).toFixed(0)}%
                     </span>
                   </div>

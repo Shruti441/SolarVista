@@ -42,6 +42,17 @@
   --info-blue: hsl(217, 91%, 60%);
   --neutral-gray: hsl(220, 9%, 46%);
   
+  /* Glassmorphism effects */
+  --glass-bg: rgba(255, 255, 255, 0.95);
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+  
+  /* Enhanced gradients for modern look */
+  --modern-gradient-1: linear-gradient(135deg, hsl(220, 100%, 98%) 0%, hsl(220, 90%, 95%) 100%);
+  --modern-gradient-2: linear-gradient(135deg, hsl(158, 100%, 98%) 0%, hsl(158, 80%, 95%) 100%);
+  --modern-gradient-3: linear-gradient(135deg, hsl(41, 100%, 98%) 0%, hsl(41, 90%, 95%) 100%);
+  --modern-gradient-4: linear-gradient(135deg, hsl(270, 100%, 98%) 0%, hsl(270, 80%, 95%) 100%);
+  
   /* Status Colors */
   --status-optimal: hsl(158, 80%, 44%);
   --status-good: hsl(130, 60%, 50%);
@@ -162,6 +173,64 @@
   
   .badge-info {
     @apply bg-blue-100/80 text-blue-700 border-blue-200 backdrop-blur-sm;
+  }
+  
+  /* Modern glassmorphism effects */
+  .glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    @apply transition-all duration-300;
+  }
+  
+  .glass-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(31, 38, 135, 0.45);
+  }
+  
+  /* Enhanced button styles */
+  .btn-modern {
+    @apply bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5;
+  }
+  
+  /* Floating animation */
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+  
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  
+  /* Shimmer loading effect */
+  .shimmer {
+    @apply relative overflow-hidden;
+  }
+  
+  .shimmer::after {
+    content: '';
+    @apply absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent;
+    animation: shimmer 2s ease-in-out infinite;
+  }
+  
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+  
+  /* Modern chart containers */
+  .chart-modern {
+    @apply bg-gradient-to-br from-white to-gray-50/50 backdrop-blur-sm border border-gray-200/50 shadow-lg hover:shadow-xl transition-all duration-300 rounded-2xl overflow-hidden;
   }
   .volttera-gradient {
     background: linear-gradient(135deg, var(--volttera-blue), var(--volttera-green));
