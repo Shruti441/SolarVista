@@ -1310,6 +1310,299 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Data Logger routes
+  const { dataLoggerManager } = await import('./services/data-logger-manager');
+  const { INVERTER_REGISTER_MAPS } = await import('./services/modbus-client');
+
+  // Get all data loggers status
+  app.get('/api/data-loggers/status', authenticateToken, async (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      const status = dataLoggerManager.getLoggerStatus();
+      res.json({ success: true, status });
+    } catch (error) {
+      console.error('Error getting data logger status:', error);
+      res.status(500).json({ success: false, error: 'Failed to get status' });
+    }
+  });
+
+  // Get specific data logger status
+  app.get('/api/data-loggers/status/:id', authenticateToken, async (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      const { id } = req.params;
+      const status = dataLoggerManager.getLoggerStatus(id);
+      
+      if (!status) {
+        return res.status(404).json({ success: false, error: 'Data logger not found' });
+      }
+      
+      res.json({ success: true, status });
+    } catch (error) {
+      console.error('Error getting data logger status:', error);
+      res.status(500).json({ success: false, error: 'Failed to get status' });
+    }
+  });
+
+  // Add new data logger
+  app.post('/api/data-loggers/add', authenticateToken, async (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      const {
+        id,
+        name,
+        plantId,
+        protocol,
+        connection,
+        inverterType,
+        pollInterval,
+        enabled
+      } = req.body;
+
+      // Validation
+      if (!id || !name || !plantId || !connection) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Missing required fields: id, name, plantId, connection' 
+        });
+      }
+
+      if (!INVERTER_REGISTER_MAPS[inverterType as keyof typeof INVERTER_REGISTER_MAPS]) {
+        return res.status(400).json({ 
+          success: false, 
+          error: `Invalid inverter type. Supported types: ${Object.keys(INVERTER_REGISTER_MAPS).join(', ')}` 
+        });
+      }
+
+      const config = {
+        id,
+        name,
+        plantId,
+        protocol: protocol || 'modbus-tcp',
+        connection,
+        inverterType,
+        pollInterval: pollInterval || 5000,
+        enabled: enabled !== false
+      };
+
+      const success = await dataLoggerManager.addDataLogger(config);
+
+      if (success) {
+        res.json({ 
+          success: true, 
+          message: `Data logger ${name} added successfully`,
+          config 
+        });
+      } else {
+        res.status(500).json({ 
+          success: false, 
+          error: 'Failed to add data logger' 
+        });
+      }
+    } catch (error) {
+      console.error('Error adding data logger:', error);
+      res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+  });
+
+  // Remove data logger
+  app.delete('/api/data-loggers/:id', authenticateToken, async (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      const { id } = req.params;
+      const success = await dataLoggerManager.removeDataLogger(id);
+
+      if (success) {
+        res.json({ 
+          success: true, 
+          message: `Data logger ${id} removed successfully` 
+        });
+      } else {
+        res.status(404).json({ 
+          success: false, 
+          error: 'Data logger not found' 
+        });
+      }
+    } catch (error) {
+      console.error('Error removing data logger:', error);
+      res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+  });
+
+  // Start data logger
+  app.post('/api/data-loggers/:id/start', authenticateToken, async (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      const { id } = req.params;
+      const success = await dataLoggerManager.startLogger(id);
+
+      if (success) {
+        res.json({ 
+          success: true, 
+          message: `Data logger ${id} started successfully` 
+        });
+      } else {
+        res.status(404).json({ 
+          success: false, 
+          error: 'Failed to start data logger' 
+        });
+      }
+    } catch (error) {
+      console.error('Error starting data logger:', error);
+      res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+  });
+
+  // Stop data logger
+  app.post('/api/data-loggers/:id/stop', authenticateToken, async (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      const { id } = req.params;
+      const success = await dataLoggerManager.stopLogger(id);
+
+      if (success) {
+        res.json({ 
+          success: true, 
+          message: `Data logger ${id} stopped successfully` 
+        });
+      } else {
+        res.status(404).json({ 
+          success: false, 
+          error: 'Failed to stop data logger' 
+        });
+      }
+    } catch (error) {
+      console.error('Error stopping data logger:', error);
+      res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+  });
+
+  // Test connection to a device
+  app.post('/api/data-loggers/test-connection', authenticateToken, async (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      const { ip, port, unitId, inverterType } = req.body;
+
+      if (!ip || !port) {
+        return res.status(400).json({ 
+          success: false, 
+          error: 'Missing required fields: ip, port' 
+        });
+      }
+
+      // Create temporary test client
+      const { ModbusTCPClient } = await import('./services/modbus-client');
+      const testConfig = {
+        id: 'test-connection',
+        name: 'Test Connection',
+        ip,
+        port,
+        unitId: unitId || 1,
+        registers: INVERTER_REGISTER_MAPS[inverterType as keyof typeof INVERTER_REGISTER_MAPS] || INVERTER_REGISTER_MAPS.GENERIC,
+        pollInterval: 5000
+      };
+
+      const testClient = new ModbusTCPClient(testConfig);
+
+      // Set timeout for test
+      const connectionPromise = testClient.connect();
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Connection timeout')), 10000)
+      );
+
+      try {
+        await Promise.race([connectionPromise, timeoutPromise]);
+        await testClient.disconnect();
+        
+        res.json({ 
+          success: true, 
+          message: 'Connection test successful',
+          config: testConfig
+        });
+      } catch (error) {
+        await testClient.disconnect();
+        throw error;
+      }
+
+    } catch (error: any) {
+      console.error('Connection test failed:', error);
+      res.status(500).json({ 
+        success: false, 
+        error: `Connection test failed: ${error.message}` 
+      });
+    }
+  });
+
+  // Get supported inverter types
+  app.get('/api/data-loggers/inverter-types', authenticateToken, (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      const inverterTypes = Object.keys(INVERTER_REGISTER_MAPS).map(key => ({
+        key,
+        name: key.replace(/_/g, ' '),
+        registers: INVERTER_REGISTER_MAPS[key as keyof typeof INVERTER_REGISTER_MAPS].map(reg => ({
+          name: reg.name,
+          description: reg.description,
+          unit: reg.unit
+        }))
+      }));
+
+      res.json({ success: true, inverterTypes });
+    } catch (error) {
+      console.error('Error getting inverter types:', error);
+      res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+  });
+
+  // Get register map for specific inverter type
+  app.get('/api/data-loggers/inverter-types/:type/registers', authenticateToken, (req: any, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied' });
+      }
+      
+      const { type } = req.params;
+      const upperType = type.toUpperCase() as keyof typeof INVERTER_REGISTER_MAPS;
+      
+      if (!INVERTER_REGISTER_MAPS[upperType]) {
+        return res.status(404).json({ 
+          success: false, 
+          error: 'Inverter type not found' 
+        });
+      }
+
+      res.json({ 
+        success: true, 
+        registers: INVERTER_REGISTER_MAPS[upperType] 
+      });
+    } catch (error) {
+      console.error('Error getting inverter registers:', error);
+      res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+  });
+
   return httpServer;
 }
 
