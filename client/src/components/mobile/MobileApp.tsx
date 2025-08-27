@@ -26,7 +26,9 @@ import {
   Battery,
   Signal,
   Sun,
-  Navigation
+  Navigation,
+  ArrowLeft,
+  Home
 } from 'lucide-react';
 
 interface WorkOrder {
@@ -297,6 +299,15 @@ export default function MobileApp() {
       <div className="bg-blue-600 text-white p-4 sticky top-0 z-50">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-white hover:bg-blue-700 p-1"
+              onClick={() => window.location.href = '/dashboard'}
+              data-testid="back-to-dashboard"
+            >
+              <ArrowLeft size={20} />
+            </Button>
             <Smartphone size={24} />
             <h1 className="text-lg font-semibold">Field Tech App</h1>
           </div>
