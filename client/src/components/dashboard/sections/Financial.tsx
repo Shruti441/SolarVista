@@ -584,7 +584,7 @@ export default function Financial() {
                     </Select>
                   </div>
                   <div>
-                    <Label htmlFor="maintenanceBudget">Maintenance Budget ($)</Label>
+                    <Label htmlFor="maintenanceBudget">Maintenance Budget (₹)</Label>
                     <Input 
                       id="maintenanceBudget" 
                       type="number" 
@@ -593,7 +593,7 @@ export default function Financial() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="operationsBudget">Operations Budget ($)</Label>
+                    <Label htmlFor="operationsBudget">Operations Budget (₹)</Label>
                     <Input 
                       id="operationsBudget" 
                       type="number" 
@@ -615,19 +615,19 @@ export default function Financial() {
                     <div className="space-y-1 text-sm">
                       <div className="flex justify-between">
                         <span>Maintenance:</span>
-                        <span>${budgetInputs.maintenanceBudget.toLocaleString()}</span>
+                        <span>₹{budgetInputs.maintenanceBudget.toLocaleString()}</span>
                       </div>
                       <div className="flex justify-between">
                         <span>Operations:</span>
-                        <span>${budgetInputs.operationsBudget.toLocaleString()}</span>
+                        <span>₹{budgetInputs.operationsBudget.toLocaleString()}</span>
                       </div>
                       <div className="flex justify-between">
                         <span>Contingency:</span>
-                        <span>${((budgetInputs.maintenanceBudget + budgetInputs.operationsBudget) * budgetInputs.contingencyPercentage / 100).toLocaleString()}</span>
+                        <span>₹{((budgetInputs.maintenanceBudget + budgetInputs.operationsBudget) * budgetInputs.contingencyPercentage / 100).toLocaleString()}</span>
                       </div>
                       <div className="flex justify-between font-semibold border-t pt-1 mt-2">
                         <span>Total Budget:</span>
-                        <span>${(budgetInputs.maintenanceBudget + budgetInputs.operationsBudget + ((budgetInputs.maintenanceBudget + budgetInputs.operationsBudget) * budgetInputs.contingencyPercentage / 100)).toLocaleString()}</span>
+                        <span>₹{(budgetInputs.maintenanceBudget + budgetInputs.operationsBudget + ((budgetInputs.maintenanceBudget + budgetInputs.operationsBudget) * budgetInputs.contingencyPercentage / 100)).toLocaleString()}</span>
                       </div>
                     </div>
                   </div>

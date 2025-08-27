@@ -99,7 +99,7 @@ export function PlantComparison() {
                     <td className="p-4 font-medium">{plant.plant}</td>
                     <td className="p-4">{plant.power.toFixed(1)}</td>
                     <td className="p-4">{plant.efficiency}%</td>
-                    <td className="p-4">${plant.revenue.toLocaleString()}</td>
+                    <td className="p-4">₹{plant.revenue.toLocaleString()}</td>
                     <td className="p-4">
                       <div className="flex items-center gap-2">
                         <TrendingUp className="w-4 h-4 text-green-600" />

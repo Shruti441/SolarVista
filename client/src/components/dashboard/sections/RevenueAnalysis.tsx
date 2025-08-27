@@ -54,7 +54,7 @@ export default function RevenueAnalysis() {
                   </div>
                 </div>
                 <p className="text-xl lg:text-3xl font-bold text-green-900 mb-2 lg:mb-3 truncate group-hover:scale-105 transition-transform duration-300">
-                  <AnimatedCounter value={65000} prefix="$" />
+                  <AnimatedCounter value={65000} prefix="₹" />
                 </p>
                 <div className="flex items-center">
                   <div className="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-green-100/90 to-green-50/90 rounded-full backdrop-blur-sm border border-green-200/50 shadow-sm">
@@ -114,7 +114,7 @@ export default function RevenueAnalysis() {
                   </div>
                 </div>
                 <p className="text-xl lg:text-3xl font-bold text-purple-900 mb-2 lg:mb-3 truncate group-hover:scale-105 transition-transform duration-300">
-                  <AnimatedCounter value={26.53} prefix="$" />
+                  <AnimatedCounter value={26.53} prefix="₹" />
                 </p>
                 <div className="flex items-center">
                   <div className="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-purple-100/90 to-purple-50/90 rounded-full backdrop-blur-sm border border-purple-200/50 shadow-sm">
@@ -193,7 +193,7 @@ export default function RevenueAnalysis() {
                   <YAxis stroke="#6b7280" />
                   <Tooltip 
                     formatter={(value, name) => [
-                      name === 'revenue' ? `$${value.toLocaleString()}` : `${value} MWh`,
+                      name === 'revenue' ? `₹${value.toLocaleString()}` : `${value} MWh`,
                       name === 'revenue' ? 'Revenue' : 'Energy Sold'
                     ]}
                     contentStyle={{
@@ -242,7 +242,7 @@ export default function RevenueAnalysis() {
                     ))}
                   </Pie>
                   <Tooltip 
-                    formatter={(value) => [`$${value.toLocaleString()}`, 'Revenue']}
+                    formatter={(value) => [`₹${value.toLocaleString()}`, 'Revenue']}
                     contentStyle={{
                       backgroundColor: 'rgba(255, 255, 255, 0.95)',
                       backdropFilter: 'blur(10px)',
@@ -261,7 +261,7 @@ export default function RevenueAnalysis() {
                       <span className="text-sm font-medium">{stream.name}</span>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-bold">${stream.value.toLocaleString()}</div>
+                      <div className="text-sm font-bold">₹{stream.value.toLocaleString()}</div>
                       <div className="text-xs text-gray-600">{stream.percentage}%</div>
                     </div>
                   </div>
@@ -296,7 +296,7 @@ export default function RevenueAnalysis() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-lg font-bold text-gray-900">${plant.revenue.toLocaleString()}</div>
+                  <div className="text-lg font-bold text-gray-900">₹{plant.revenue.toLocaleString()}</div>
                   <div className="flex items-center gap-1 text-sm text-green-600">
                     <TrendingUp className="w-3 h-3" />
                     {plant.performance}
