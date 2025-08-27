@@ -30,7 +30,7 @@ const performanceMetrics = [
   { metric: 'Simple Payback', value: '7.2', unit: 'years', trend: 'good' },
   { metric: 'NPV (25 years)', value: '4.2', unit: 'M', trend: 'excellent' },
   { metric: 'IRR', value: '14.8', unit: '%', trend: 'excellent' },
-  { metric: 'LCOE', value: '0.045', unit: '$/kWh', trend: 'good' },
+  { metric: 'LCOE', value: '0.045', unit: '₹/kWh', trend: 'good' },
 ];
 
 // Animated counter component
@@ -139,7 +139,7 @@ export default function ROIAnalysis() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="initialInvestment">Initial Investment ($)</Label>
+                  <Label htmlFor="initialInvestment">Initial Investment (₹)</Label>
                   <Input
                     id="initialInvestment"
                     type="number"
@@ -149,7 +149,7 @@ export default function ROIAnalysis() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="annualRevenue">Annual Revenue ($)</Label>
+                  <Label htmlFor="annualRevenue">Annual Revenue (₹)</Label>
                   <Input
                     id="annualRevenue"
                     type="number"
@@ -159,7 +159,7 @@ export default function ROIAnalysis() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="annualCosts">Annual Operating Costs ($)</Label>
+                  <Label htmlFor="annualCosts">Annual Operating Costs (₹)</Label>
                   <Input
                     id="annualCosts"
                     type="number"
@@ -255,10 +255,10 @@ export default function ROIAnalysis() {
                 <LineChart data={roiProjection}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                   <XAxis dataKey="year" stroke="#6b7280" angle={-45} textAnchor="end" height={80} />
-                  <YAxis stroke="#6b7280" tickFormatter={(value) => `$${(value / 1000000).toFixed(1)}M`} />
+                  <YAxis stroke="#6b7280" tickFormatter={(value) => `₹${(value / 1000000).toFixed(1)}M`} />
                   <Tooltip 
                     formatter={(value, name) => {
-                      const formatted = value >= 1000000 ? `$${(value / 1000000).toFixed(1)}M` : `$${value.toLocaleString()}`;
+                      const formatted = value >= 1000000 ? `₹${(value / 1000000).toFixed(1)}M` : `₹${value.toLocaleString()}`;
                       return [formatted, 'Cumulative Flow'];
                     }}
                     contentStyle={{
@@ -314,7 +314,7 @@ export default function ROIAnalysis() {
                     ))}
                   </Pie>
                   <Tooltip 
-                    formatter={(value) => [`$${value.toLocaleString()}`, 'Investment']}
+                    formatter={(value) => [`₹${value.toLocaleString()}`, 'Investment']}
                     contentStyle={{
                       backgroundColor: 'rgba(255, 255, 255, 0.95)',
                       backdropFilter: 'blur(10px)',
@@ -333,7 +333,7 @@ export default function ROIAnalysis() {
                       <span className="text-sm font-medium">{item.category}</span>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-bold">${(item.amount / 1000).toFixed(0)}K</div>
+                      <div className="text-sm font-bold">₹{(item.amount / 1000).toFixed(0)}K</div>
                       <div className="text-xs text-gray-600">{item.percentage}%</div>
                     </div>
                   </div>
@@ -361,7 +361,7 @@ export default function ROIAnalysis() {
                 <DollarSign className="w-5 h-5 text-green-600" />
                 <span className="font-semibold text-green-900">Total Investment</span>
               </div>
-              <div className="text-xl font-bold text-green-900">$2.8M</div>
+              <div className="text-xl font-bold text-green-900">₹2.8M</div>
               <div className="text-sm text-green-700">Initial capital</div>
             </div>
             
@@ -370,7 +370,7 @@ export default function ROIAnalysis() {
                 <TrendingUp className="w-5 h-5 text-blue-600" />
                 <span className="font-semibold text-blue-900">25-Year NPV</span>
               </div>
-              <div className="text-xl font-bold text-blue-900">$4.2M</div>
+              <div className="text-xl font-bold text-blue-900">₹4.2M</div>
               <div className="text-sm text-blue-700">At 8% discount</div>
             </div>
             
@@ -379,7 +379,7 @@ export default function ROIAnalysis() {
                 <BarChart3 className="w-5 h-5 text-purple-600" />
                 <span className="font-semibold text-purple-900">Total Returns</span>
               </div>
-              <div className="text-xl font-bold text-purple-900">$7.0M</div>
+              <div className="text-xl font-bold text-purple-900">₹7.0M</div>
               <div className="text-sm text-purple-700">Over 25 years</div>
             </div>
             

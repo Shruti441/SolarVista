@@ -75,7 +75,7 @@ export default function CostAnalysis() {
                   </div>
                 </div>
                 <p className="text-xl lg:text-3xl font-bold text-red-900 mb-2 lg:mb-3 truncate group-hover:scale-105 transition-transform duration-300">
-                  <AnimatedCounter value={26500} prefix="$" />
+                  <AnimatedCounter value={26500} prefix="₹" />
                 </p>
                 <div className="flex items-center">
                   <div className="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-red-100/90 to-red-50/90 rounded-full backdrop-blur-sm border border-red-200/50 shadow-sm">
@@ -105,7 +105,7 @@ export default function CostAnalysis() {
                   </div>
                 </div>
                 <p className="text-xl lg:text-3xl font-bold text-orange-900 mb-2 lg:mb-3 truncate group-hover:scale-105 transition-transform duration-300">
-                  <AnimatedCounter value={8500} prefix="$" />
+                  <AnimatedCounter value={8500} prefix="₹" />
                 </p>
                 <div className="flex items-center">
                   <div className="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-orange-100/90 to-orange-50/90 rounded-full backdrop-blur-sm border border-orange-200/50 shadow-sm">
@@ -135,7 +135,7 @@ export default function CostAnalysis() {
                   </div>
                 </div>
                 <p className="text-xl lg:text-3xl font-bold text-blue-900 mb-2 lg:mb-3 truncate group-hover:scale-105 transition-transform duration-300">
-                  <AnimatedCounter value={6200} prefix="$" />
+                  <AnimatedCounter value={6200} prefix="₹" />
                 </p>
                 <div className="flex items-center">
                   <div className="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-blue-100/90 to-blue-50/90 rounded-full backdrop-blur-sm border border-blue-200/50 shadow-sm">
@@ -165,7 +165,7 @@ export default function CostAnalysis() {
                   </div>
                 </div>
                 <p className="text-xl lg:text-3xl font-bold text-green-900 mb-2 lg:mb-3 truncate group-hover:scale-105 transition-transform duration-300">
-                  <AnimatedCounter value={4800} prefix="$" />
+                  <AnimatedCounter value={4800} prefix="₹" />
                 </p>
                 <div className="flex items-center">
                   <div className="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-green-100/90 to-green-50/90 rounded-full backdrop-blur-sm border border-green-200/50 shadow-sm">
@@ -213,7 +213,7 @@ export default function CostAnalysis() {
                   <XAxis dataKey="month" stroke="#6b7280" />
                   <YAxis stroke="#6b7280" />
                   <Tooltip 
-                    formatter={(value, name) => [`$${value.toLocaleString()}`, name]}
+                    formatter={(value, name) => [`₹${value.toLocaleString()}`, name]}
                     contentStyle={{
                       backgroundColor: 'rgba(255, 255, 255, 0.95)',
                       backdropFilter: 'blur(10px)',
@@ -254,7 +254,7 @@ export default function CostAnalysis() {
                     <span className="font-medium text-gray-900">{item.category}</span>
                   </div>
                   <div className="text-right">
-                    <div className="font-bold text-gray-900">${item.amount.toLocaleString()}</div>
+                    <div className="font-bold text-gray-900">₹{item.amount.toLocaleString()}</div>
                     <div className="flex items-center gap-2 text-sm">
                       <span className="text-gray-600">{item.percentage}%</span>
                       <span className={`${item.trend.startsWith('+') ? 'text-red-600' : item.trend.startsWith('-') ? 'text-green-600' : 'text-gray-600'}`}>
@@ -293,7 +293,7 @@ export default function CostAnalysis() {
                   </div>
                 </div>
                 <div className="text-right flex items-center gap-3">
-                  <div className="text-lg font-bold text-gray-900">${item.cost.toLocaleString()}</div>
+                  <div className="text-lg font-bold text-gray-900">₹{item.cost.toLocaleString()}</div>
                   <div className={`flex items-center gap-1 px-3 py-1 rounded-full border text-xs font-medium ${getStatusColor(item.status)}`}>
                     {getStatusIcon(item.status)}
                     {item.status.replace('-', ' ')}
@@ -325,7 +325,7 @@ export default function CostAnalysis() {
                 <h4 className="font-semibold text-green-900">Predictive Maintenance</h4>
               </div>
               <p className="text-sm text-green-800">Implement AI-driven predictive maintenance to reduce reactive maintenance costs by up to 25%.</p>
-              <div className="mt-2 text-sm font-medium text-green-700">Potential savings: $2,100/month</div>
+              <div className="mt-2 text-sm font-medium text-green-700">Potential savings: ₹2,100/month</div>
             </div>
             
             <div className="p-4 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl border border-blue-200/50">
@@ -336,7 +336,7 @@ export default function CostAnalysis() {
                 <h4 className="font-semibold text-blue-900">Operations Optimization</h4>
               </div>
               <p className="text-sm text-blue-800">Automate routine operations and optimize energy consumption patterns.</p>
-              <div className="mt-2 text-sm font-medium text-blue-700">Potential savings: $1,200/month</div>
+              <div className="mt-2 text-sm font-medium text-blue-700">Potential savings: ₹1,200/month</div>
             </div>
             
             <div className="p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200/50">
@@ -347,7 +347,7 @@ export default function CostAnalysis() {
                 <h4 className="font-semibold text-purple-900">Insurance Review</h4>
               </div>
               <p className="text-sm text-purple-800">Review and negotiate insurance premiums based on improved safety record.</p>
-              <div className="mt-2 text-sm font-medium text-purple-700">Potential savings: $800/month</div>
+              <div className="mt-2 text-sm font-medium text-purple-700">Potential savings: ₹800/month</div>
             </div>
           </div>
         </CardContent>

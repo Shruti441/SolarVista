@@ -118,7 +118,7 @@ export default function Financial() {
                   </div>
                 </div>
                 <p className="text-xl lg:text-3xl font-bold text-green-900 mb-2 lg:mb-3 truncate group-hover:scale-105 transition-transform duration-300">
-                  <AnimatedCounter value={65000} prefix="$" />
+                  <AnimatedCounter value={65000} prefix="₹" />
                 </p>
                 <div className="flex items-center">
                   <div className="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-green-100/90 to-green-50/90 rounded-full backdrop-blur-sm border border-green-200/50 shadow-sm">
@@ -148,7 +148,7 @@ export default function Financial() {
                   </div>
                 </div>
                 <p className="text-xl lg:text-3xl font-bold text-red-900 mb-2 lg:mb-3 truncate group-hover:scale-105 transition-transform duration-300">
-                  <AnimatedCounter value={13500} prefix="$" />
+                  <AnimatedCounter value={13500} prefix="₹" />
                 </p>
                 <div className="flex items-center">
                   <div className="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-red-100/90 to-red-50/90 rounded-full backdrop-blur-sm border border-red-200/50 shadow-sm">
@@ -178,7 +178,7 @@ export default function Financial() {
                   </div>
                 </div>
                 <p className="text-xl lg:text-3xl font-bold text-blue-900 mb-2 lg:mb-3 truncate group-hover:scale-105 transition-transform duration-300">
-                  <AnimatedCounter value={51500} prefix="$" />
+                  <AnimatedCounter value={51500} prefix="₹" />
                 </p>
                 <div className="flex items-center">
                   <div className="flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-blue-100/90 to-blue-50/90 rounded-full backdrop-blur-sm border border-blue-200/50 shadow-sm">
@@ -245,7 +245,7 @@ export default function Financial() {
                   <XAxis dataKey="month" stroke="#6b7280" />
                   <YAxis stroke="#6b7280" />
                   <Tooltip 
-                    formatter={(value) => [`$${value.toLocaleString()}`, '']}
+                    formatter={(value) => [`₹${value.toLocaleString()}`, '']}
                     contentStyle={{
                       backgroundColor: 'rgba(255, 255, 255, 0.95)',
                       backdropFilter: 'blur(10px)',
@@ -285,7 +285,7 @@ export default function Financial() {
                       <span className="font-medium text-gray-900">{item.category}</span>
                     </div>
                     <div className="text-right">
-                      <div className="font-bold text-gray-900">${item.amount.toLocaleString()}</div>
+                      <div className="font-bold text-gray-900">₹{item.amount.toLocaleString()}</div>
                       <div className="text-sm text-gray-600">{item.percentage}%</div>
                     </div>
                   </div>
@@ -309,16 +309,16 @@ export default function Financial() {
                 <span className="font-medium">2,450</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm">Average Price ($/MWh)</span>
-                <span className="font-medium">$26.53</span>
+                <span className="text-sm">Average Price (₹/MWh)</span>
+                <span className="font-medium">₹26.53</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm">Grid Export Revenue</span>
-                <span className="font-medium">$58,200</span>
+                <span className="font-medium">₹58,200</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm">Renewable Credits</span>
-                <span className="font-medium">$6,800</span>
+                <span className="font-medium">₹6,800</span>
               </div>
             </div>
           </CardContent>
@@ -332,19 +332,19 @@ export default function Financial() {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-sm">O&M Costs</span>
-                <span className="font-medium">$8,500</span>
+                <span className="font-medium">₹8,500</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm">Insurance Premium</span>
-                <span className="font-medium">$4,800</span>
+                <span className="font-medium">₹4,800</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm">Property Taxes</span>
-                <span className="font-medium">$2,100</span>
+                <span className="font-medium">₹2,100</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm">Financing Costs</span>
-                <span className="font-medium">$1,900</span>
+                <span className="font-medium">₹1,900</span>
               </div>
             </div>
           </CardContent>
@@ -358,7 +358,7 @@ export default function Financial() {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-sm">Initial Investment</span>
-                <span className="font-medium">$2.8M</span>
+                <span className="font-medium">₹2.8M</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm">Payback Period</span>
@@ -366,7 +366,7 @@ export default function Financial() {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm">NPV (25 years)</span>
-                <span className="font-medium text-green-600">$4.2M</span>
+                <span className="font-medium text-green-600">₹4.2M</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm">IRR</span>

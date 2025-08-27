@@ -32,6 +32,7 @@ Volttera RMS is a comprehensive solar plant monitoring and management system. It
 - **Live Map Integration**: Interactive solar plant markers with real-time data and detail views
 - **Python Data Simulation**: Comprehensive data simulator generating realistic solar plant data every 8 seconds
 - **Complete Setup Documentation**: Created comprehensive setup guides, environment templates, and deployment documentation for local and production environments
+- **Indian Rupee Currency Integration**: Updated all financial analysis sections to display amounts in Indian Rupees (₹) instead of USD ($) for better localization support
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
