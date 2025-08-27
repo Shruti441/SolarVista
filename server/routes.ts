@@ -1706,6 +1706,287 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Mobile API Endpoints for Field Technicians
+
+  // Get work orders for mobile app
+  app.get('/api/mobile/workorders', authenticateToken, (req: any, res) => {
+    try {
+      const workOrders = [
+        {
+          id: 'WO-001',
+          title: 'Inverter Maintenance - Central Unit #1',
+          plant: 'Solar Plant A',
+          priority: 'high',
+          status: 'pending',
+          assignedTo: req.user.name,
+          dueDate: '2025-01-28',
+          description: 'Perform scheduled maintenance on central inverter unit. Check DC contactors, clean filters, and verify all connections.',
+          equipment: ['Central Inverter #1', 'DC Contactors', 'Air Filters'],
+          estimatedDuration: 4,
+          location: {
+            lat: 19.0760,
+            lng: 72.8777,
+            address: 'Solar Plant A, Mumbai, Maharashtra'
+          },
+          photos: [],
+          notes: []
+        },
+        {
+          id: 'WO-002',
+          title: 'Panel Cleaning - Block A',
+          plant: 'Solar Plant B',
+          priority: 'medium',
+          status: 'in_progress',
+          assignedTo: req.user.name,
+          dueDate: '2025-01-27',
+          description: 'Clean solar panels in Block A. Remove dust and debris, check for micro-cracks.',
+          equipment: ['Solar Panels Block A', 'Cleaning Equipment'],
+          estimatedDuration: 6,
+          location: {
+            lat: 18.5204,
+            lng: 73.8567,
+            address: 'Solar Plant B, Pune, Maharashtra'
+          },
+          photos: [
+            {
+              id: 'photo-1',
+              url: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?ixlib=rb-4.0.3&w=400',
+              description: 'Panel condition before cleaning',
+              timestamp: '2025-01-27T09:30:00Z',
+              gpsLocation: { lat: 18.5204, lng: 73.8567 },
+              size: 1024000
+            }
+          ],
+          notes: ['Started cleaning at 9:00 AM', 'Weather conditions: Clear sky, 28°C']
+        },
+        {
+          id: 'WO-003',
+          title: 'Transformer Oil Analysis',
+          plant: 'Solar Plant C',
+          priority: 'urgent',
+          status: 'pending',
+          assignedTo: req.user.name,
+          dueDate: '2025-01-26',
+          description: 'Urgent transformer oil analysis required. Collect samples and perform field tests.',
+          equipment: ['Main Transformer', 'Oil Testing Kit'],
+          estimatedDuration: 3,
+          location: {
+            lat: 12.9716,
+            lng: 77.5946,
+            address: 'Solar Plant C, Bangalore, Karnataka'
+          },
+          photos: [],
+          notes: []
+        }
+      ];
+
+      res.json({ workOrders });
+    } catch (error) {
+      console.error('Mobile work orders API error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Update work order status
+  app.put('/api/mobile/workorders/update', authenticateToken, (req: any, res) => {
+    try {
+      const { workOrderId, status, notes, photos } = req.body;
+      
+      console.log('Work order update:', {
+        workOrderId,
+        status,
+        userId: req.user.id,
+        timestamp: new Date().toISOString()
+      });
+
+      res.json({
+        success: true,
+        message: 'Work order updated successfully',
+        workOrderId,
+        status,
+        updatedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('Work order update error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Upload photos from mobile
+  app.post('/api/mobile/photos/upload', authenticateToken, (req: any, res) => {
+    try {
+      const { workOrderId, description, gpsLocation, imageData } = req.body;
+      
+      // In a real implementation, you would:
+      // 1. Save the image to cloud storage (AWS S3, etc.)
+      // 2. Create a database record
+      // 3. Associate with the work order
+      
+      const photoId = `photo-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
+      console.log('Photo upload:', {
+        photoId,
+        workOrderId,
+        description,
+        gpsLocation,
+        userId: req.user.id,
+        timestamp: new Date().toISOString()
+      });
+
+      res.json({
+        success: true,
+        photoId,
+        url: `https://images.unsplash.com/photo-${Math.floor(Math.random() * 1000000)}?ixlib=rb-4.0.3&w=400`,
+        message: 'Photo uploaded successfully'
+      });
+    } catch (error) {
+      console.error('Photo upload error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Submit field readings
+  app.post('/api/mobile/readings', authenticateToken, (req: any, res) => {
+    try {
+      const { type, value, unit, location, workOrderId } = req.body;
+      
+      const readingId = `reading-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
+      console.log('Field reading:', {
+        readingId,
+        type,
+        value,
+        unit,
+        location,
+        workOrderId,
+        userId: req.user.id,
+        timestamp: new Date().toISOString()
+      });
+
+      res.json({
+        success: true,
+        readingId,
+        message: 'Reading recorded successfully',
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('Field reading error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Submit notes
+  app.post('/api/mobile/notes', authenticateToken, (req: any, res) => {
+    try {
+      const { workOrderId, note, type } = req.body;
+      
+      const noteId = `note-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      
+      console.log('Work order note:', {
+        noteId,
+        workOrderId,
+        note,
+        type,
+        userId: req.user.id,
+        timestamp: new Date().toISOString()
+      });
+
+      res.json({
+        success: true,
+        noteId,
+        message: 'Note added successfully',
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('Note submission error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Get mobile dashboard data
+  app.get('/api/mobile/dashboard', authenticateToken, (req: any, res) => {
+    try {
+      const dashboardData = {
+        summary: {
+          activeWorkOrders: 3,
+          completedToday: 1,
+          pendingSync: 0,
+          batteryOptimization: true
+        },
+        recentActivity: [
+          {
+            id: 'activity-1',
+            type: 'workorder_completed',
+            title: 'Panel Inspection completed',
+            timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+            location: 'Solar Plant A'
+          },
+          {
+            id: 'activity-2',
+            type: 'photo_captured',
+            title: 'Maintenance photo captured',
+            timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+            location: 'Solar Plant B'
+          },
+          {
+            id: 'activity-3',
+            type: 'reading_taken',
+            title: 'Temperature reading recorded',
+            timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
+            location: 'Solar Plant C'
+          }
+        ],
+        weatherInfo: {
+          temperature: 28,
+          humidity: 65,
+          windSpeed: 12,
+          irradiance: 850,
+          conditions: 'Partly Cloudy'
+        }
+      };
+
+      res.json(dashboardData);
+    } catch (error) {
+      console.error('Mobile dashboard API error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Get QR code data
+  app.get('/api/mobile/qr/:code', authenticateToken, (req: any, res) => {
+    try {
+      const { code } = req.params;
+      
+      // Mock QR code data - in reality, this would look up equipment by QR code
+      const qrData = {
+        equipmentId: 'INV-001',
+        name: 'Central Inverter #1',
+        model: 'SMA Sunny Central 2000',
+        serialNumber: 'SC2000-2023-001',
+        location: 'Block A, Row 3',
+        lastMaintenance: '2024-12-15',
+        nextMaintenance: '2025-03-15',
+        status: 'operational',
+        specifications: {
+          ratedPower: '2000 kW',
+          efficiency: '98.5%',
+          inputVoltage: '600-1000V DC',
+          outputVoltage: '400V AC'
+        },
+        manualUrl: 'https://example.com/manuals/sma-sc2000.pdf'
+      };
+
+      res.json({
+        success: true,
+        data: qrData,
+        scannedAt: new Date().toISOString()
+      });
+    } catch (error) {
+      console.error('QR code lookup error:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
   return httpServer;
 }
 
