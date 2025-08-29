@@ -9,6 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
+import { Separator } from '@/components/ui/separator';
 import { 
   PenTool, 
   Ruler, 
@@ -38,7 +42,12 @@ import {
   Printer,
   Camera,
   Map as MapIcon,
-  Loader2
+  Loader2,
+  X,
+  Play,
+  BarChart3,
+  Wrench,
+  Clock
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
@@ -112,6 +121,8 @@ export default function SolarDesignStudio() {
   const [siteData, setSiteData] = useState<Partial<SiteData>>({});
   const [systemData, setSystemData] = useState<Partial<SystemData>>({});
   const [activeTab, setActiveTab] = useState('projects');
+  const [activeTool, setActiveTool] = useState<string | null>(null);
+  const [toolResults, setToolResults] = useState<any>({});
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -836,42 +847,48 @@ export default function SolarDesignStudio() {
                 description: 'Analyze shadows and optimize panel placement',
                 icon: Sun,
                 color: 'orange',
-                features: ['3D Modeling', 'Shadow Simulation', 'Irradiance Maps']
+                features: ['3D Modeling', 'Shadow Simulation', 'Irradiance Maps'],
+                toolId: 'shading-analysis'
               },
               {
                 name: 'Electrical Design',
                 description: 'Design DC/AC electrical systems and layouts',
                 icon: Zap,
                 color: 'blue',
-                features: ['String Design', 'Conduit Routing', 'Protection Systems']
+                features: ['String Design', 'Conduit Routing', 'Protection Systems'],
+                toolId: 'electrical-design'
               },
               {
                 name: 'Performance Modeling',
                 description: 'Simulate energy production and performance',
                 icon: TrendingUp,
                 color: 'green',
-                features: ['Weather Data', 'Degradation', 'Loss Analysis']
+                features: ['Weather Data', 'Degradation', 'Loss Analysis'],
+                toolId: 'performance-modeling'
               },
               {
                 name: 'Cost Calculator',
                 description: 'Calculate system costs and ROI analysis',
                 icon: Calculator,
                 color: 'purple',
-                features: ['Component Pricing', 'Installation Costs', 'Financial Modeling']
+                features: ['Component Pricing', 'Installation Costs', 'Financial Modeling'],
+                toolId: 'cost-calculator'
               },
               {
                 name: 'Site Survey',
                 description: 'Digital site assessment and documentation',
                 icon: Camera,
                 color: 'indigo',
-                features: ['Photo Annotation', 'Measurements', 'Condition Assessment']
+                features: ['Photo Annotation', 'Measurements', 'Condition Assessment'],
+                toolId: 'site-survey'
               },
               {
                 name: 'Compliance Check',
                 description: 'Verify design against local codes and standards',
                 icon: Shield,
                 color: 'red',
-                features: ['Code Compliance', 'Safety Standards', 'Permit Requirements']
+                features: ['Code Compliance', 'Safety Standards', 'Permit Requirements'],
+                toolId: 'compliance-check'
               }
             ].map((tool, index) => (
               <Card key={index} className="hover:shadow-lg transition-all duration-200 cursor-pointer">
@@ -895,7 +912,11 @@ export default function SolarDesignStudio() {
                       </div>
                     ))}
                   </div>
-                  <Button className="w-full mt-4" variant="outline">
+                  <Button 
+                    className="w-full mt-4" 
+                    variant="outline"
+                    onClick={() => setActiveTool(tool.toolId)}
+                  >
                     Launch Tool
                   </Button>
                 </CardContent>
@@ -979,6 +1000,649 @@ export default function SolarDesignStudio() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Tool Dialogs */}
+      <Dialog open={activeTool === 'shading-analysis'} onOpenChange={() => setActiveTool(null)}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Sun className="w-5 h-5" />
+              Shading Analysis Tool
+            </DialogTitle>
+            <DialogDescription>
+              Analyze shadow patterns and optimize panel placement for maximum efficiency
+            </DialogDescription>
+          </DialogHeader>
+          <ShadingAnalysisTool 
+            onRunAnalysis={runShadingAnalysis} 
+            results={toolResults.shadingAnalysis}
+            systemData={siteData}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={activeTool === 'electrical-design'} onOpenChange={() => setActiveTool(null)}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Zap className="w-5 h-5" />
+              Electrical Design Tool
+            </DialogTitle>
+            <DialogDescription>
+              Design DC/AC electrical systems and configure string layouts
+            </DialogDescription>
+          </DialogHeader>
+          <ElectricalDesignTool 
+            onRunDesign={runElectricalDesign} 
+            results={toolResults.electricalDesign}
+            systemCapacity={calculateSystemCapacity()}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={activeTool === 'performance-modeling'} onOpenChange={() => setActiveTool(null)}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <TrendingUp className="w-5 h-5" />
+              Performance Modeling Tool
+            </DialogTitle>
+            <DialogDescription>
+              Model system performance under various conditions and scenarios
+            </DialogDescription>
+          </DialogHeader>
+          <PerformanceModelingTool 
+            onRunModeling={runPerformanceModeling} 
+            results={toolResults.performanceModeling}
+            baseGeneration={calculateSystemCapacity() * 1400}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={activeTool === 'cost-calculator'} onOpenChange={() => setActiveTool(null)}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Calculator className="w-5 h-5" />
+              Cost Calculator Tool
+            </DialogTitle>
+            <DialogDescription>
+              Calculate detailed system costs and financial projections
+            </DialogDescription>
+          </DialogHeader>
+          <CostCalculatorTool 
+            systemCapacity={calculateSystemCapacity()}
+            financials={calculateFinancials()}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={activeTool === 'site-survey'} onOpenChange={() => setActiveTool(null)}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Camera className="w-5 h-5" />
+              Site Survey Tool
+            </DialogTitle>
+            <DialogDescription>
+              Document site conditions and measurements
+            </DialogDescription>
+          </DialogHeader>
+          <SiteSurveyTool siteData={siteData} />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={activeTool === 'compliance-check'} onOpenChange={() => setActiveTool(null)}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Shield className="w-5 h-5" />
+              Compliance Check Tool
+            </DialogTitle>
+            <DialogDescription>
+              Verify design compliance with local codes and standards
+            </DialogDescription>
+          </DialogHeader>
+          <ComplianceCheckTool systemData={{ ...siteData, ...systemData }} />
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+// Tool Components
+function ShadingAnalysisTool({ onRunAnalysis, results, systemData }: any) {
+  const [timeOfDay, setTimeOfDay] = useState(12);
+  const [season, setSeason] = useState('summer');
+  const [tiltAngle, setTiltAngle] = useState(15);
+  const [obstacles, setObstacles] = useState(false);
+  const [isRunning, setIsRunning] = useState(false);
+
+  const runAnalysis = async () => {
+    setIsRunning(true);
+    await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate processing
+    onRunAnalysis({ timeOfDay, season, tiltAngle, obstacles });
+    setIsRunning(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="space-y-4">
+          <h3 className="font-semibold">Analysis Parameters</h3>
+          
+          <div className="space-y-2">
+            <Label>Time of Day: {timeOfDay}:00</Label>
+            <Slider
+              value={[timeOfDay]}
+              onValueChange={(value) => setTimeOfDay(value[0])}
+              max={23}
+              min={0}
+              step={1}
+              className="w-full"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Season</Label>
+            <Select value={season} onValueChange={setSeason}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="summer">Summer</SelectItem>
+                <SelectItem value="winter">Winter</SelectItem>
+                <SelectItem value="monsoon">Monsoon</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Panel Tilt Angle: {tiltAngle}°</Label>
+            <Slider
+              value={[tiltAngle]}
+              onValueChange={(value) => setTiltAngle(value[0])}
+              max={60}
+              min={0}
+              step={1}
+              className="w-full"
+            />
+          </div>
+
+          <div className="flex items-center space-x-2">
+            <Switch checked={obstacles} onCheckedChange={setObstacles} />
+            <Label>Include nearby obstacles</Label>
+          </div>
+
+          <Button onClick={runAnalysis} disabled={isRunning} className="w-full">
+            {isRunning ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Analyzing...
+              </>
+            ) : (
+              <>
+                <Play className="w-4 h-4 mr-2" />
+                Run Shading Analysis
+              </>
+            )}
+          </Button>
+        </div>
+
+        {results && (
+          <div className="space-y-4">
+            <h3 className="font-semibold">Analysis Results</h3>
+            <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
+              <div className="flex justify-between">
+                <span>Shadow Loss:</span>
+                <span className="font-semibold">{results.shadowLoss}%</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Optimal Tilt:</span>
+                <span className="font-semibold">{results.optimalTilt}°</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Irradiance Reduction:</span>
+                <span className="font-semibold">{results.irradianceReduction}%</span>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-medium">Recommendations:</h4>
+              {results.recommendations.map((rec: string, index: number) => (
+                <div key={index} className="flex items-start gap-2 text-sm">
+                  <CheckCircle className="w-4 h-4 text-green-500 mt-0.5" />
+                  <span>{rec}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ElectricalDesignTool({ onRunDesign, results, systemCapacity }: any) {
+  const [inverterType, setInverterType] = useState('string');
+  const [stringVoltage, setStringVoltage] = useState(600);
+  const [isRunning, setIsRunning] = useState(false);
+
+  const runDesign = async () => {
+    setIsRunning(true);
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    onRunDesign({ systemCapacity, inverterType, stringVoltage });
+    setIsRunning(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="space-y-4">
+          <h3 className="font-semibold">Design Parameters</h3>
+          
+          <div className="space-y-2">
+            <Label>System Capacity</Label>
+            <Input value={`${systemCapacity.toFixed(2)} kW`} disabled />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Inverter Type</Label>
+            <Select value={inverterType} onValueChange={setInverterType}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="string">String Inverter</SelectItem>
+                <SelectItem value="central">Central Inverter</SelectItem>
+                <SelectItem value="micro">Micro Inverter</SelectItem>
+                <SelectItem value="optimizer">Power Optimizer</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label>String Voltage: {stringVoltage}V</Label>
+            <Slider
+              value={[stringVoltage]}
+              onValueChange={(value) => setStringVoltage(value[0])}
+              max={1000}
+              min={400}
+              step={50}
+              className="w-full"
+            />
+          </div>
+
+          <Button onClick={runDesign} disabled={isRunning} className="w-full">
+            {isRunning ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Calculating...
+              </>
+            ) : (
+              <>
+                <Wrench className="w-4 h-4 mr-2" />
+                Generate Electrical Design
+              </>
+            )}
+          </Button>
+        </div>
+
+        {results && (
+          <div className="space-y-4">
+            <h3 className="font-semibold">Design Results</h3>
+            <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
+              <div className="flex justify-between">
+                <span>Panels per String:</span>
+                <span className="font-semibold">{results.panelsPerString}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Number of Strings:</span>
+                <span className="font-semibold">{results.numberOfStrings}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Inverter Count:</span>
+                <span className="font-semibold">{results.inverterCount}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>String Current:</span>
+                <span className="font-semibold">{results.stringCurrent}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Cabling Length:</span>
+                <span className="font-semibold">{results.cablingLength}</span>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h4 className="font-medium">Protection Devices:</h4>
+              {results.protectionDevices.map((device: string, index: number) => (
+                <div key={index} className="flex items-start gap-2 text-sm">
+                  <CheckCircle className="w-4 h-4 text-green-500 mt-0.5" />
+                  <span>{device}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function PerformanceModelingTool({ onRunModeling, results, baseGeneration }: any) {
+  const [weatherRegion, setWeatherRegion] = useState('medium');
+  const [degradationRate, setDegradationRate] = useState(0.5);
+  const [soilingLoss, setSoilingLoss] = useState(3);
+  const [isRunning, setIsRunning] = useState(false);
+
+  const runModeling = async () => {
+    setIsRunning(true);
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    onRunModeling({ weatherRegion, degradationRate, soilingLoss });
+    setIsRunning(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="space-y-4">
+          <h3 className="font-semibold">Modeling Parameters</h3>
+          
+          <div className="space-y-2">
+            <Label>Base Generation</Label>
+            <Input value={`${baseGeneration.toFixed(0)} kWh/year`} disabled />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Weather Region</Label>
+            <Select value={weatherRegion} onValueChange={setWeatherRegion}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="high">High Irradiance (Rajasthan)</SelectItem>
+                <SelectItem value="medium">Medium Irradiance (Maharashtra)</SelectItem>
+                <SelectItem value="low">Low Irradiance (Kerala)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Annual Degradation: {degradationRate}%</Label>
+            <Slider
+              value={[degradationRate]}
+              onValueChange={(value) => setDegradationRate(value[0])}
+              max={1.0}
+              min={0.3}
+              step={0.1}
+              className="w-full"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Soiling Loss: {soilingLoss}%</Label>
+            <Slider
+              value={[soilingLoss]}
+              onValueChange={(value) => setSoilingLoss(value[0])}
+              max={10}
+              min={1}
+              step={0.5}
+              className="w-full"
+            />
+          </div>
+
+          <Button onClick={runModeling} disabled={isRunning} className="w-full">
+            {isRunning ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Modeling...
+              </>
+            ) : (
+              <>
+                <BarChart3 className="w-4 h-4 mr-2" />
+                Run Performance Model
+              </>
+            )}
+          </Button>
+        </div>
+
+        {results && (
+          <div className="space-y-4">
+            <h3 className="font-semibold">Performance Results</h3>
+            <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
+              <div className="flex justify-between">
+                <span>Annual Generation:</span>
+                <span className="font-semibold">{results.annualGeneration} kWh</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Performance Ratio:</span>
+                <span className="font-semibold">{results.performanceRatio}%</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Weather Factor:</span>
+                <span className="font-semibold">{results.weatherFactor}%</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Year 25 Generation:</span>
+                <span className="font-semibold">{results.year25Generation} kWh</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Lifetime Generation:</span>
+                <span className="font-semibold">{results.lifetimeGeneration} kWh</span>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CostCalculatorTool({ systemCapacity, financials }: any) {
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="space-y-4">
+          <h3 className="font-semibold">System Costs</h3>
+          <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
+            <div className="flex justify-between">
+              <span>Panel Cost (₹20/W):</span>
+              <span className="font-semibold">₹{(systemCapacity * 1000 * 20).toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Inverter Cost:</span>
+              <span className="font-semibold">₹{(systemCapacity * 1000 * 8).toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Structure & Mounting:</span>
+              <span className="font-semibold">₹{(systemCapacity * 1000 * 7).toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Installation:</span>
+              <span className="font-semibold">₹{(systemCapacity * 1000 * 10).toLocaleString()}</span>
+            </div>
+            <Separator />
+            <div className="flex justify-between font-semibold">
+              <span>Total System Cost:</span>
+              <span>₹{financials.systemCost.toLocaleString()}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <h3 className="font-semibold">Financial Projections</h3>
+          <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
+            <div className="flex justify-between">
+              <span>Annual Savings:</span>
+              <span className="font-semibold text-green-600">₹{financials.annualSavings.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Monthly Savings:</span>
+              <span className="font-semibold">₹{financials.monthlySavings.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>ROI:</span>
+              <span className="font-semibold">{financials.roi}%</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Payback Period:</span>
+              <span className="font-semibold">{financials.paybackPeriod} years</span>
+            </div>
+            <div className="flex justify-between">
+              <span>25-Year Savings:</span>
+              <span className="font-semibold text-green-600">₹{(financials.annualSavings * 25).toLocaleString()}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SiteSurveyTool({ siteData }: any) {
+  const [measurements, setMeasurements] = useState({ length: '', width: '', obstacles: '' });
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [notes, setNotes] = useState('');
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="space-y-4">
+          <h3 className="font-semibold">Site Measurements</h3>
+          <div className="space-y-3">
+            <div className="space-y-2">
+              <Label>Roof Length (m)</Label>
+              <Input 
+                value={measurements.length} 
+                onChange={(e) => setMeasurements(prev => ({ ...prev, length: e.target.value }))}
+                placeholder="e.g., 25"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Roof Width (m)</Label>
+              <Input 
+                value={measurements.width} 
+                onChange={(e) => setMeasurements(prev => ({ ...prev, width: e.target.value }))}
+                placeholder="e.g., 15"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Obstacles</Label>
+              <Textarea 
+                value={measurements.obstacles} 
+                onChange={(e) => setMeasurements(prev => ({ ...prev, obstacles: e.target.value }))}
+                placeholder="Describe any obstacles (chimneys, trees, etc.)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <h3 className="font-semibold">Documentation</h3>
+          <div className="space-y-3">
+            <div className="p-4 border-2 border-dashed border-gray-300 rounded-lg text-center">
+              <Camera className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+              <p className="text-sm text-gray-600">Upload site photos</p>
+              <Button variant="outline" size="sm" className="mt-2">
+                Choose Files
+              </Button>
+            </div>
+            <div className="space-y-2">
+              <Label>Survey Notes</Label>
+              <Textarea 
+                value={notes} 
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Additional observations and notes..."
+                rows={4}
+              />
+            </div>
+            <Button className="w-full">
+              <Save className="w-4 h-4 mr-2" />
+              Save Survey Data
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ComplianceCheckTool({ systemData }: any) {
+  const [checklist, setChecklist] = useState({
+    structuralLoad: false,
+    fireSetbacks: false,
+    electricalCodes: false,
+    gridConnection: false,
+    permits: false,
+    safety: false
+  });
+
+  const handleCheck = (item: string) => {
+    setChecklist(prev => ({ ...prev, [item]: !prev[item as keyof typeof prev] }));
+  };
+
+  const completionRate = Object.values(checklist).filter(Boolean).length / Object.keys(checklist).length * 100;
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="space-y-4">
+          <h3 className="font-semibold">Compliance Checklist</h3>
+          <div className="space-y-3">
+            {[
+              { key: 'structuralLoad', label: 'Structural Load Assessment', desc: 'Roof can support additional load' },
+              { key: 'fireSetbacks', label: 'Fire Safety Setbacks', desc: '3ft setbacks from roof edges' },
+              { key: 'electricalCodes', label: 'Electrical Code Compliance', desc: 'NEC and local electrical codes' },
+              { key: 'gridConnection', label: 'Grid Connection Standards', desc: 'Utility interconnection requirements' },
+              { key: 'permits', label: 'Building Permits', desc: 'All required permits obtained' },
+              { key: 'safety', label: 'Safety Standards', desc: 'OSHA and safety protocols' }
+            ].map((item) => (
+              <div key={item.key} className="flex items-start gap-3 p-3 border rounded-lg">
+                <Switch 
+                  checked={checklist[item.key as keyof typeof checklist]} 
+                  onCheckedChange={() => handleCheck(item.key)}
+                />
+                <div className="flex-1">
+                  <div className="font-medium">{item.label}</div>
+                  <div className="text-sm text-muted-foreground">{item.desc}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <h3 className="font-semibold">Compliance Status</h3>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span>Completion Rate:</span>
+              <span className="font-semibold">{completionRate.toFixed(0)}%</span>
+            </div>
+            <Progress value={completionRate} className="w-full" />
+            
+            {completionRate === 100 ? (
+              <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                <div className="flex items-center gap-2">
+                  <CheckCircle className="w-5 h-5 text-green-600" />
+                  <span className="font-medium text-green-900">Ready for Permit Submission</span>
+                </div>
+                <p className="text-sm text-green-700 mt-1">
+                  All compliance requirements have been verified. The design is ready for permit submission.
+                </p>
+              </div>
+            ) : (
+              <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="w-5 h-5 text-orange-600" />
+                  <span className="font-medium text-orange-900">Compliance Pending</span>
+                </div>
+                <p className="text-sm text-orange-700 mt-1">
+                  Please complete all compliance checks before proceeding with permits.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
