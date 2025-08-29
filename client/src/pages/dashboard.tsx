@@ -34,6 +34,12 @@ import CustomerPortal from '@/components/dashboard/sections/CustomerPortal';
 import CustomerManagement from '@/components/dashboard/sections/CustomerManagement';
 import WeatherForecast from '@/components/dashboard/sections/WeatherForecast';
 import AIChatbot from '@/components/dashboard/sections/AIChatbot';
+import AIAutomation from '@/components/dashboard/sections/AIAutomation';
+import DigitalTwin from '@/components/dashboard/sections/DigitalTwin';
+import AutonomousOperations from '@/components/dashboard/sections/AutonomousOperations';
+import ComputerVision from '@/components/dashboard/sections/ComputerVision';
+import VoiceAssistant from '@/components/dashboard/sections/VoiceAssistant';
+import CarbonCredits from '@/components/dashboard/sections/CarbonCredits';
 
 interface DashboardProps {
   user?: any;
@@ -102,6 +108,13 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     'data-loggers': { title: 'Data Loggers', subtitle: 'Modbus and communication management' },
     'advanced-analytics': { title: 'Advanced Analytics', subtitle: 'Comprehensive performance insights and forecasting' },
     'predictive-maintenance': { title: 'Predictive Maintenance AI', subtitle: 'Machine learning-powered equipment health monitoring' },
+    'ai-automation': { title: 'AI Automation Hub', subtitle: 'Next-generation autonomous solar plant operations' },
+    'carbon-intelligence': { title: 'Carbon Intelligence Platform', subtitle: 'Automated carbon credit generation and ESG reporting' },
+    marketplace: { title: 'Solar Marketplace', subtitle: 'Equipment procurement and energy trading platform' },
+    'financial-intelligence': { title: 'Financial Intelligence', subtitle: 'Advanced financial analytics and cryptocurrency integration' },
+    technology: { title: 'Technology Stack', subtitle: 'Edge computing, IoT, AR, and quantum technologies' },
+    global: { title: 'Global Operations', subtitle: 'Multi-language AI and worldwide scaling features' },
+    'customer-experience': { title: 'Customer Experience Revolution', subtitle: 'Personalized dashboards and gamification features' },
     reports: { title: 'Reports & Analytics', subtitle: 'Generate comprehensive PDF and Excel reports' },
     users: { title: 'User Management', subtitle: 'Manage system users and permissions' },
     'customer-management': { title: 'Customer Management', subtitle: 'Manage customer accounts and plant access' },
@@ -131,6 +144,119 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     }
 
     // Handle nested routes for Super Admin
+    if (section === 'ai-automation') {
+      switch (subsection) {
+        case 'digital-twin':
+          return <DigitalTwin />;
+        case 'autonomous':
+          return <AutonomousOperations />;
+        case 'vision':
+          return <ComputerVision />;
+        case 'voice':
+          return <VoiceAssistant />;
+        case 'grid':
+          return <AIAutomation />; // Grid integration component
+        default:
+          return <AIAutomation />;
+      }
+    }
+
+    if (section === 'carbon-intelligence') {
+      switch (subsection) {
+        case 'credits':
+          return <CarbonCredits />;
+        case 'esg':
+          return <CarbonCredits />; // ESG component to be created
+        case 'compliance':
+          return <CarbonCredits />; // Compliance component to be created
+        case 'finance':
+          return <CarbonCredits />; // Green finance component to be created
+        default:
+          return <CarbonCredits />;
+      }
+    }
+
+    if (section === 'marketplace') {
+      switch (subsection) {
+        case 'apps':
+          return <AIAutomation />; // Marketplace components to be created
+        case 'equipment':
+          return <AIAutomation />;
+        case 'services':
+          return <AIAutomation />;
+        case 'trading':
+          return <AIAutomation />;
+        default:
+          return <AIAutomation />;
+      }
+    }
+
+    if (section === 'financial-intelligence') {
+      switch (subsection) {
+        case 'pricing':
+          return <Financial />; // Enhanced financial components
+        case 'insurance':
+          return <Financial />;
+        case 'investments':
+          return <Financial />;
+        case 'crypto':
+          return <Financial />;
+        default:
+          return <Financial />;
+      }
+    }
+
+    if (section === 'technology') {
+      switch (subsection) {
+        case 'edge':
+          return <DataLoggers />; // Technology components to be created
+        case 'iot':
+          return <DataLoggers />;
+        case 'ar':
+          return <ComputerVision />;
+        case 'quantum':
+          return <AdvancedAnalytics />;
+        case 'security':
+          return <DataLoggers />;
+        default:
+          return <DataLoggers />;
+      }
+    }
+
+    if (section === 'global') {
+      switch (subsection) {
+        case 'languages':
+          return <Settings />; // Global scaling components
+        case 'apis':
+          return <Settings />;
+        case 'currency':
+          return <Financial />;
+        case 'satellite':
+          return <ComputerVision />;
+        case 'timezone':
+          return <Settings />;
+        default:
+          return <Settings />;
+      }
+    }
+
+    if (section === 'customer-experience') {
+      switch (subsection) {
+        case 'personalized':
+          return <Overview />; // Customer experience components
+        case 'gamification':
+          return <Overview />;
+        case 'social':
+          return <CustomerPortal />;
+        case 'video':
+          return <AIChatbot />;
+        case 'pwa':
+          return <Overview />;
+        default:
+          return <Overview />;
+      }
+    }
+
     if (section === 'plants') {
       switch (subsection) {
         case 'list':
@@ -273,6 +399,20 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
         return <AdvancedAnalytics />;
       case 'predictive-maintenance':
         return <PredictiveMaintenance />;
+      case 'ai-automation':
+        return <AIAutomation />;
+      case 'carbon-intelligence':
+        return <CarbonCredits />;
+      case 'marketplace':
+        return <AIAutomation />; // Marketplace main component
+      case 'financial-intelligence':
+        return <Financial />;
+      case 'technology':
+        return <DataLoggers />; // Technology stack main component
+      case 'global':
+        return <Settings />; // Global operations main component
+      case 'customer-experience':
+        return <Overview />; // Customer experience main component
       case 'reports':
         return <Reports />;
       case 'users':
