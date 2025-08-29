@@ -30,10 +30,10 @@ function NavigationItemComponent({ item, currentPath, depth = 0 }: NavigationIte
         <Button
           variant="ghost"
           className={cn(
-            "w-full justify-start text-left h-11 px-3 rounded-lg transition-all duration-200",
+            "w-full justify-start text-left h-12 px-4 rounded-xl transition-all duration-300 group",
             depth > 0 && "ml-4 w-[calc(100%-1rem)]",
-            isActive && "bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 border-r-2 border-blue-600 shadow-sm",
-            !isActive && "text-gray-700 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100 hover:text-blue-700"
+            isActive && "bg-gradient-to-r from-blue-100/80 to-indigo-100/80 text-blue-700 border-r-4 border-blue-500 shadow-lg backdrop-blur-sm",
+            !isActive && "text-slate-700 hover:bg-gradient-to-r hover:from-white/60 hover:to-blue-50/40 hover:text-blue-700 hover:shadow-md"
           )}
           onClick={(e) => {
             e.preventDefault();
@@ -42,52 +42,78 @@ function NavigationItemComponent({ item, currentPath, depth = 0 }: NavigationIte
         >
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-3">
-              {Icon && <Icon size={18} />}
-              <span className="font-medium">{item.label}</span>
+              {Icon && (
+                <div className={cn(
+                  "w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300",
+                  isActive ? "bg-blue-200/60 text-blue-700" : "bg-slate-100 text-slate-600 group-hover:bg-blue-100 group-hover:text-blue-600"
+                )}>
+                  <Icon size={16} />
+                </div>
+              )}
+              <span className="font-semibold">{item.label}</span>
             </div>
-            {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+            <div className={cn(
+              "w-6 h-6 rounded-md flex items-center justify-center transition-all duration-300",
+              isActive ? "bg-blue-200/60 text-blue-700" : "bg-slate-100 text-slate-600 group-hover:bg-blue-100 group-hover:text-blue-600"
+            )}>
+              {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+            </div>
           </div>
         </Button>
       ) : isExternalPath ? (
         <Button
           variant="ghost"
           className={cn(
-            "w-full justify-start text-left h-11 px-3 rounded-lg transition-all duration-200",
+            "w-full justify-start text-left h-12 px-4 rounded-xl transition-all duration-300 group",
             depth > 0 && "ml-4 w-[calc(100%-1rem)]",
-            isActive && "bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 border-r-2 border-blue-600 shadow-sm",
-            !isActive && "text-gray-700 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100 hover:text-blue-700"
+            isActive && "bg-gradient-to-r from-blue-100/80 to-indigo-100/80 text-blue-700 border-r-4 border-blue-500 shadow-lg backdrop-blur-sm",
+            !isActive && "text-slate-700 hover:bg-gradient-to-r hover:from-white/60 hover:to-blue-50/40 hover:text-blue-700 hover:shadow-md"
           )}
           onClick={() => {
             window.location.href = item.path;
           }}
         >
           <div className="flex items-center gap-3">
-            {Icon && <Icon size={18} />}
-            <span className="font-medium">{item.label}</span>
+            {Icon && (
+              <div className={cn(
+                "w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300",
+                isActive ? "bg-blue-200/60 text-blue-700" : "bg-slate-100 text-slate-600 group-hover:bg-blue-100 group-hover:text-blue-600"
+              )}>
+                <Icon size={16} />
+              </div>
+            )}
+            <span className="font-semibold">{item.label}</span>
           </div>
         </Button>
       ) : (
         <Button
           variant="ghost"
           className={cn(
-            "w-full justify-start text-left h-11 px-3 rounded-lg transition-all duration-200",
+            "w-full justify-start text-left h-12 px-4 rounded-xl transition-all duration-300 group",
             depth > 0 && "ml-4 w-[calc(100%-1rem)]",
-            isActive && "bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 border-r-2 border-blue-600 shadow-sm",
-            !isActive && "text-gray-700 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100 hover:text-blue-700"
+            isActive && "bg-gradient-to-r from-blue-100/80 to-indigo-100/80 text-blue-700 border-r-4 border-blue-500 shadow-lg backdrop-blur-sm",
+            !isActive && "text-slate-700 hover:bg-gradient-to-r hover:from-white/60 hover:to-blue-50/40 hover:text-blue-700 hover:shadow-md"
           )}
           asChild
         >
           <Link href={item.path}>
             <div className="flex items-center gap-3">
-              {Icon && <Icon size={18} />}
-              <span className="font-medium">{item.label}</span>
+              {Icon && (
+                <div className={cn(
+                  "w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300",
+                  isActive ? "bg-blue-200/60 text-blue-700" : "bg-slate-100 text-slate-600 group-hover:bg-blue-100 group-hover:text-blue-600"
+                )}>
+                  <Icon size={16} />
+                </div>
+              )}
+              <span className="font-semibold">{item.label}</span>
             </div>
           </Link>
         </Button>
       )}
 
       {hasChildren && isExpanded && (
-        <div className="mt-1 ml-2 border-l border-gray-200 pl-2">
+        <div className="mt-2 ml-4 border-l-2 border-blue-200/60 pl-4 space-y-1">
           {item.children?.map((child) => (
             <NavigationItemComponent
               key={child.id}
@@ -156,26 +182,32 @@ function SidebarContent({
 }) {
   return (
     <>
-      <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg bg-white p-1">
+      <div className="flex items-center justify-between h-20 px-6 border-b border-white/20 bg-gradient-to-r from-blue-50/30 to-indigo-50/30">
+        <div className="flex items-center space-x-4">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-xl bg-gradient-to-br from-white to-blue-50 border border-white/50 p-2">
             <img src="/volttera-logo.jpeg" alt="Volttera Logo" className="w-8 h-8 object-contain rounded-lg" />
           </div>
-          <span className="font-bold text-gray-900">Volttera Dashboard</span>
+          <div>
+            <h1 className="text-lg font-bold bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 bg-clip-text text-transparent">
+              Volttera RMS
+            </h1>
+            <p className="text-xs text-slate-600 font-semibold tracking-wide">Solar Platform</p>
+          </div>
         </div>
         {showCloseButton && (
           <Button 
             variant="ghost" 
             size="sm" 
             onClick={onClose}
+            className="hover:bg-red-50 rounded-xl text-slate-600 hover:text-red-600 transition-all duration-300"
           >
             <X size={20} />
           </Button>
         )}
       </div>
       
-      <div className="flex flex-col h-[calc(100vh-4rem)] overflow-y-auto">
-        <nav className="flex-1 p-4 space-y-2">
+      <div className="flex flex-col h-[calc(100vh-5rem)] overflow-y-auto">
+        <nav className="flex-1 p-6 space-y-3">
           {filteredNavigation.map((item) => (
             <NavigationItemComponent
               key={item.id}
