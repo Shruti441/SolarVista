@@ -34,9 +34,18 @@ export function useAuth(): AuthState {
             setUser(userData);
           }
         })
-        .catch((error) => {
+        .catch(async (error) => {
           if (isMounted) {
-            localStorage.removeItem('volttera_token');
+            // Only remove token on authentication errors, not server errors
+            try {
+              const errorResponse = await error;
+              if (errorResponse?.status === 401 || errorResponse?.status === 403) {
+                localStorage.removeItem('volttera_token');
+              }
+            } catch {
+              // If we can't parse the error, assume it's an auth error
+              localStorage.removeItem('volttera_token');
+            }
             setUser(null);
           }
         })

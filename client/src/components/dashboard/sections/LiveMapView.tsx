@@ -226,6 +226,11 @@ export default function LiveMapView() {
   const [selectedPlant, setSelectedPlant] = useState<Plant | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
+  // Memoize the plant selection handler to prevent infinite re-renders
+  const handlePlantSelect = useCallback((plant: Plant) => {
+    setSelectedPlant(plant);
+  }, []);
+
   const { data: plants, isLoading, refetch } = useQuery({
     queryKey: ['/api/plants'],
     queryFn: async () => {
@@ -296,7 +301,7 @@ export default function LiveMapView() {
             <GoogleMapWrapper 
               plants={plants || []} 
               selectedPlant={selectedPlant} 
-              onPlantSelect={setSelectedPlant} 
+              onPlantSelect={handlePlantSelect} 
             />
           </CardContent>
         </Card>
