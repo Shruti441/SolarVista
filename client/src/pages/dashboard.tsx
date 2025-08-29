@@ -21,6 +21,7 @@ import Profile from '@/components/dashboard/sections/Profile';
 import PlantList from '@/components/dashboard/sections/PlantList';
 import LiveMapView from '@/components/dashboard/sections/LiveMapView';
 import PerformanceComparison from '@/components/dashboard/sections/PerformanceComparison';
+import SolarPlantHealthSunburst from '@/components/dashboard/sections/SolarPlantHealthSunburst';
 import LiveDashboard from '@/components/dashboard/sections/LiveDashboard';
 import InverterStatus from '@/components/dashboard/sections/InverterStatus';
 import AdvancedAnalytics from '@/components/dashboard/sections/AdvancedAnalytics';
@@ -286,6 +287,8 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
         case 'performance':
         case 'analytics':
           return <AdvancedAnalytics />;
+        case 'health-sunburst':
+          return <SolarPlantHealthSunburst />;
         case 'grid':
           return <Monitoring />;
         case 'map-view':

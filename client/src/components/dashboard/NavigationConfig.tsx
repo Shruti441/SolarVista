@@ -91,6 +91,7 @@ export const navigationConfig: NavigationItem[] = [
       { id: 'monitoring-live', label: 'Live Dashboard', path: '/dashboard/monitoring/live', icon: Gauge, requiredRole: 'both' },
       { id: 'monitoring-inverters', label: 'Inverter Status', path: '/dashboard/monitoring/inverters', icon: Zap, requiredRole: 'both' },
       { id: 'monitoring-performance', label: 'Performance Analytics', path: '/dashboard/monitoring/performance', icon: TrendingUp, requiredRole: 'both' },
+      { id: 'monitoring-health', label: 'Health Sunburst', path: '/dashboard/monitoring/health-sunburst', icon: Activity, requiredRole: 'both' },
       { id: 'monitoring-grid', label: 'Grid Connection', path: '/dashboard/monitoring/grid', icon: Activity, requiredRole: 'both' }
     ]
   },
