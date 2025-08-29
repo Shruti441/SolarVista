@@ -40,6 +40,12 @@ import AutonomousOperations from '@/components/dashboard/sections/AutonomousOper
 import ComputerVision from '@/components/dashboard/sections/ComputerVision';
 import VoiceAssistant from '@/components/dashboard/sections/VoiceAssistant';
 import CarbonCredits from '@/components/dashboard/sections/CarbonCredits';
+import ESGReporting from '@/components/dashboard/sections/ESGReporting';
+import SolarMarketplace from '@/components/dashboard/sections/SolarMarketplace';
+import FinancialIntelligence from '@/components/dashboard/sections/FinancialIntelligence';
+import TechnologyStack from '@/components/dashboard/sections/TechnologyStack';
+import GlobalOperations from '@/components/dashboard/sections/GlobalOperations';
+import CustomerExperience from '@/components/dashboard/sections/CustomerExperience';
 
 interface DashboardProps {
   user?: any;
@@ -166,11 +172,11 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
         case 'credits':
           return <CarbonCredits />;
         case 'esg':
-          return <CarbonCredits />; // ESG component to be created
+          return <ESGReporting />;
         case 'compliance':
-          return <CarbonCredits />; // Compliance component to be created
+          return <ESGReporting />;
         case 'finance':
-          return <CarbonCredits />; // Green finance component to be created
+          return <ESGReporting />;
         default:
           return <CarbonCredits />;
       }
@@ -179,13 +185,13 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     if (section === 'marketplace') {
       switch (subsection) {
         case 'apps':
-          return <AIAutomation />; // Marketplace components to be created
+          return <SolarMarketplace />;
         case 'equipment':
-          return <AIAutomation />;
+          return <SolarMarketplace />;
         case 'services':
-          return <AIAutomation />;
+          return <SolarMarketplace />;
         case 'trading':
-          return <AIAutomation />;
+          return <SolarMarketplace />;
         default:
           return <AIAutomation />;
       }
@@ -194,13 +200,13 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     if (section === 'financial-intelligence') {
       switch (subsection) {
         case 'pricing':
-          return <Financial />; // Enhanced financial components
+          return <FinancialIntelligence />;
         case 'insurance':
-          return <Financial />;
+          return <FinancialIntelligence />;
         case 'investments':
-          return <Financial />;
+          return <FinancialIntelligence />;
         case 'crypto':
-          return <Financial />;
+          return <FinancialIntelligence />;
         default:
           return <Financial />;
       }
@@ -209,15 +215,15 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     if (section === 'technology') {
       switch (subsection) {
         case 'edge':
-          return <DataLoggers />; // Technology components to be created
+          return <TechnologyStack />;
         case 'iot':
-          return <DataLoggers />;
+          return <TechnologyStack />;
         case 'ar':
-          return <ComputerVision />;
+          return <TechnologyStack />;
         case 'quantum':
-          return <AdvancedAnalytics />;
+          return <TechnologyStack />;
         case 'security':
-          return <DataLoggers />;
+          return <TechnologyStack />;
         default:
           return <DataLoggers />;
       }
@@ -226,15 +232,15 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     if (section === 'global') {
       switch (subsection) {
         case 'languages':
-          return <Settings />; // Global scaling components
+          return <GlobalOperations />;
         case 'apis':
-          return <Settings />;
+          return <GlobalOperations />;
         case 'currency':
-          return <Financial />;
+          return <GlobalOperations />;
         case 'satellite':
-          return <ComputerVision />;
+          return <GlobalOperations />;
         case 'timezone':
-          return <Settings />;
+          return <GlobalOperations />;
         default:
           return <Settings />;
       }
@@ -243,15 +249,15 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     if (section === 'customer-experience') {
       switch (subsection) {
         case 'personalized':
-          return <Overview />; // Customer experience components
+          return <CustomerExperience />;
         case 'gamification':
-          return <Overview />;
+          return <CustomerExperience />;
         case 'social':
-          return <CustomerPortal />;
+          return <CustomerExperience />;
         case 'video':
-          return <AIChatbot />;
+          return <CustomerExperience />;
         case 'pwa':
-          return <Overview />;
+          return <CustomerExperience />;
         default:
           return <Overview />;
       }
@@ -404,15 +410,15 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
       case 'carbon-intelligence':
         return <CarbonCredits />;
       case 'marketplace':
-        return <AIAutomation />; // Marketplace main component
+        return <SolarMarketplace />;
       case 'financial-intelligence':
-        return <Financial />;
+        return <FinancialIntelligence />;
       case 'technology':
-        return <DataLoggers />; // Technology stack main component
+        return <TechnologyStack />;
       case 'global':
-        return <Settings />; // Global operations main component
+        return <GlobalOperations />;
       case 'customer-experience':
-        return <Overview />; // Customer experience main component
+        return <CustomerExperience />;
       case 'reports':
         return <Reports />;
       case 'users':
