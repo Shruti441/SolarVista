@@ -136,6 +136,26 @@ function MapComponent({ center, zoom, plants, selectedPlant, onPlantSelect }: Ma
 
 // Google Maps Wrapper Component
 function GoogleMapWrapper({ plants, selectedPlant, onPlantSelect }: GoogleMapProps) {
+  const [apiKey, setApiKey] = useState<string>('');
+
+  // Fetch Google Maps API key from backend
+  useEffect(() => {
+    const fetchApiKey = async () => {
+      try {
+        const token = localStorage.getItem('volttera_token');
+        const res = await apiRequest('GET', '/api/config', undefined, {
+          Authorization: `Bearer ${token}`
+        });
+        const config = await res.json();
+        setApiKey(config.googleMapsApiKey || '');
+      } catch (error) {
+        console.error('Failed to fetch API configuration:', error);
+      }
+    };
+
+    fetchApiKey();
+  }, []);
+
   const render = (status: Status) => {
     switch (status) {
       case Status.LOADING:
@@ -153,7 +173,7 @@ function GoogleMapWrapper({ plants, selectedPlant, onPlantSelect }: GoogleMapPro
             <div className="text-center text-red-600">
               <MapPin size={48} className="mx-auto mb-2" />
               <p>Failed to load Google Maps</p>
-              <p className="text-sm mt-1">Please check your API key</p>
+              <p className="text-sm mt-1">Please check your API key configuration</p>
             </div>
           </div>
         );
@@ -170,9 +190,21 @@ function GoogleMapWrapper({ plants, selectedPlant, onPlantSelect }: GoogleMapPro
     }
   };
 
+  // Don't render until we have the API key
+  if (!apiKey) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-center">
+          <MapPin size={48} className="mx-auto mb-2 text-blue-400" />
+          <p className="text-blue-600">Loading configuration...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Wrapper
-      apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY || process.env.GOOGLE_MAPS_API_KEY || ''}
+      apiKey={apiKey}
       render={render}
       libraries={['geometry', 'drawing']}
     />

@@ -86,6 +86,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Initialize default users and plants
   await initializeDefaultData();
 
+  // API Configuration endpoint
+  app.get('/api/config', authenticateToken, (req, res) => {
+    res.json({
+      features: {
+        maps: !!process.env.GOOGLE_MAPS_API_KEY,
+        ai: !!process.env.OPENAI_API_KEY,
+        analytics: true
+      },
+      googleMapsApiKey: process.env.GOOGLE_MAPS_API_KEY || ''
+    });
+  });
+
   // Authentication routes
   app.post('/api/auth/login', async (req, res) => {
     try {
