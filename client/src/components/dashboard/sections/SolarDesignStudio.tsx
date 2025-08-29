@@ -297,6 +297,83 @@ export default function SolarDesignStudio() {
     return systemMetrics;
   };
 
+  // Tool Functions
+  const runShadingAnalysis = (params: any) => {
+    const { timeOfDay, season, tiltAngle, obstacles } = params;
+    
+    // Simulate shading analysis calculation
+    const shadowLoss = obstacles ? Math.random() * 15 + 5 : Math.random() * 5; // 5-20% loss with obstacles, 0-5% without
+    const optimalTilt = 15 + Math.random() * 10; // 15-25 degrees optimal for most Indian locations
+    const irradianceReduction = shadowLoss * 0.6; // Approximate irradiance reduction
+    
+    const results = {
+      shadowLoss: shadowLoss.toFixed(1),
+      optimalTilt: optimalTilt.toFixed(1),
+      irradianceReduction: irradianceReduction.toFixed(1),
+      recommendations: [
+        `Optimal tilt angle: ${optimalTilt.toFixed(0)}°`,
+        `Expected shadow loss: ${shadowLoss.toFixed(1)}%`,
+        shadowLoss > 10 ? 'Consider removing nearby obstacles' : 'Minimal shading impact detected',
+        'Use micro-inverters for partial shading areas'
+      ]
+    };
+    
+    setToolResults(prev => ({ ...prev, shadingAnalysis: results }));
+    return results;
+  };
+
+  const runElectricalDesign = (params: any) => {
+    const { systemCapacity, inverterType, stringVoltage } = params;
+    
+    const panelVoltage = 37; // Typical 440W panel voltage
+    const panelsPerString = Math.floor(stringVoltage / panelVoltage);
+    const totalPanels = calculatePanelLayout();
+    const numberOfStrings = Math.ceil(totalPanels / panelsPerString);
+    const inverterCount = Math.ceil(systemCapacity / 50); // Assuming 50kW inverters
+    
+    const results = {
+      panelsPerString,
+      numberOfStrings,
+      inverterCount,
+      stringCurrent: '12.2A',
+      systemVoltage: `${stringVoltage}V DC`,
+      cablingLength: `${numberOfStrings * 25}m`,
+      protectionDevices: [
+        `DC Disconnect: ${numberOfStrings} units`,
+        `AC Disconnect: ${inverterCount} units`,
+        `Surge Protectors: ${inverterCount} units`,
+        `Monitoring System: 1 unit`
+      ]
+    };
+    
+    setToolResults(prev => ({ ...prev, electricalDesign: results }));
+    return results;
+  };
+
+  const runPerformanceModeling = (params: any) => {
+    const { weatherRegion, degradationRate, soilingLoss } = params;
+    
+    const baseGeneration = calculateSystemCapacity() * 1400; // kWh/year
+    const weatherFactor = weatherRegion === 'high' ? 1.1 : weatherRegion === 'low' ? 0.9 : 1.0;
+    const degradationFactor = (100 - degradationRate) / 100;
+    const soilingFactor = (100 - soilingLoss) / 100;
+    
+    const adjustedGeneration = baseGeneration * weatherFactor * degradationFactor * soilingFactor;
+    const performanceRatio = 85 - degradationRate - soilingLoss;
+    
+    const results = {
+      annualGeneration: adjustedGeneration.toFixed(0),
+      performanceRatio: performanceRatio.toFixed(1),
+      weatherFactor: (weatherFactor * 100).toFixed(0),
+      firstYearGeneration: adjustedGeneration.toFixed(0),
+      year25Generation: (adjustedGeneration * Math.pow(degradationFactor, 25)).toFixed(0),
+      lifetimeGeneration: (adjustedGeneration * 25 * 0.9).toFixed(0)
+    };
+    
+    setToolResults(prev => ({ ...prev, performanceModeling: results }));
+    return results;
+  };
+
   const designStats = {
     totalProjects: 47,
     activeDesigns: 12,
