@@ -33,6 +33,7 @@ import CredentialsManagement from '@/components/dashboard/sections/CredentialsMa
 import CustomerPortal from '@/components/dashboard/sections/CustomerPortal';
 import CustomerManagement from '@/components/dashboard/sections/CustomerManagement';
 import WeatherForecast from '@/components/dashboard/sections/WeatherForecast';
+import AIChatbot from '@/components/dashboard/sections/AIChatbot';
 
 interface DashboardProps {
   user?: any;
@@ -105,6 +106,7 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     users: { title: 'User Management', subtitle: 'Manage system users and permissions' },
     'customer-management': { title: 'Customer Management', subtitle: 'Manage customer accounts and plant access' },
     credentials: { title: 'Credentials Management', subtitle: 'Secure access control and password management' },
+    'ai-chatbot': { title: 'AI Risk Prediction', subtitle: 'Intelligent risk analysis and recommendations' },
     settings: { title: 'System Settings', subtitle: 'Configure system parameters' },
     profile: { title: 'User Profile', subtitle: 'Manage your account settings' }
   };
@@ -121,6 +123,8 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
           return <Monitoring />; // Basic monitoring for customer's plants only
         case 'alerts':
           return <Alerts />; // Alerts for customer's plants only
+        case 'ai-chatbot':
+          return <AIChatbot />; // AI chatbot available for customers
         default:
           return <CustomerPortal />; // Redirect any other access to enhanced customer portal
       }
@@ -277,6 +281,8 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
         return <CustomerManagement />;
       case 'credentials':
         return <CredentialsManagement />;
+      case 'ai-chatbot':
+        return <AIChatbot />;
       case 'settings':
         return <Settings />;
       case 'profile':

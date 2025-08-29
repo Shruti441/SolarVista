@@ -6,6 +6,7 @@ import { insertUserSchema, insertPlantSchema, insertAlertSchema } from "@shared/
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { weatherService, type WeatherData, type WeatherForecast } from "./weatherService";
+import { aiRiskChatbotService } from './services/ai-risk-chatbot';
 
 const JWT_SECRET = process.env.JWT_SECRET || "volttera-rms-secret-key";
 
@@ -2101,6 +2102,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Setup AI Risk Chatbot routes
+  setupChatbotRoutes(app);
+
   return httpServer;
 }
 
@@ -2487,6 +2491,77 @@ function generateEnergyStorageData() {
   }
 
   return { batteries, metrics, hourlyData };
+}
+
+// AI Risk Chatbot endpoints
+export function setupChatbotRoutes(app: Express) {
+  // Send message to AI chatbot
+  app.post('/api/chatbot/message', authenticateToken, async (req, res) => {
+    try {
+      const { message, sessionId, plantId } = req.body;
+      const userId = req.user?.id;
+
+      if (!message || !sessionId) {
+        return res.status(400).json({ message: 'Message and sessionId are required' });
+      }
+
+      const response = await aiRiskChatbotService.processMessage(
+        sessionId, 
+        message, 
+        plantId, 
+        userId
+      );
+
+      res.json(response);
+    } catch (error) {
+      console.error('Chatbot message error:', error);
+      res.status(500).json({ message: 'Failed to process message' });
+    }
+  });
+
+  // Get conversation history
+  app.get('/api/chatbot/history/:sessionId', authenticateToken, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const history = aiRiskChatbotService.getConversationHistory(sessionId);
+      res.json({ history });
+    } catch (error) {
+      console.error('Get conversation history error:', error);
+      res.status(500).json({ message: 'Failed to get conversation history' });
+    }
+  });
+
+  // Clear conversation history
+  app.delete('/api/chatbot/history/:sessionId', authenticateToken, async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      aiRiskChatbotService.clearConversationHistory(sessionId);
+      res.json({ message: 'Conversation history cleared' });
+    } catch (error) {
+      console.error('Clear conversation history error:', error);
+      res.status(500).json({ message: 'Failed to clear conversation history' });
+    }
+  });
+
+  // Get risk analysis for specific plant
+  app.get('/api/chatbot/risk-analysis/:plantId', authenticateToken, async (req, res) => {
+    try {
+      const { plantId } = req.params;
+      const sessionId = `risk_analysis_${Date.now()}`;
+      
+      const response = await aiRiskChatbotService.processMessage(
+        sessionId,
+        `Please provide a comprehensive risk analysis for plant ${plantId}`,
+        plantId,
+        req.user?.id
+      );
+
+      res.json(response);
+    } catch (error) {
+      console.error('Risk analysis error:', error);
+      res.status(500).json({ message: 'Failed to generate risk analysis' });
+    }
+  });
 }
 
 

@@ -156,6 +156,13 @@ export const navigationConfig: NavigationItem[] = [
     requiredRole: 'super_admin'
   },
   {
+    id: 'ai-chatbot',
+    label: 'AI Risk Prediction',
+    path: '/dashboard/ai-chatbot',
+    icon: Brain,
+    requiredRole: 'both'
+  },
+  {
     id: 'reports',
     label: 'Reports',
     path: '/dashboard/reports',
