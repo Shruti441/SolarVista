@@ -15,8 +15,12 @@ import {
   Minimize2
 } from 'lucide-react';
 
-// Import Google Maps types
-/// <reference types="google.maps" />
+// Extend Window interface for Google Maps
+declare global {
+  interface Window {
+    google: any;
+  }
+}
 
 interface Plant {
   id: string;
@@ -40,7 +44,7 @@ interface GoogleMapProps {
 }
 
 interface MapComponentProps {
-  center: google.maps.LatLngLiteral;
+  center: { lat: number; lng: number };
   zoom: number;
   plants: Plant[];
   selectedPlant: Plant | null;
@@ -49,12 +53,12 @@ interface MapComponentProps {
 
 // Google Maps Component
 function MapComponent({ center, zoom, plants, selectedPlant, onPlantSelect }: MapComponentProps) {
-  const [map, setMap] = useState<google.maps.Map | null>(null);
-  const [markers, setMarkers] = useState<google.maps.Marker[]>([]);
+  const [map, setMap] = useState<any>(null);
+  const [markers, setMarkers] = useState<any[]>([]);
 
   const mapRef = useCallback((node: HTMLDivElement | null) => {
-    if (node !== null && !map) {
-      const newMap = new google.maps.Map(node, {
+    if (node !== null && !map && window.google) {
+      const newMap = new window.google.maps.Map(node, {
         center,
         zoom,
         mapTypeId: 'satellite',
@@ -85,12 +89,12 @@ function MapComponent({ center, zoom, plants, selectedPlant, onPlantSelect }: Ma
           lng: plant.longitude || (-74.0060 + (Math.random() - 0.5) * 0.1)
         };
 
-        const marker = new google.maps.Marker({
+        const marker = new window.google.maps.Marker({
           position,
           map,
           title: plant.name,
           icon: {
-            path: google.maps.SymbolPath.CIRCLE,
+            path: window.google.maps.SymbolPath.CIRCLE,
             scale: 15,
             fillColor: plant.status === 'active' ? '#10b981' : plant.status === 'offline' ? '#ef4444' : '#f59e0b',
             fillOpacity: 1,
@@ -99,7 +103,7 @@ function MapComponent({ center, zoom, plants, selectedPlant, onPlantSelect }: Ma
           },
         });
 
-        const infoWindow = new google.maps.InfoWindow({
+        const infoWindow = new window.google.maps.InfoWindow({
           content: `
             <div style="padding: 10px; min-width: 200px;">
               <h3 style="margin: 0 0 8px 0; color: #1f2937; font-size: 16px; font-weight: bold;">${plant.name}</h3>
