@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import MobileApp from "@/pages/mobile-app";
+import DemoPage from "@/pages/demo";
 import NotFound from "@/pages/not-found";
 
 // Simple test component
@@ -65,6 +66,10 @@ function Router() {
   
   if (currentPath === '/mobile') {
     return <MobileApp />;
+  }
+  
+  if (currentPath === '/demo') {
+    return <DemoPage />;
   }
   
   if (currentPath === '/test') {

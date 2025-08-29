@@ -22,6 +22,12 @@ export default function Login() {
   const [regQuery, setRegQuery] = useState('');
   const [isRegLoading, setIsRegLoading] = useState(false);
   
+  // Demo registration form states
+  const [demoName, setDemoName] = useState('');
+  const [demoEmail, setDemoEmail] = useState('');
+  const [demoCompany, setDemoCompany] = useState('');
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
+  
   const { login } = useAuth();
   const { toast } = useToast();
 
@@ -75,11 +81,33 @@ export default function Login() {
     }
   };
 
-  const handleDemo = () => {
-    toast({
-      title: "Demo requested!",
-      description: "Check your email for demo access instructions.",
-    });
+  const handleDemoRegistration = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsDemoLoading(true);
+
+    try {
+      // TODO: Implement actual demo registration API call
+      await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate API call
+      
+      toast({
+        title: "Demo access granted!",
+        description: "Redirecting to your demo dashboard...",
+      });
+      
+      // Redirect to demo dashboard after success
+      setTimeout(() => {
+        window.location.href = '/demo';
+      }, 1500);
+      
+    } catch (error: any) {
+      toast({
+        title: "Demo registration failed",
+        description: error.message || "Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDemoLoading(false);
+    }
   };
 
 
@@ -334,48 +362,103 @@ export default function Login() {
                 </TabsContent>
 
                 {/* Demo Tab */}
-                <TabsContent value="demo" className="space-y-6 mt-6">
-                  <div className="text-center space-y-4">
-                    <div className="w-16 h-16 mx-auto bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center shadow-xl">
+                <TabsContent value="demo" className="space-y-4 mt-6">
+                  <div className="text-center mb-4">
+                    <div className="w-16 h-16 mx-auto bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center shadow-xl mb-3">
                       <Play className="w-8 h-8 text-white" />
                     </div>
-                    
-                    <div>
-                      <h3 className="text-lg font-bold text-gray-900 mb-2">Experience Volttera Live</h3>
-                      <p className="text-sm text-gray-600 mb-4">
-                        Get instant access to our interactive demo showcasing all revolutionary features.
-                      </p>
+                    <h3 className="text-lg font-bold text-gray-900 mb-1">Demo Access Registration</h3>
+                    <p className="text-sm text-gray-600">
+                      Register to access our comprehensive demo dashboard
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleDemoRegistration} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="demoName" className="text-sm font-semibold text-gray-700">
+                        Full Name
+                      </Label>
+                      <Input
+                        id="demoName"
+                        type="text"
+                        value={demoName}
+                        onChange={(e) => setDemoName(e.target.value)}
+                        className="h-10 px-3 border-2 border-gray-200 focus:border-purple-500 rounded-lg transition-colors text-sm"
+                        placeholder="John Doe"
+                        required
+                      />
                     </div>
 
-                    <div className="space-y-3 text-left">
-                      <div className="flex items-center space-x-3 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg">
-                        <CheckCircle className="w-5 h-5 text-green-600" />
-                        <span className="text-sm font-medium text-gray-700">Complete Solar Dashboard</span>
-                      </div>
-                      <div className="flex items-center space-x-3 p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg">
-                        <CheckCircle className="w-5 h-5 text-green-600" />
-                        <span className="text-sm font-medium text-gray-700">AI & Carbon Intelligence</span>
-                      </div>
-                      <div className="flex items-center space-x-3 p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg">
-                        <CheckCircle className="w-5 h-5 text-green-600" />
-                        <span className="text-sm font-medium text-gray-700">Solar Marketplace & Trading</span>
+                    <div className="space-y-2">
+                      <Label htmlFor="demoEmail" className="text-sm font-semibold text-gray-700">
+                        Email Address
+                      </Label>
+                      <Input
+                        id="demoEmail"
+                        type="email"
+                        value={demoEmail}
+                        onChange={(e) => setDemoEmail(e.target.value)}
+                        className="h-10 px-3 border-2 border-gray-200 focus:border-purple-500 rounded-lg transition-colors text-sm"
+                        placeholder="john@company.com"
+                        required
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="demoCompany" className="text-sm font-semibold text-gray-700">
+                        Company Name
+                      </Label>
+                      <Input
+                        id="demoCompany"
+                        type="text"
+                        value={demoCompany}
+                        onChange={(e) => setDemoCompany(e.target.value)}
+                        className="h-10 px-3 border-2 border-gray-200 focus:border-purple-500 rounded-lg transition-colors text-sm"
+                        placeholder="Solar Energy Inc."
+                        required
+                      />
+                    </div>
+                    
+                    <div className="space-y-3 text-left bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-lg">
+                      <p className="text-sm font-medium text-gray-700 mb-2">Demo includes:</p>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span className="text-xs text-gray-600">Solar Plant Dashboard & Analytics</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span className="text-xs text-gray-600">AI & Predictive Maintenance</span>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <CheckCircle className="w-4 h-4 text-green-600" />
+                          <span className="text-xs text-gray-600">Carbon Intelligence & Trading</span>
+                        </div>
                       </div>
                     </div>
                     
                     <Button 
-                      onClick={handleDemo}
-                      className="w-full h-12 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold text-sm rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
+                      type="submit"
+                      className="w-full h-10 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold text-sm rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
+                      disabled={isDemoLoading}
                     >
-                      <div className="flex items-center">
-                        <Play className="w-5 h-5 mr-3" />
-                        Launch Interactive Demo
-                      </div>
+                      {isDemoLoading ? (
+                        <div className="flex items-center">
+                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
+                          Processing...
+                        </div>
+                      ) : (
+                        <div className="flex items-center">
+                          <Play className="w-5 h-5 mr-3" />
+                          Get Demo Access
+                        </div>
+                      )}
                     </Button>
 
-                    <p className="text-xs text-gray-500 mt-4">
-                      No account required • Full feature access • 30-minute session
+                    <p className="text-xs text-gray-500 text-center mt-3">
+                      Secure access • Full feature demo • Professional evaluation
                     </p>
-                  </div>
+                  </form>
                 </TabsContent>
               </Tabs>
               
