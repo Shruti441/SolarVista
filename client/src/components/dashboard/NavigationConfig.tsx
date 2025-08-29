@@ -49,7 +49,10 @@ import {
   Trophy,
   MessageCircle,
   Video,
-  Smartphone as PWA
+  Smartphone as PWA,
+  PenTool,
+  Ruler,
+  Calculator
 } from 'lucide-react';
 
 export interface NavigationItem {
@@ -217,6 +220,19 @@ export const navigationConfig: NavigationItem[] = [
     path: '/dashboard/credentials',
     icon: Shield,
     requiredRole: 'super_admin'
+  },
+  {
+    id: 'solar-design',
+    label: 'Solar Design Studio',
+    path: '/dashboard/solar-design',
+    icon: PenTool,
+    requiredRole: 'super_admin',
+    children: [
+      { id: 'design-new', label: 'New Design', path: '/dashboard/solar-design/new', icon: PenTool, requiredRole: 'super_admin' },
+      { id: 'design-projects', label: 'Design Projects', path: '/dashboard/solar-design/projects', icon: FileText, requiredRole: 'super_admin' },
+      { id: 'design-templates', label: 'Design Templates', path: '/dashboard/solar-design/templates', icon: Sparkles, requiredRole: 'super_admin' },
+      { id: 'design-proposals', label: 'Client Proposals', path: '/dashboard/solar-design/proposals', icon: FileCheck, requiredRole: 'super_admin' }
+    ]
   },
   {
     id: 'ai-automation',

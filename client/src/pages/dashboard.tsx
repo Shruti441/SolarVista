@@ -42,6 +42,7 @@ import ComputerVision from '@/components/dashboard/sections/ComputerVision';
 import VoiceAssistant from '@/components/dashboard/sections/VoiceAssistant';
 import CarbonCredits from '@/components/dashboard/sections/CarbonCredits';
 import ESGReporting from '@/components/dashboard/sections/ESGReporting';
+import SolarDesignStudio from '@/components/dashboard/sections/SolarDesignStudio';
 import FinancialIntelligence from '@/components/dashboard/sections/FinancialIntelligence';
 import TechnologyStack from '@/components/dashboard/sections/TechnologyStack';
 import GlobalOperations from '@/components/dashboard/sections/GlobalOperations';
@@ -113,6 +114,7 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     'data-loggers': { title: 'Data Loggers', subtitle: 'Modbus and communication management' },
     'advanced-analytics': { title: 'Advanced Analytics', subtitle: 'Comprehensive performance insights and forecasting' },
     'predictive-maintenance': { title: 'Predictive Maintenance AI', subtitle: 'Machine learning-powered equipment health monitoring' },
+    'solar-design': { title: 'Solar Design Studio', subtitle: 'Professional solar system design and client proposals' },
     'ai-automation': { title: 'AI Automation Hub', subtitle: 'Next-generation autonomous solar plant operations' },
     'carbon-intelligence': { title: 'Carbon Intelligence Platform', subtitle: 'Automated carbon credit generation and ESG reporting' },
     'financial-intelligence': { title: 'Financial Intelligence', subtitle: 'Advanced financial analytics and cryptocurrency integration' },
@@ -147,6 +149,21 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     }
 
     // Handle nested routes for Super Admin
+    if (section === 'solar-design') {
+      switch (subsection) {
+        case 'new':
+          return <SolarDesignStudio />;
+        case 'projects':
+          return <SolarDesignStudio />;
+        case 'templates':
+          return <SolarDesignStudio />;
+        case 'proposals':
+          return <SolarDesignStudio />;
+        default:
+          return <SolarDesignStudio />;
+      }
+    }
+
     if (section === 'ai-automation') {
       switch (subsection) {
         case 'digital-twin':
@@ -372,6 +389,8 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
         return <AdvancedAnalytics />;
       case 'predictive-maintenance':
         return <PredictiveMaintenance />;
+      case 'solar-design':
+        return <SolarDesignStudio />;
       case 'ai-automation':
         return <AIAutomation />;
       case 'carbon-intelligence':
