@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLocation } from 'wouter';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,7 @@ import {
 
 export default function ComputerVision() {
   const [activeInspection, setActiveInspection] = useState<string>('drone');
+  const [location, navigate] = useLocation();
 
   const inspectionStats = {
     totalInspections: 156,
@@ -125,6 +127,9 @@ export default function ComputerVision() {
             <CheckCircle className="w-4 h-4 mr-1" />
             System Active
           </Badge>
+          <Button variant="outline" onClick={() => navigate('/dashboard/ai-automation')}>
+            ← Back to AI Hub
+          </Button>
           <Button variant="outline">
             <Settings className="w-4 h-4 mr-2" />
             Configure Vision

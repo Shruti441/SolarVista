@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'wouter';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -35,6 +36,7 @@ interface VoiceCommand {
 
 export default function VoiceAssistant() {
   const [isListening, setIsListening] = useState(false);
+  const [location, navigate] = useLocation();
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [currentCommand, setCurrentCommand] = useState('');
   const [commandHistory, setCommandHistory] = useState<VoiceCommand[]>([
@@ -149,6 +151,9 @@ export default function VoiceAssistant() {
           <Badge variant="outline" className={`${isListening ? 'bg-red-50 text-red-700 border-red-200' : 'bg-green-50 text-green-700 border-green-200'}`}>
             {isListening ? 'Listening...' : 'Ready'}
           </Badge>
+          <Button variant="outline" onClick={() => navigate('/dashboard/ai-automation')}>
+            ← Back to AI Hub
+          </Button>
           <Button variant="outline">
             <Settings className="w-4 h-4 mr-2" />
             Voice Settings

@@ -1,4 +1,11 @@
-import React from 'react';
+import React, { useState, useRef } from 'react';
+import { useLocation } from 'wouter';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,16 +22,97 @@ import {
   CheckCircle,
   Brain,
   Sparkles,
-  Gauge
+  Gauge,
+  Send,
+  User,
+  MessageSquare,
+  BarChart3,
+  Shield,
+  Clock
 } from 'lucide-react';
 
+interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: Date;
+}
+
 export default function AIAutomation() {
+  const [location, navigate] = useLocation();
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const { toast } = useToast();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  
   const automationStats = {
     digitalTwinsActive: 12,
     autonomousOperations: 89,
     visionInspections: 156,
     voiceCommands: 234,
     gridOptimizations: 45
+  };
+
+  // Get real-time predictive maintenance data
+  const { data: predictiveData } = useQuery({
+    queryKey: ['/api/predictive-maintenance/insights'],
+    queryFn: async () => {
+      const token = localStorage.getItem('volttera_token');
+      const res = await apiRequest('GET', '/api/predictive-maintenance/insights', undefined, {
+        Authorization: `Bearer ${token}`
+      });
+      return await res.json();
+    },
+    refetchInterval: 60000 // Refresh every minute
+  });
+
+  // Send chat message to AI
+  const sendChatMessage = useMutation({
+    mutationFn: async (message: string) => {
+      const token = localStorage.getItem('volttera_token');
+      const response = await apiRequest(
+        'POST',
+        '/api/chatbot/message',
+        { message, sessionId: 'ai-automation-' + Date.now() },
+        { Authorization: `Bearer ${token}` }
+      );
+      return response.json();
+    },
+    onSuccess: (response, message) => {
+      const userMessage: ChatMessage = {
+        id: 'user-' + Date.now(),
+        role: 'user',
+        content: message,
+        timestamp: new Date()
+      };
+      
+      const aiMessage: ChatMessage = {
+        id: 'ai-' + Date.now(),
+        role: 'assistant',
+        content: response.response || 'AI analysis complete.',
+        timestamp: new Date()
+      };
+      
+      setChatMessages(prev => [...prev, userMessage, aiMessage]);
+      setIsTyping(false);
+    },
+    onError: () => {
+      setIsTyping(false);
+      toast({
+        title: "Error",
+        description: "Failed to send message to AI assistant",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const handleSendMessage = () => {
+    if (!chatInput.trim()) return;
+    
+    setIsTyping(true);
+    sendChatMessage.mutate(chatInput);
+    setChatInput('');
   };
 
   const aiSystems = [
@@ -38,7 +126,7 @@ export default function AIAutomation() {
       color: 'blue'
     },
     {
-      id: 'autonomous-ops',
+      id: 'autonomous',
       name: 'Autonomous Operations',
       status: 'active',
       accuracy: 96.2,
@@ -47,7 +135,7 @@ export default function AIAutomation() {
       color: 'green'
     },
     {
-      id: 'computer-vision',
+      id: 'vision',
       name: 'Computer Vision',
       status: 'active',
       accuracy: 94.8,
@@ -56,7 +144,7 @@ export default function AIAutomation() {
       color: 'purple'
     },
     {
-      id: 'voice-assistant',
+      id: 'voice',
       name: 'Voice AI Assistant',
       status: 'active',
       accuracy: 97.1,
@@ -65,7 +153,7 @@ export default function AIAutomation() {
       color: 'orange'
     },
     {
-      id: 'grid-integration',
+      id: 'grid',
       name: 'Grid Integration AI',
       status: 'active',
       accuracy: 95.7,
@@ -171,7 +259,11 @@ export default function AIAutomation() {
         {aiSystems.map((system) => {
           const IconComponent = system.icon;
           return (
-            <Card key={system.id} className="hover:shadow-lg transition-all duration-200 cursor-pointer group">
+            <Card 
+              key={system.id} 
+              className="hover:shadow-lg transition-all duration-200 cursor-pointer group"
+              onClick={() => navigate(`/dashboard/ai-automation/${system.id}`)}
+            >
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -199,11 +291,27 @@ export default function AIAutomation() {
                   <Progress value={system.accuracy} className="h-2" />
                   
                   <div className="flex gap-2 mt-4">
-                    <Button variant="outline" size="sm" className="flex-1">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="flex-1"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        // Monitor action
+                      }}
+                    >
                       <Gauge className="w-4 h-4 mr-1" />
                       Monitor
                     </Button>
-                    <Button variant="outline" size="sm" className="flex-1">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="flex-1"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        // Optimize action
+                      }}
+                    >
                       <Sparkles className="w-4 h-4 mr-1" />
                       Optimize
                     </Button>
@@ -213,6 +321,147 @@ export default function AIAutomation() {
             </Card>
           );
         })}
+      </div>
+
+      {/* AI Assistant & Predictive Intelligence */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* AI Assistant Chat */}
+        <Card className="lg:col-span-2 bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <MessageSquare className="w-6 h-6 text-blue-600" />
+              AI Risk Assistant
+            </CardTitle>
+            <CardDescription>
+              Ask questions about plant performance, risks, and optimization opportunities
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <ScrollArea className="h-64 p-4 rounded-lg bg-white/50 border">
+              <div className="space-y-3">
+                {chatMessages.length === 0 ? (
+                  <div className="text-center text-muted-foreground py-8">
+                    <Brain className="w-12 h-12 mx-auto mb-3 text-blue-400" />
+                    <p>Start a conversation with your AI assistant</p>
+                    <p className="text-sm">Try: "What are the current risk factors?"</p>
+                  </div>
+                ) : (
+                  chatMessages.map((msg) => (
+                    <div key={msg.id} className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                      <div className={`max-w-[80%] p-3 rounded-lg ${
+                        msg.role === 'user' 
+                          ? 'bg-blue-600 text-white' 
+                          : 'bg-white border border-gray-200'
+                      }`}>
+                        <p className="text-sm">{msg.content}</p>
+                        <span className="text-xs opacity-70">
+                          {msg.timestamp.toLocaleTimeString()}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+                {isTyping && (
+                  <div className="flex gap-3 justify-start">
+                    <div className="bg-white border border-gray-200 p-3 rounded-lg">
+                      <div className="flex space-x-1">
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+            </ScrollArea>
+            
+            <div className="flex gap-2">
+              <Input
+                placeholder="Ask AI about risks, performance, maintenance..."
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                className="flex-1"
+                disabled={isTyping}
+              />
+              <Button onClick={handleSendMessage} disabled={isTyping || !chatInput.trim()}>
+                <Send className="w-4 h-4" />
+              </Button>
+            </div>
+            
+            <div className="flex flex-wrap gap-2">
+              {[
+                "What are current risk factors?",
+                "Show performance trends",
+                "Maintenance recommendations",
+                "Weather impact analysis"
+              ].map((question) => (
+                <Button
+                  key={question}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setChatInput(question);
+                    setTimeout(() => handleSendMessage(), 100);
+                  }}
+                  className="text-xs"
+                >
+                  {question}
+                </Button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Predictive Intelligence Panel */}
+        <Card className="bg-gradient-to-br from-purple-50 to-pink-50 border-purple-200">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Brain className="w-6 h-6 text-purple-600" />
+              Predictive Intelligence
+            </CardTitle>
+            <CardDescription>AI-powered insights and predictions</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-3">
+              <div className="p-3 rounded-lg bg-white/50 border border-purple-200">
+                <div className="flex items-center gap-2 mb-2">
+                  <AlertTriangle className="w-4 h-4 text-orange-500" />
+                  <span className="font-medium text-sm">Risk Prediction</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  High probability of equipment maintenance needed in Delhi Plant within 7 days
+                </p>
+              </div>
+              
+              <div className="p-3 rounded-lg bg-white/50 border border-green-200">
+                <div className="flex items-center gap-2 mb-2">
+                  <TrendingUp className="w-4 h-4 text-green-500" />
+                  <span className="font-medium text-sm">Performance Forecast</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Expected 15% efficiency gain with optimal panel angle adjustments
+                </p>
+              </div>
+              
+              <div className="p-3 rounded-lg bg-white/50 border border-blue-200">
+                <div className="flex items-center gap-2 mb-2">
+                  <BarChart3 className="w-4 h-4 text-blue-500" />
+                  <span className="font-medium text-sm">Market Intelligence</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Energy prices will peak at 2 PM - recommend battery discharge
+                </p>
+              </div>
+            </div>
+            
+            <Button className="w-full" size="sm">
+              <Brain className="w-4 h-4 mr-2" />
+              View Full AI Report
+            </Button>
+          </CardContent>
+        </Card>
       </div>
 
       {/* AI Learning Center */}

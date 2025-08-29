@@ -1,4 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
+import { useLocation } from 'wouter';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,6 +31,9 @@ import {
 
 export default function AutonomousOperations() {
   const [autonomyLevel, setAutonomyLevel] = useState(89);
+  const [location, navigate] = useLocation();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [systemsEnabled, setSystemsEnabled] = useState({
     selfHealing: true,
     autoOptimization: true,
@@ -139,11 +146,46 @@ export default function AutonomousOperations() {
     }
   ];
 
+  // Mutation to toggle autonomous systems
+  const toggleSystemMutation = useMutation({
+    mutationFn: async (data: { system: string; enabled: boolean }) => {
+      const token = localStorage.getItem('volttera_token');
+      const response = await apiRequest(
+        'POST',
+        '/api/autonomous/toggle',
+        data,
+        { Authorization: `Bearer ${token}` }
+      );
+      return response.json();
+    },
+    onSuccess: (data, variables) => {
+      toast({
+        title: "System Updated",
+        description: `${variables.system} has been ${variables.enabled ? 'enabled' : 'disabled'}`
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/autonomous/status'] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update system. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleSystemToggle = (key: string) => {
+    const newState = !systemsEnabled[key as keyof typeof systemsEnabled];
     setSystemsEnabled(prev => ({
       ...prev,
-      [key]: !prev[key as keyof typeof prev]
+      [key]: newState
     }));
+    
+    // Update backend
+    toggleSystemMutation.mutate({
+      system: key,
+      enabled: newState
+    });
   };
 
   return (
@@ -162,6 +204,9 @@ export default function AutonomousOperations() {
             <Activity className="w-4 h-4 mr-1" />
             {autonomyLevel}% Autonomous
           </Badge>
+          <Button variant="outline" onClick={() => navigate('/dashboard/ai-automation')}>
+            ← Back to AI Hub
+          </Button>
           <Button variant="outline">
             <Settings className="w-4 h-4 mr-2" />
             Configure AI
