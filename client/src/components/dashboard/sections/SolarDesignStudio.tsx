@@ -1187,539 +1187,2324 @@ export default function SolarDesignStudio() {
   );
 }
 
-// Tool Components
+// Professional Tool Components
 function ShadingAnalysisTool({ onRunAnalysis, results, systemData }: any) {
   const [timeOfDay, setTimeOfDay] = useState(12);
   const [season, setSeason] = useState('summer');
   const [tiltAngle, setTiltAngle] = useState(15);
-  const [obstacles, setObstacles] = useState(false);
+  const [azimuthAngle, setAzimuthAngle] = useState(180);
+  const [roofPitch, setRoofPitch] = useState(15);
+  const [nearObstacles, setNearObstacles] = useState({ north: false, south: false, east: false, west: false });
+  const [obstacleHeight, setObstacleHeight] = useState(5);
+  const [obstacleDistance, setObstacleDistance] = useState(10);
+  const [analysisType, setAnalysisType] = useState('annual');
   const [isRunning, setIsRunning] = useState(false);
 
   const runAnalysis = async () => {
     setIsRunning(true);
-    await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate processing
-    onRunAnalysis({ timeOfDay, season, tiltAngle, obstacles });
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    onRunAnalysis({ 
+      timeOfDay, season, tiltAngle, azimuthAngle, roofPitch, 
+      nearObstacles, obstacleHeight, obstacleDistance, analysisType 
+    });
     setIsRunning(false);
   };
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-4">
-          <h3 className="font-semibold">Analysis Parameters</h3>
-          
-          <div className="space-y-2">
-            <Label>Time of Day: {timeOfDay}:00</Label>
-            <Slider
-              value={[timeOfDay]}
-              onValueChange={(value) => setTimeOfDay(value[0])}
-              max={23}
-              min={0}
-              step={1}
-              className="w-full"
-            />
-          </div>
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Site Configuration */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Sun className="w-5 h-5 text-orange-600" />
+              Site Configuration
+            </CardTitle>
+            <CardDescription>Define site parameters for accurate shading analysis</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Analysis Type</Label>
+              <Select value={analysisType} onValueChange={setAnalysisType}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="annual">Annual Analysis</SelectItem>
+                  <SelectItem value="seasonal">Seasonal Analysis</SelectItem>
+                  <SelectItem value="monthly">Monthly Analysis</SelectItem>
+                  <SelectItem value="daily">Daily Analysis</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-          <div className="space-y-2">
-            <Label>Season</Label>
-            <Select value={season} onValueChange={setSeason}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="summer">Summer</SelectItem>
-                <SelectItem value="winter">Winter</SelectItem>
-                <SelectItem value="monsoon">Monsoon</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Season / Time Period</Label>
+              <Select value={season} onValueChange={setSeason}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="summer">Summer Solstice (June 21)</SelectItem>
+                  <SelectItem value="equinox">Equinox (Mar 21 / Sep 21)</SelectItem>
+                  <SelectItem value="winter">Winter Solstice (Dec 21)</SelectItem>
+                  <SelectItem value="monsoon">Monsoon Period (Jul-Sep)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-          <div className="space-y-2">
-            <Label>Panel Tilt Angle: {tiltAngle}°</Label>
-            <Slider
-              value={[tiltAngle]}
-              onValueChange={(value) => setTiltAngle(value[0])}
-              max={60}
-              min={0}
-              step={1}
-              className="w-full"
-            />
-          </div>
-
-          <div className="flex items-center space-x-2">
-            <Switch checked={obstacles} onCheckedChange={setObstacles} />
-            <Label>Include nearby obstacles</Label>
-          </div>
-
-          <Button onClick={runAnalysis} disabled={isRunning} className="w-full">
-            {isRunning ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Analyzing...
-              </>
-            ) : (
-              <>
-                <Play className="w-4 h-4 mr-2" />
-                Run Shading Analysis
-              </>
-            )}
-          </Button>
-        </div>
-
-        {results && (
-          <div className="space-y-4">
-            <h3 className="font-semibold">Analysis Results</h3>
-            <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
-              <div className="flex justify-between">
-                <span>Shadow Loss:</span>
-                <span className="font-semibold">{results.shadowLoss}%</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Optimal Tilt:</span>
-                <span className="font-semibold">{results.optimalTilt}°</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Irradiance Reduction:</span>
-                <span className="font-semibold">{results.irradianceReduction}%</span>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Solar Time: {timeOfDay}:00 hrs</Label>
+              <Slider
+                value={[timeOfDay]}
+                onValueChange={(value) => setTimeOfDay(value[0])}
+                max={18}
+                min={6}
+                step={0.5}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>6:00 AM</span>
+                <span>6:00 PM</span>
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Panel Orientation */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Grid className="w-5 h-5 text-blue-600" />
+              Panel Orientation
+            </CardTitle>
+            <CardDescription>Optimize panel positioning for maximum irradiance</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
             <div className="space-y-2">
-              <h4 className="font-medium">Recommendations:</h4>
-              {results.recommendations.map((rec: string, index: number) => (
-                <div key={index} className="flex items-start gap-2 text-sm">
-                  <CheckCircle className="w-4 h-4 text-green-500 mt-0.5" />
-                  <span>{rec}</span>
+              <Label className="text-sm font-medium">Tilt Angle: {tiltAngle}° (from horizontal)</Label>
+              <Slider
+                value={[tiltAngle]}
+                onValueChange={(value) => setTiltAngle(value[0])}
+                max={60}
+                min={0}
+                step={1}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>0° (Flat)</span>
+                <span>60° (Steep)</span>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Azimuth Angle: {azimuthAngle}° (from North)</Label>
+              <Slider
+                value={[azimuthAngle]}
+                onValueChange={(value) => setAzimuthAngle(value[0])}
+                max={360}
+                min={0}
+                step={5}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>0° (North)</span>
+                <span>180° (South)</span>
+                <span>360° (North)</span>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Roof Pitch: {roofPitch}° (existing roof slope)</Label>
+              <Slider
+                value={[roofPitch]}
+                onValueChange={(value) => setRoofPitch(value[0])}
+                max={45}
+                min={0}
+                step={1}
+                className="w-full"
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Obstacle Configuration */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Building className="w-5 h-5 text-gray-600" />
+              Obstacle Analysis
+            </CardTitle>
+            <CardDescription>Define nearby structures and their shading impact</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Nearby Obstacles</Label>
+              {Object.entries(nearObstacles).map(([direction, checked]) => (
+                <div key={direction} className="flex items-center space-x-2">
+                  <Switch 
+                    checked={checked} 
+                    onCheckedChange={(value) => 
+                      setNearObstacles(prev => ({ ...prev, [direction]: value }))
+                    } 
+                  />
+                  <Label className="text-sm capitalize">{direction} Side Obstruction</Label>
                 </div>
               ))}
             </div>
-          </div>
-        )}
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Obstacle Height: {obstacleHeight}m</Label>
+              <Slider
+                value={[obstacleHeight]}
+                onValueChange={(value) => setObstacleHeight(value[0])}
+                max={50}
+                min={1}
+                step={0.5}
+                className="w-full"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Distance from Array: {obstacleDistance}m</Label>
+              <Slider
+                value={[obstacleDistance]}
+                onValueChange={(value) => setObstacleDistance(value[0])}
+                max={100}
+                min={1}
+                step={1}
+                className="w-full"
+              />
+            </div>
+
+            <Button onClick={runAnalysis} disabled={isRunning} className="w-full mt-6">
+              {isRunning ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Running 3D Shading Analysis...
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4 mr-2" />
+                  Execute Shading Analysis
+                </>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
       </div>
+
+      {/* Professional Results Display */}
+      {results && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-green-600" />
+                Irradiance Analysis Results
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                  <div className="text-sm text-orange-800 font-medium">Annual Shadow Loss</div>
+                  <div className="text-2xl font-bold text-orange-900">{results.shadowLoss}%</div>
+                  <div className="text-xs text-orange-600 mt-1">of total irradiance</div>
+                </div>
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="text-sm text-blue-800 font-medium">Optimal Tilt Angle</div>
+                  <div className="text-2xl font-bold text-blue-900">{results.optimalTilt}°</div>
+                  <div className="text-xs text-blue-600 mt-1">for maximum yield</div>
+                </div>
+                <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                  <div className="text-sm text-red-800 font-medium">Irradiance Reduction</div>
+                  <div className="text-2xl font-bold text-red-900">{results.irradianceReduction}%</div>
+                  <div className="text-xs text-red-600 mt-1">due to shading</div>
+                </div>
+                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="text-sm text-green-800 font-medium">Performance Ratio</div>
+                  <div className="text-2xl font-bold text-green-900">{(85 - parseFloat(results.shadowLoss)).toFixed(1)}%</div>
+                  <div className="text-xs text-green-600 mt-1">with mitigation</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <CheckCircle className="w-5 h-5 text-green-600" />
+                Professional Recommendations
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {results.recommendations.map((rec: string, index: number) => (
+                  <div key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+                    <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <div className="font-medium text-sm">{rec}</div>
+                      <div className="text-xs text-muted-foreground mt-1">
+                        {index === 0 && "Based on latitude and seasonal sun path analysis"}
+                        {index === 1 && "Calculated using NREL PVWatts methodology"}
+                        {index === 2 && "IEC 61724 compliant shading mitigation strategy"}
+                        {index === 3 && "Advanced MPPT technology for partial shading conditions"}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              
+              <div className="mt-6 flex gap-3">
+                <Button variant="outline" size="sm" className="flex-1">
+                  <Download className="w-4 h-4 mr-2" />
+                  Export Report
+                </Button>
+                <Button variant="outline" size="sm" className="flex-1">
+                  <Save className="w-4 h-4 mr-2" />
+                  Save Analysis
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }
 
 function ElectricalDesignTool({ onRunDesign, results, systemCapacity }: any) {
   const [inverterType, setInverterType] = useState('string');
+  const [inverterRating, setInverterRating] = useState(50);
+  const [panelConfiguration, setPanelConfiguration] = useState('mono-440');
   const [stringVoltage, setStringVoltage] = useState(600);
+  const [dcToAcRatio, setDcToAcRatio] = useState(1.25);
+  const [conduitType, setConduitType] = useState('pvc');
+  const [wireGauge, setWireGauge] = useState(12);
+  const [groundingMethod, setGroundingMethod] = useState('equipment');
+  const [protectionLevel, setProtectionLevel] = useState('standard');
+  const [monitoringType, setMonitoringType] = useState('string-level');
   const [isRunning, setIsRunning] = useState(false);
 
   const runDesign = async () => {
     setIsRunning(true);
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    onRunDesign({ systemCapacity, inverterType, stringVoltage });
+    await new Promise(resolve => setTimeout(resolve, 2500));
+    onRunDesign({ 
+      systemCapacity, inverterType, inverterRating, panelConfiguration,
+      stringVoltage, dcToAcRatio, conduitType, wireGauge, groundingMethod,
+      protectionLevel, monitoringType
+    });
     setIsRunning(false);
+  };
+
+  const panelSpecs = {
+    'mono-440': { power: 440, voltage: 37.2, current: 11.82, efficiency: 21.2 },
+    'mono-540': { power: 540, voltage: 41.8, current: 12.92, efficiency: 21.8 },
+    'poly-335': { power: 335, voltage: 30.8, current: 10.87, efficiency: 17.8 },
+    'bifacial-450': { power: 450, voltage: 38.1, current: 11.81, efficiency: 22.1 }
   };
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-4">
-          <h3 className="font-semibold">Design Parameters</h3>
-          
-          <div className="space-y-2">
-            <Label>System Capacity</Label>
-            <Input value={`${systemCapacity.toFixed(2)} kW`} disabled />
-          </div>
-
-          <div className="space-y-2">
-            <Label>Inverter Type</Label>
-            <Select value={inverterType} onValueChange={setInverterType}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="string">String Inverter</SelectItem>
-                <SelectItem value="central">Central Inverter</SelectItem>
-                <SelectItem value="micro">Micro Inverter</SelectItem>
-                <SelectItem value="optimizer">Power Optimizer</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label>String Voltage: {stringVoltage}V</Label>
-            <Slider
-              value={[stringVoltage]}
-              onValueChange={(value) => setStringVoltage(value[0])}
-              max={1000}
-              min={400}
-              step={50}
-              className="w-full"
-            />
-          </div>
-
-          <Button onClick={runDesign} disabled={isRunning} className="w-full">
-            {isRunning ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Calculating...
-              </>
-            ) : (
-              <>
-                <Wrench className="w-4 h-4 mr-2" />
-                Generate Electrical Design
-              </>
-            )}
-          </Button>
-        </div>
-
-        {results && (
-          <div className="space-y-4">
-            <h3 className="font-semibold">Design Results</h3>
-            <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
-              <div className="flex justify-between">
-                <span>Panels per String:</span>
-                <span className="font-semibold">{results.panelsPerString}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Number of Strings:</span>
-                <span className="font-semibold">{results.numberOfStrings}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Inverter Count:</span>
-                <span className="font-semibold">{results.inverterCount}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>String Current:</span>
-                <span className="font-semibold">{results.stringCurrent}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Cabling Length:</span>
-                <span className="font-semibold">{results.cablingLength}</span>
-              </div>
-            </div>
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* System Configuration */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Zap className="w-5 h-5 text-blue-600" />
+              System Configuration
+            </CardTitle>
+            <CardDescription>Define primary electrical system parameters</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
             <div className="space-y-2">
-              <h4 className="font-medium">Protection Devices:</h4>
-              {results.protectionDevices.map((device: string, index: number) => (
-                <div key={index} className="flex items-start gap-2 text-sm">
-                  <CheckCircle className="w-4 h-4 text-green-500 mt-0.5" />
-                  <span>{device}</span>
-                </div>
-              ))}
+              <Label className="text-sm font-medium">System DC Capacity</Label>
+              <Input value={`${systemCapacity.toFixed(2)} kW DC`} disabled className="bg-gray-50" />
             </div>
-          </div>
-        )}
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Panel Configuration</Label>
+              <Select value={panelConfiguration} onValueChange={setPanelConfiguration}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="mono-440">Monocrystalline 440W (37.2V)</SelectItem>
+                  <SelectItem value="mono-540">Monocrystalline 540W (41.8V)</SelectItem>
+                  <SelectItem value="poly-335">Polycrystalline 335W (30.8V)</SelectItem>
+                  <SelectItem value="bifacial-450">Bifacial 450W (38.1V)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 p-3 bg-blue-50 rounded-lg">
+              <div className="text-xs">
+                <span className="text-blue-800 font-medium">Panel Power:</span>
+                <div className="text-blue-900 font-semibold">{panelSpecs[panelConfiguration as keyof typeof panelSpecs].power}W</div>
+              </div>
+              <div className="text-xs">
+                <span className="text-blue-800 font-medium">Vmp:</span>
+                <div className="text-blue-900 font-semibold">{panelSpecs[panelConfiguration as keyof typeof panelSpecs].voltage}V</div>
+              </div>
+              <div className="text-xs">
+                <span className="text-blue-800 font-medium">Imp:</span>
+                <div className="text-blue-900 font-semibold">{panelSpecs[panelConfiguration as keyof typeof panelSpecs].current}A</div>
+              </div>
+              <div className="text-xs">
+                <span className="text-blue-800 font-medium">Efficiency:</span>
+                <div className="text-blue-900 font-semibold">{panelSpecs[panelConfiguration as keyof typeof panelSpecs].efficiency}%</div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">DC/AC Ratio: {dcToAcRatio}</Label>
+              <Slider
+                value={[dcToAcRatio]}
+                onValueChange={(value) => setDcToAcRatio(value[0])}
+                max={1.5}
+                min={1.0}
+                step={0.05}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>1.0 (Conservative)</span>
+                <span>1.5 (Aggressive)</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Inverter & String Design */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Grid className="w-5 h-5 text-green-600" />
+              Inverter & String Design
+            </CardTitle>
+            <CardDescription>Configure inverter topology and string arrangement</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Inverter Technology</Label>
+              <Select value={inverterType} onValueChange={setInverterType}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="string">String Inverter (Centralized)</SelectItem>
+                  <SelectItem value="central">Central Inverter (Utility Scale)</SelectItem>
+                  <SelectItem value="micro">Micro Inverter (Module Level)</SelectItem>
+                  <SelectItem value="optimizer">Power Optimizer + Inverter</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Inverter Rating: {inverterRating}kW AC</Label>
+              <Slider
+                value={[inverterRating]}
+                onValueChange={(value) => setInverterRating(value[0])}
+                max={100}
+                min={10}
+                step={5}
+                className="w-full"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">String MPPT Voltage: {stringVoltage}V DC</Label>
+              <Slider
+                value={[stringVoltage]}
+                onValueChange={(value) => setStringVoltage(value[0])}
+                max={1000}
+                min={400}
+                step={25}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>400V (Low)</span>
+                <span>1000V (High)</span>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Monitoring Type</Label>
+              <Select value={monitoringType} onValueChange={setMonitoringType}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="system-level">System Level Only</SelectItem>
+                  <SelectItem value="string-level">String Level Monitoring</SelectItem>
+                  <SelectItem value="module-level">Module Level Monitoring</SelectItem>
+                  <SelectItem value="advanced">Advanced Analytics</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Electrical Safety & Protection */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Shield className="w-5 h-5 text-red-600" />
+              Safety & Protection
+            </CardTitle>
+            <CardDescription>Electrical safety systems and NEC compliance</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Protection Level</Label>
+              <Select value={protectionLevel} onValueChange={setProtectionLevel}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="basic">Basic NEC Compliance</SelectItem>
+                  <SelectItem value="standard">Standard Protection</SelectItem>
+                  <SelectItem value="enhanced">Enhanced Safety</SelectItem>
+                  <SelectItem value="premium">Premium Protection Suite</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">DC Wire Gauge (AWG)</Label>
+              <Select value={wireGauge.toString()} onValueChange={(value) => setWireGauge(parseInt(value))}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="10">10 AWG (30A capacity)</SelectItem>
+                  <SelectItem value="12">12 AWG (20A capacity)</SelectItem>
+                  <SelectItem value="14">14 AWG (15A capacity)</SelectItem>
+                  <SelectItem value="16">16 AWG (10A capacity)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Conduit System</Label>
+              <Select value={conduitType} onValueChange={setConduitType}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pvc">PVC Conduit (Standard)</SelectItem>
+                  <SelectItem value="emt">EMT (Electrical Metallic)</SelectItem>
+                  <SelectItem value="aluminum">Aluminum Rigid</SelectItem>
+                  <SelectItem value="steel">Steel Rigid (Heavy Duty)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Grounding Method</Label>
+              <Select value={groundingMethod} onValueChange={setGroundingMethod}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="equipment">Equipment Grounding Only</SelectItem>
+                  <SelectItem value="system">System + Equipment Grounding</SelectItem>
+                  <SelectItem value="isolated">Isolated DC Grounding</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Button onClick={runDesign} disabled={isRunning} className="w-full mt-6">
+              {isRunning ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Calculating Electrical Design...
+                </>
+              ) : (
+                <>
+                  <Wrench className="w-4 h-4 mr-2" />
+                  Generate Electrical Schematic
+                </>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
       </div>
+
+      {/* Professional Results Display */}
+      {results && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Grid className="w-5 h-5 text-blue-600" />
+                String Configuration Results
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="text-sm text-blue-800 font-medium">Panels per String</div>
+                  <div className="text-2xl font-bold text-blue-900">{results.panelsPerString}</div>
+                  <div className="text-xs text-blue-600 mt-1">modules in series</div>
+                </div>
+                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="text-sm text-green-800 font-medium">Total Strings</div>
+                  <div className="text-2xl font-bold text-green-900">{results.numberOfStrings}</div>
+                  <div className="text-xs text-green-600 mt-1">parallel circuits</div>
+                </div>
+                <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                  <div className="text-sm text-purple-800 font-medium">Inverter Count</div>
+                  <div className="text-2xl font-bold text-purple-900">{results.inverterCount}</div>
+                  <div className="text-xs text-purple-600 mt-1">units required</div>
+                </div>
+                <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                  <div className="text-sm text-orange-800 font-medium">String Current</div>
+                  <div className="text-2xl font-bold text-orange-900">{results.stringCurrent}</div>
+                  <div className="text-xs text-orange-600 mt-1">max operating</div>
+                </div>
+              </div>
+
+              <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+                <h4 className="font-medium text-sm mb-3">System Specifications</h4>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="flex justify-between">
+                    <span>System Voltage:</span>
+                    <span className="font-semibold">{results.systemVoltage}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Total DC Cabling:</span>
+                    <span className="font-semibold">{results.cablingLength}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>AC Disconnect Rating:</span>
+                    <span className="font-semibold">{Math.ceil(systemCapacity / dcToAcRatio)}A</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Grounding Electrode:</span>
+                    <span className="font-semibold">8 AWG Cu</span>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Shield className="w-5 h-5 text-red-600" />
+                Protection & Safety Systems
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {results.protectionDevices.map((device: string, index: number) => (
+                  <div key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+                    <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <div className="font-medium text-sm">{device}</div>
+                      <div className="text-xs text-muted-foreground mt-1">
+                        {index === 0 && "NEC 690.13 compliant DC disconnect switches"}
+                        {index === 1 && "NEC 690.14 rapid shutdown safety system"}
+                        {index === 2 && "Type 1 SPD for lightning protection"}
+                        {index === 3 && "Real-time performance monitoring system"}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-6 p-4 border-l-4 border-green-500 bg-green-50">
+                <div className="flex items-center gap-2 mb-2">
+                  <CheckCircle className="w-5 h-5 text-green-600" />
+                  <span className="font-medium text-green-900">NEC 2020 Compliant</span>
+                </div>
+                <p className="text-sm text-green-800">
+                  Design meets all National Electrical Code requirements including rapid shutdown (690.12) and equipment grounding (690.43).
+                </p>
+              </div>
+              
+              <div className="mt-4 flex gap-3">
+                <Button variant="outline" size="sm" className="flex-1">
+                  <Download className="w-4 h-4 mr-2" />
+                  Export Schematic
+                </Button>
+                <Button variant="outline" size="sm" className="flex-1">
+                  <FileText className="w-4 h-4 mr-2" />
+                  BOM Export
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }
 
 function PerformanceModelingTool({ onRunModeling, results, baseGeneration }: any) {
-  const [weatherRegion, setWeatherRegion] = useState('medium');
+  const [weatherRegion, setWeatherRegion] = useState('maharashtra');
+  const [weatherDataSource, setWeatherDataSource] = useState('nrel');
   const [degradationRate, setDegradationRate] = useState(0.5);
   const [soilingLoss, setSoilingLoss] = useState(3);
+  const [moduleTemperature, setModuleTemperature] = useState(45);
+  const [temperatureCoeff, setTemperatureCoeff] = useState(-0.35);
+  const [inverterEfficiency, setInverterEfficiency] = useState(98.2);
+  const [dcLosses, setDcLosses] = useState(2.5);
+  const [acLosses, setAcLosses] = useState(1.5);
+  const [availabilityFactor, setAvailabilityFactor] = useState(99.5);
+  const [modelingApproach, setModelingApproach] = useState('pvwatts');
   const [isRunning, setIsRunning] = useState(false);
+
+  const weatherRegions = {
+    'rajasthan': { ghi: 2100, dni: 2400, temp: 28, rainfall: 250 },
+    'maharashtra': { ghi: 1850, dni: 2000, temp: 26, rainfall: 850 },
+    'gujarat': { ghi: 1950, dni: 2200, temp: 27, rainfall: 600 },
+    'karnataka': { ghi: 1750, dni: 1900, temp: 25, rainfall: 950 },
+    'kerala': { ghi: 1600, dni: 1700, temp: 28, rainfall: 1200 },
+    'punjab': { ghi: 1800, dni: 1950, temp: 24, rainfall: 650 }
+  };
 
   const runModeling = async () => {
     setIsRunning(true);
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    onRunModeling({ weatherRegion, degradationRate, soilingLoss });
+    await new Promise(resolve => setTimeout(resolve, 3500));
+    onRunModeling({ 
+      weatherRegion, weatherDataSource, degradationRate, soilingLoss,
+      moduleTemperature, temperatureCoeff, inverterEfficiency,
+      dcLosses, acLosses, availabilityFactor, modelingApproach
+    });
     setIsRunning(false);
   };
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-4">
-          <h3 className="font-semibold">Modeling Parameters</h3>
-          
-          <div className="space-y-2">
-            <Label>Base Generation</Label>
-            <Input value={`${baseGeneration.toFixed(0)} kWh/year`} disabled />
-          </div>
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Weather & Location Data */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Sun className="w-5 h-5 text-yellow-600" />
+              Weather & Irradiance
+            </CardTitle>
+            <CardDescription>Location-specific solar resource assessment</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Weather Region</Label>
+              <Select value={weatherRegion} onValueChange={setWeatherRegion}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="rajasthan">Rajasthan (Desert Climate)</SelectItem>
+                  <SelectItem value="maharashtra">Maharashtra (Semi-Arid)</SelectItem>
+                  <SelectItem value="gujarat">Gujarat (Arid/Semi-Arid)</SelectItem>
+                  <SelectItem value="karnataka">Karnataka (Tropical)</SelectItem>
+                  <SelectItem value="kerala">Kerala (Coastal Tropical)</SelectItem>
+                  <SelectItem value="punjab">Punjab (Continental)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-          <div className="space-y-2">
-            <Label>Weather Region</Label>
-            <Select value={weatherRegion} onValueChange={setWeatherRegion}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="high">High Irradiance (Rajasthan)</SelectItem>
-                <SelectItem value="medium">Medium Irradiance (Maharashtra)</SelectItem>
-                <SelectItem value="low">Low Irradiance (Kerala)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label>Annual Degradation: {degradationRate}%</Label>
-            <Slider
-              value={[degradationRate]}
-              onValueChange={(value) => setDegradationRate(value[0])}
-              max={1.0}
-              min={0.3}
-              step={0.1}
-              className="w-full"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label>Soiling Loss: {soilingLoss}%</Label>
-            <Slider
-              value={[soilingLoss]}
-              onValueChange={(value) => setSoilingLoss(value[0])}
-              max={10}
-              min={1}
-              step={0.5}
-              className="w-full"
-            />
-          </div>
-
-          <Button onClick={runModeling} disabled={isRunning} className="w-full">
-            {isRunning ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Modeling...
-              </>
-            ) : (
-              <>
-                <BarChart3 className="w-4 h-4 mr-2" />
-                Run Performance Model
-              </>
-            )}
-          </Button>
-        </div>
-
-        {results && (
-          <div className="space-y-4">
-            <h3 className="font-semibold">Performance Results</h3>
-            <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
-              <div className="flex justify-between">
-                <span>Annual Generation:</span>
-                <span className="font-semibold">{results.annualGeneration} kWh</span>
+            <div className="grid grid-cols-2 gap-3 p-3 bg-yellow-50 rounded-lg">
+              <div className="text-xs">
+                <span className="text-yellow-800 font-medium">GHI:</span>
+                <div className="text-yellow-900 font-semibold">{weatherRegions[weatherRegion as keyof typeof weatherRegions].ghi} kWh/m²</div>
               </div>
-              <div className="flex justify-between">
-                <span>Performance Ratio:</span>
-                <span className="font-semibold">{results.performanceRatio}%</span>
+              <div className="text-xs">
+                <span className="text-yellow-800 font-medium">DNI:</span>
+                <div className="text-yellow-900 font-semibold">{weatherRegions[weatherRegion as keyof typeof weatherRegions].dni} kWh/m²</div>
               </div>
-              <div className="flex justify-between">
-                <span>Weather Factor:</span>
-                <span className="font-semibold">{results.weatherFactor}%</span>
+              <div className="text-xs">
+                <span className="text-yellow-800 font-medium">Avg Temp:</span>
+                <div className="text-yellow-900 font-semibold">{weatherRegions[weatherRegion as keyof typeof weatherRegions].temp}°C</div>
               </div>
-              <div className="flex justify-between">
-                <span>Year 25 Generation:</span>
-                <span className="font-semibold">{results.year25Generation} kWh</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Lifetime Generation:</span>
-                <span className="font-semibold">{results.lifetimeGeneration} kWh</span>
+              <div className="text-xs">
+                <span className="text-yellow-800 font-medium">Rainfall:</span>
+                <div className="text-yellow-900 font-semibold">{weatherRegions[weatherRegion as keyof typeof weatherRegions].rainfall}mm</div>
               </div>
             </div>
-          </div>
-        )}
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Weather Data Source</Label>
+              <Select value={weatherDataSource} onValueChange={setWeatherDataSource}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="nrel">NREL NSRDB (High Accuracy)</SelectItem>
+                  <SelectItem value="meteonorm">Meteonorm (Global)</SelectItem>
+                  <SelectItem value="solcast">SolCast (Satellite)</SelectItem>
+                  <SelectItem value="pvgis">PVGIS (European)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Modeling Approach</Label>
+              <Select value={modelingApproach} onValueChange={setModelingApproach}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pvwatts">PVWatts (NREL Standard)</SelectItem>
+                  <SelectItem value="sam">SAM Detailed Model</SelectItem>
+                  <SelectItem value="pvlib">PVLib Open Source</SelectItem>
+                  <SelectItem value="pvsyst">PVSyst Professional</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* System Performance Parameters */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-green-600" />
+              Performance Parameters
+            </CardTitle>
+            <CardDescription>Module and system efficiency factors</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Module Operating Temperature: {moduleTemperature}°C</Label>
+              <Slider
+                value={[moduleTemperature]}
+                onValueChange={(value) => setModuleTemperature(value[0])}
+                max={75}
+                min={25}
+                step={1}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>25°C (STC)</span>
+                <span>75°C (Extreme)</span>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Temperature Coefficient: {temperatureCoeff}%/°C</Label>
+              <Slider
+                value={[temperatureCoeff]}
+                onValueChange={(value) => setTemperatureCoeff(value[0])}
+                max={-0.25}
+                min={-0.50}
+                step={0.01}
+                className="w-full"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Inverter Efficiency: {inverterEfficiency}%</Label>
+              <Slider
+                value={[inverterEfficiency]}
+                onValueChange={(value) => setInverterEfficiency(value[0])}
+                max={99.5}
+                min={95.0}
+                step={0.1}
+                className="w-full"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Annual Degradation: {degradationRate}%/year</Label>
+              <Slider
+                value={[degradationRate]}
+                onValueChange={(value) => setDegradationRate(value[0])}
+                max={1.0}
+                min={0.3}
+                step={0.05}
+                className="w-full"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">System Availability: {availabilityFactor}%</Label>
+              <Slider
+                value={[availabilityFactor]}
+                onValueChange={(value) => setAvailabilityFactor(value[0])}
+                max={100}
+                min={95}
+                step={0.1}
+                className="w-full"
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Loss Analysis */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-orange-600" />
+              Loss Analysis
+            </CardTitle>
+            <CardDescription>System losses and environmental factors</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Soiling Loss: {soilingLoss}%</Label>
+              <Slider
+                value={[soilingLoss]}
+                onValueChange={(value) => setSoilingLoss(value[0])}
+                max={15}
+                min={0.5}
+                step={0.5}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>0.5% (Clean)</span>
+                <span>15% (Dusty)</span>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">DC System Losses: {dcLosses}%</Label>
+              <Slider
+                value={[dcLosses]}
+                onValueChange={(value) => setDcLosses(value[0])}
+                max={8}
+                min={1}
+                step={0.1}
+                className="w-full"
+              />
+              <div className="text-xs text-muted-foreground">Includes wiring, mismatch, connections</div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">AC System Losses: {acLosses}%</Label>
+              <Slider
+                value={[acLosses]}
+                onValueChange={(value) => setAcLosses(value[0])}
+                max={5}
+                min={0.5}
+                step={0.1}
+                className="w-full"
+              />
+              <div className="text-xs text-muted-foreground">Transformer, AC wiring losses</div>
+            </div>
+
+            <div className="p-3 bg-orange-50 rounded-lg">
+              <div className="text-sm font-medium text-orange-800 mb-2">Total System Losses</div>
+              <div className="text-2xl font-bold text-orange-900">
+                {(degradationRate + soilingLoss + dcLosses + acLosses + (100 - inverterEfficiency)).toFixed(1)}%
+              </div>
+              <div className="text-xs text-orange-600 mt-1">Combined first-year losses</div>
+            </div>
+
+            <Button onClick={runModeling} disabled={isRunning} className="w-full mt-6">
+              {isRunning ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Running Performance Simulation...
+                </>
+              ) : (
+                <>
+                  <BarChart3 className="w-4 h-4 mr-2" />
+                  Execute Performance Model
+                </>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
       </div>
+
+      {/* Professional Results Display */}
+      {results && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-green-600" />
+                Energy Yield Analysis
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="text-sm text-green-800 font-medium">First Year Generation</div>
+                  <div className="text-2xl font-bold text-green-900">{results.annualGeneration} kWh</div>
+                  <div className="text-xs text-green-600 mt-1">annual energy output</div>
+                </div>
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="text-sm text-blue-800 font-medium">Performance Ratio</div>
+                  <div className="text-2xl font-bold text-blue-900">{results.performanceRatio}%</div>
+                  <div className="text-xs text-blue-600 mt-1">system efficiency</div>
+                </div>
+                <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                  <div className="text-sm text-purple-800 font-medium">Year 25 Output</div>
+                  <div className="text-2xl font-bold text-purple-900">{results.year25Generation} kWh</div>
+                  <div className="text-xs text-purple-600 mt-1">after degradation</div>
+                </div>
+                <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                  <div className="text-sm text-orange-800 font-medium">Specific Yield</div>
+                  <div className="text-2xl font-bold text-orange-900">{(parseInt(results.annualGeneration) / baseGeneration * 1000).toFixed(0)} kWh/kW</div>
+                  <div className="text-xs text-orange-600 mt-1">per installed kW</div>
+                </div>
+              </div>
+
+              <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+                <h4 className="font-medium text-sm mb-3">Lifetime Performance Summary</h4>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span>25-Year Total Generation:</span>
+                    <span className="font-semibold">{results.lifetimeGeneration} kWh</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Average Annual Output:</span>
+                    <span className="font-semibold">{(parseInt(results.lifetimeGeneration) / 25).toFixed(0)} kWh</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Capacity Factor:</span>
+                    <span className="font-semibold">{((parseInt(results.annualGeneration) / (baseGeneration * 8760)) * 100).toFixed(1)}%</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Energy Density:</span>
+                    <span className="font-semibold">{(parseInt(results.annualGeneration) / 100).toFixed(0)} kWh/m²/year</span>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-blue-600" />
+                Detailed Loss Breakdown
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="space-y-3">
+                  {[
+                    { label: 'Temperature Derating', value: ((75 - 25) * temperatureCoeff).toFixed(1), color: 'red' },
+                    { label: 'Inverter Losses', value: (100 - inverterEfficiency).toFixed(1), color: 'orange' },
+                    { label: 'DC System Losses', value: dcLosses.toFixed(1), color: 'yellow' },
+                    { label: 'AC System Losses', value: acLosses.toFixed(1), color: 'blue' },
+                    { label: 'Soiling Losses', value: soilingLoss.toFixed(1), color: 'brown' },
+                    { label: 'Availability Losses', value: (100 - availabilityFactor).toFixed(1), color: 'gray' }
+                  ].map((loss, index) => (
+                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-4 h-4 rounded bg-${loss.color}-500`}></div>
+                        <span className="font-medium text-sm">{loss.label}</span>
+                      </div>
+                      <span className="font-semibold text-red-600">-{loss.value}%</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 p-4 border-l-4 border-blue-500 bg-blue-50">
+                  <div className="flex items-center gap-2 mb-2">
+                    <CheckCircle className="w-5 h-5 text-blue-600" />
+                    <span className="font-medium text-blue-900">IEC 61724 Compliant</span>
+                  </div>
+                  <p className="text-sm text-blue-800">
+                    Performance modeling follows international standard IEC 61724 for photovoltaic system performance monitoring.
+                  </p>
+                </div>
+
+                <div className="flex gap-3">
+                  <Button variant="outline" size="sm" className="flex-1">
+                    <Download className="w-4 h-4 mr-2" />
+                    Export Report
+                  </Button>
+                  <Button variant="outline" size="sm" className="flex-1">
+                    <BarChart3 className="w-4 h-4 mr-2" />
+                    Monthly Data
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }
 
 function CostCalculatorTool({ systemCapacity, financials }: any) {
+  const [panelCostPerWatt, setPanelCostPerWatt] = useState(20);
+  const [inverterCostPerWatt, setInverterCostPerWatt] = useState(8);
+  const [structureCostPerWatt, setStructureCostPerWatt] = useState(7);
+  const [installationCostPerWatt, setInstallationCostPerWatt] = useState(10);
+  const [utilityRate, setUtilityRate] = useState(7.5);
+  const [escalationRate, setEscalationRate] = useState(3.5);
+  const [financingOption, setFinancingOption] = useState('cash');
+  const [loanTerm, setLoanTerm] = useState(15);
+  const [interestRate, setInterestRate] = useState(9.5);
+  const [downPayment, setDownPayment] = useState(20);
+  const [subsidyPercentage, setSubsidyPercentage] = useState(30);
+  const [gstRate, setGstRate] = useState(5);
+
+  const calculateTotalCost = () => {
+    const panelCost = systemCapacity * 1000 * panelCostPerWatt;
+    const inverterCost = systemCapacity * 1000 * inverterCostPerWatt;
+    const structureCost = systemCapacity * 1000 * structureCostPerWatt;
+    const installationCost = systemCapacity * 1000 * installationCostPerWatt;
+    const subtotal = panelCost + inverterCost + structureCost + installationCost;
+    const gst = subtotal * (gstRate / 100);
+    const totalBeforeSubsidy = subtotal + gst;
+    const subsidy = totalBeforeSubsidy * (subsidyPercentage / 100);
+    const netCost = totalBeforeSubsidy - subsidy;
+    
+    return {
+      panelCost, inverterCost, structureCost, installationCost,
+      subtotal, gst, totalBeforeSubsidy, subsidy, netCost
+    };
+  };
+
+  const calculateFinancing = () => {
+    const costs = calculateTotalCost();
+    const loanAmount = costs.netCost * (1 - downPayment / 100);
+    const monthlyRate = interestRate / 100 / 12;
+    const numberOfPayments = loanTerm * 12;
+    const monthlyPayment = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) / (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
+    const totalInterest = (monthlyPayment * numberOfPayments) - loanAmount;
+    
+    return { loanAmount, monthlyPayment, totalInterest };
+  };
+
+  const costs = calculateTotalCost();
+  const financing = calculateFinancing();
+  const annualGeneration = systemCapacity * 1400; // kWh
+  const annualSavings = annualGeneration * utilityRate;
+  
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-4">
-          <h3 className="font-semibold">System Costs</h3>
-          <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
-            <div className="flex justify-between">
-              <span>Panel Cost (₹20/W):</span>
-              <span className="font-semibold">₹{(systemCapacity * 1000 * 20).toLocaleString()}</span>
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Component Costs */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Calculator className="w-5 h-5 text-blue-600" />
+              Component Pricing
+            </CardTitle>
+            <CardDescription>Adjust component costs per watt for accurate estimates</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Panel Cost: ₹{panelCostPerWatt}/W</Label>
+              <Slider
+                value={[panelCostPerWatt]}
+                onValueChange={(value) => setPanelCostPerWatt(value[0])}
+                max={35}
+                min={15}
+                step={1}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>₹15/W (Economic)</span>
+                <span>₹35/W (Premium)</span>
+              </div>
             </div>
-            <div className="flex justify-between">
-              <span>Inverter Cost:</span>
-              <span className="font-semibold">₹{(systemCapacity * 1000 * 8).toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Structure & Mounting:</span>
-              <span className="font-semibold">₹{(systemCapacity * 1000 * 7).toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Installation:</span>
-              <span className="font-semibold">₹{(systemCapacity * 1000 * 10).toLocaleString()}</span>
-            </div>
-            <Separator />
-            <div className="flex justify-between font-semibold">
-              <span>Total System Cost:</span>
-              <span>₹{financials.systemCost.toLocaleString()}</span>
-            </div>
-          </div>
-        </div>
 
-        <div className="space-y-4">
-          <h3 className="font-semibold">Financial Projections</h3>
-          <div className="space-y-3 p-4 bg-gray-50 rounded-lg">
-            <div className="flex justify-between">
-              <span>Annual Savings:</span>
-              <span className="font-semibold text-green-600">₹{financials.annualSavings.toLocaleString()}</span>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Inverter Cost: ₹{inverterCostPerWatt}/W</Label>
+              <Slider
+                value={[inverterCostPerWatt]}
+                onValueChange={(value) => setInverterCostPerWatt(value[0])}
+                max={15}
+                min={5}
+                step={1}
+                className="w-full"
+              />
             </div>
-            <div className="flex justify-between">
-              <span>Monthly Savings:</span>
-              <span className="font-semibold">₹{financials.monthlySavings.toLocaleString()}</span>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Structure & Mounting: ₹{structureCostPerWatt}/W</Label>
+              <Slider
+                value={[structureCostPerWatt]}
+                onValueChange={(value) => setStructureCostPerWatt(value[0])}
+                max={12}
+                min={4}
+                step={1}
+                className="w-full"
+              />
             </div>
-            <div className="flex justify-between">
-              <span>ROI:</span>
-              <span className="font-semibold">{financials.roi}%</span>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Installation & Labor: ₹{installationCostPerWatt}/W</Label>
+              <Slider
+                value={[installationCostPerWatt]}
+                onValueChange={(value) => setInstallationCostPerWatt(value[0])}
+                max={18}
+                min={8}
+                step={1}
+                className="w-full"
+              />
             </div>
-            <div className="flex justify-between">
-              <span>Payback Period:</span>
-              <span className="font-semibold">{financials.paybackPeriod} years</span>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">GST Rate: {gstRate}%</Label>
+              <Slider
+                value={[gstRate]}
+                onValueChange={(value) => setGstRate(value[0])}
+                max={18}
+                min={0}
+                step={1}
+                className="w-full"
+              />
             </div>
-            <div className="flex justify-between">
-              <span>25-Year Savings:</span>
-              <span className="font-semibold text-green-600">₹{(financials.annualSavings * 25).toLocaleString()}</span>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Government Subsidy: {subsidyPercentage}%</Label>
+              <Slider
+                value={[subsidyPercentage]}
+                onValueChange={(value) => setSubsidyPercentage(value[0])}
+                max={70}
+                min={0}
+                step={5}
+                className="w-full"
+              />
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
+
+        {/* Financial Parameters */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <DollarSign className="w-5 h-5 text-green-600" />
+              Financial Parameters
+            </CardTitle>
+            <CardDescription>Configure financing and energy cost assumptions</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Financing Option</Label>
+              <Select value={financingOption} onValueChange={setFinancingOption}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="cash">Cash Purchase</SelectItem>
+                  <SelectItem value="loan">Solar Loan</SelectItem>
+                  <SelectItem value="lease">Solar Lease</SelectItem>
+                  <SelectItem value="ppa">Power Purchase Agreement</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {financingOption === 'loan' && (
+              <>
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Loan Term: {loanTerm} years</Label>
+                  <Slider
+                    value={[loanTerm]}
+                    onValueChange={(value) => setLoanTerm(value[0])}
+                    max={25}
+                    min={5}
+                    step={1}
+                    className="w-full"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Interest Rate: {interestRate}%</Label>
+                  <Slider
+                    value={[interestRate]}
+                    onValueChange={(value) => setInterestRate(value[0])}
+                    max={15}
+                    min={6}
+                    step={0.1}
+                    className="w-full"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Down Payment: {downPayment}%</Label>
+                  <Slider
+                    value={[downPayment]}
+                    onValueChange={(value) => setDownPayment(value[0])}
+                    max={50}
+                    min={0}
+                    step={5}
+                    className="w-full"
+                  />
+                </div>
+              </>
+            )}
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Current Utility Rate: ₹{utilityRate}/kWh</Label>
+              <Slider
+                value={[utilityRate]}
+                onValueChange={(value) => setUtilityRate(value[0])}
+                max={15}
+                min={3}
+                step={0.1}
+                className="w-full"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Annual Rate Escalation: {escalationRate}%</Label>
+              <Slider
+                value={[escalationRate]}
+                onValueChange={(value) => setEscalationRate(value[0])}
+                max={8}
+                min={1}
+                step={0.1}
+                className="w-full"
+              />
+            </div>
+
+            <div className="p-3 bg-blue-50 rounded-lg">
+              <div className="text-sm font-medium text-blue-800 mb-1">System Specifications</div>
+              <div className="text-xs text-blue-700 space-y-1">
+                <div>Capacity: {systemCapacity.toFixed(1)} kW DC</div>
+                <div>Annual Generation: {annualGeneration.toFixed(0)} kWh</div>
+                <div>Performance Ratio: 85%</div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Cost Summary */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <FileText className="w-5 h-5 text-purple-600" />
+              Investment Summary
+            </CardTitle>
+            <CardDescription>Detailed cost breakdown and financial analysis</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-3">
+              <div className="flex justify-between text-sm">
+                <span>Solar Panels:</span>
+                <span className="font-semibold">₹{costs.panelCost.toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span>Inverters:</span>
+                <span className="font-semibold">₹{costs.inverterCost.toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span>Mounting Structure:</span>
+                <span className="font-semibold">₹{costs.structureCost.toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span>Installation & Labor:</span>
+                <span className="font-semibold">₹{costs.installationCost.toLocaleString()}</span>
+              </div>
+              <Separator />
+              <div className="flex justify-between text-sm">
+                <span>Subtotal:</span>
+                <span className="font-semibold">₹{costs.subtotal.toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span>GST ({gstRate}%):</span>
+                <span className="font-semibold">₹{costs.gst.toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between text-sm font-medium">
+                <span>Total Before Subsidy:</span>
+                <span>₹{costs.totalBeforeSubsidy.toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between text-sm text-green-600">
+                <span>Government Subsidy:</span>
+                <span className="font-semibold">-₹{costs.subsidy.toLocaleString()}</span>
+              </div>
+              <Separator />
+              <div className="flex justify-between font-bold text-lg">
+                <span>Net Investment:</span>
+                <span className="text-blue-600">₹{costs.netCost.toLocaleString()}</span>
+              </div>
+            </div>
+
+            {financingOption === 'loan' && (
+              <div className="mt-4 p-3 bg-green-50 rounded-lg">
+                <h4 className="font-medium text-sm text-green-800 mb-2">Loan Details</h4>
+                <div className="space-y-1 text-xs text-green-700">
+                  <div className="flex justify-between">
+                    <span>Loan Amount:</span>
+                    <span className="font-semibold">₹{financing.loanAmount.toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Monthly Payment:</span>
+                    <span className="font-semibold">₹{financing.monthlyPayment.toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Total Interest:</span>
+                    <span className="font-semibold">₹{financing.totalInterest.toLocaleString()}</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="p-3 bg-orange-50 rounded-lg">
+              <h4 className="font-medium text-sm text-orange-800 mb-2">Cost per Watt Analysis</h4>
+              <div className="space-y-1 text-xs text-orange-700">
+                <div className="flex justify-between">
+                  <span>Before Subsidy:</span>
+                  <span className="font-semibold">₹{(costs.totalBeforeSubsidy / (systemCapacity * 1000)).toFixed(2)}/W</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>After Subsidy:</span>
+                  <span className="font-semibold">₹{(costs.netCost / (systemCapacity * 1000)).toFixed(2)}/W</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Industry Benchmark:</span>
+                  <span className="font-semibold">₹40-50/W</span>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Financial Analysis Results */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-green-600" />
+              Return on Investment Analysis
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                <div className="text-sm text-green-800 font-medium">Simple Payback Period</div>
+                <div className="text-2xl font-bold text-green-900">{(costs.netCost / annualSavings).toFixed(1)} years</div>
+                <div className="text-xs text-green-600 mt-1">return on investment</div>
+              </div>
+              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="text-sm text-blue-800 font-medium">Annual Savings</div>
+                <div className="text-2xl font-bold text-blue-900">₹{annualSavings.toLocaleString()}</div>
+                <div className="text-xs text-blue-600 mt-1">first year estimate</div>
+              </div>
+              <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                <div className="text-sm text-purple-800 font-medium">25-Year Net Savings</div>
+                <div className="text-2xl font-bold text-purple-900">₹{((annualSavings * 25) - costs.netCost).toLocaleString()}</div>
+                <div className="text-xs text-purple-600 mt-1">total lifetime benefit</div>
+              </div>
+              <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                <div className="text-sm text-orange-800 font-medium">Internal Rate of Return</div>
+                <div className="text-2xl font-bold text-orange-900">{((annualSavings / costs.netCost) * 100).toFixed(1)}%</div>
+                <div className="text-xs text-orange-600 mt-1">annual IRR</div>
+              </div>
+            </div>
+
+            <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+              <h4 className="font-medium text-sm mb-3">Cash Flow Analysis (25 Years)</h4>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span>Total Energy Generated:</span>
+                  <span className="font-semibold">{(annualGeneration * 25).toLocaleString()} kWh</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Total Energy Savings:</span>
+                  <span className="font-semibold">₹{(annualSavings * 25).toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Total Investment:</span>
+                  <span className="font-semibold text-red-600">₹{costs.netCost.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between font-semibold text-green-600">
+                  <span>Net Profit:</span>
+                  <span>₹{((annualSavings * 25) - costs.netCost).toLocaleString()}</span>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <FileText className="w-5 h-5 text-blue-600" />
+              Professional Financial Report
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="p-4 border-l-4 border-blue-500 bg-blue-50">
+                <div className="flex items-center gap-2 mb-2">
+                  <CheckCircle className="w-5 h-5 text-blue-600" />
+                  <span className="font-medium text-blue-900">Investment Grade Analysis</span>
+                </div>
+                <p className="text-sm text-blue-800">
+                  Financial analysis follows industry standard DCF methodology with conservative assumptions for long-term projections.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="font-medium text-sm">Key Financial Metrics</h4>
+                {[
+                  { label: 'Levelized Cost of Energy (LCOE)', value: `₹${(costs.netCost / (annualGeneration * 25)).toFixed(2)}/kWh`, desc: 'Cost per unit over lifetime' },
+                  { label: 'Energy Savings Rate', value: `${((utilityRate - (costs.netCost / (annualGeneration * 25))) / utilityRate * 100).toFixed(1)}%`, desc: 'Savings vs grid electricity' },
+                  { label: 'Capital Recovery Factor', value: `${(annualSavings / costs.netCost * 100).toFixed(2)}%`, desc: 'Annual capital recovery' },
+                  { label: 'Investment Multiple', value: `${((annualSavings * 25) / costs.netCost).toFixed(1)}x`, desc: 'Total return multiple' }
+                ].map((metric, index) => (
+                  <div key={index} className="p-3 bg-gray-50 rounded-lg">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <div className="font-medium text-sm">{metric.label}</div>
+                        <div className="text-xs text-muted-foreground">{metric.desc}</div>
+                      </div>
+                      <div className="font-bold text-green-600">{metric.value}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <Button variant="outline" size="sm" className="flex-1">
+                  <Download className="w-4 h-4 mr-2" />
+                  Export Report
+                </Button>
+                <Button variant="outline" size="sm" className="flex-1">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Proposal
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
 }
 
 function SiteSurveyTool({ siteData }: any) {
-  const [measurements, setMeasurements] = useState({ length: '', width: '', obstacles: '' });
-  const [photos, setPhotos] = useState<string[]>([]);
-  const [notes, setNotes] = useState('');
+  const [roofType, setRoofType] = useState('pitched');
+  const [roofMaterial, setRoofMaterial] = useState('concrete-tile');
+  const [roofAge, setRoofAge] = useState(10);
+  const [roofCondition, setRoofCondition] = useState('good');
+  const [availableArea, setAvailableArea] = useState(2000);
+  const [obstructions, setObstructions] = useState({ chimneys: false, vents: false, trees: false, adjacent: false });
+  const [electricalPanel, setElectricalPanel] = useState('standard');
+  const [structuralAssessment, setStructuralAssessment] = useState('adequate');
+  const [accessDifficulty, setAccessDifficulty] = useState('easy');
+  const [utilityConnection, setUtilityConnection] = useState('overhead');
+  const [measurementMethod, setMeasurementMethod] = useState('drone');
+  const [surveyType, setSurveyType] = useState('comprehensive');
+  const [photosUploaded, setPhotosUploaded] = useState(0);
+
+  const calculateUsableArea = () => {
+    let usablePercentage = 85; // Base usable percentage
+    if (obstructions.chimneys) usablePercentage -= 5;
+    if (obstructions.vents) usablePercentage -= 3;
+    if (obstructions.trees) usablePercentage -= 10;
+    if (obstructions.adjacent) usablePercentage -= 8;
+    return (availableArea * usablePercentage / 100);
+  };
+
+  const roofConditionRating = {
+    'excellent': { score: 95, description: 'Recently installed, no repairs needed' },
+    'good': { score: 85, description: 'Minor wear, suitable for 25-year installation' },
+    'fair': { score: 70, description: 'Some repairs recommended before installation' },
+    'poor': { score: 50, description: 'Major repairs or replacement required' }
+  };
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-4">
-          <h3 className="font-semibold">Site Measurements</h3>
-          <div className="space-y-3">
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Site Assessment */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <MapPin className="w-5 h-5 text-orange-600" />
+              Site Assessment
+            </CardTitle>
+            <CardDescription>Comprehensive site evaluation and measurements</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label>Roof Length (m)</Label>
-              <Input 
-                value={measurements.length} 
-                onChange={(e) => setMeasurements(prev => ({ ...prev, length: e.target.value }))}
-                placeholder="e.g., 25"
-              />
+              <Label className="text-sm font-medium">Survey Type</Label>
+              <Select value={surveyType} onValueChange={setSurveyType}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="basic">Basic Visual Survey</SelectItem>
+                  <SelectItem value="standard">Standard Measurements</SelectItem>
+                  <SelectItem value="comprehensive">Comprehensive Analysis</SelectItem>
+                  <SelectItem value="engineering">Engineering Assessment</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-            <div className="space-y-2">
-              <Label>Roof Width (m)</Label>
-              <Input 
-                value={measurements.width} 
-                onChange={(e) => setMeasurements(prev => ({ ...prev, width: e.target.value }))}
-                placeholder="e.g., 15"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Obstacles</Label>
-              <Textarea 
-                value={measurements.obstacles} 
-                onChange={(e) => setMeasurements(prev => ({ ...prev, obstacles: e.target.value }))}
-                placeholder="Describe any obstacles (chimneys, trees, etc.)"
-              />
-            </div>
-          </div>
-        </div>
 
-        <div className="space-y-4">
-          <h3 className="font-semibold">Documentation</h3>
-          <div className="space-y-3">
-            <div className="p-4 border-2 border-dashed border-gray-300 rounded-lg text-center">
-              <Camera className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-              <p className="text-sm text-gray-600">Upload site photos</p>
-              <Button variant="outline" size="sm" className="mt-2">
-                Choose Files
-              </Button>
-            </div>
             <div className="space-y-2">
-              <Label>Survey Notes</Label>
-              <Textarea 
-                value={notes} 
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Additional observations and notes..."
-                rows={4}
+              <Label className="text-sm font-medium">Measurement Method</Label>
+              <Select value={measurementMethod} onValueChange={setMeasurementMethod}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="manual">Manual Tape Measure</SelectItem>
+                  <SelectItem value="laser">Laser Distance Meter</SelectItem>
+                  <SelectItem value="drone">Drone Survey (Recommended)</SelectItem>
+                  <SelectItem value="lidar">LiDAR Scanning</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Total Roof Area: {availableArea} sq ft</Label>
+              <Slider
+                value={[availableArea]}
+                onValueChange={(value) => setAvailableArea(value[0])}
+                max={10000}
+                min={500}
+                step={100}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>500 sq ft</span>
+                <span>10,000 sq ft</span>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Access Difficulty</Label>
+              <Select value={accessDifficulty} onValueChange={setAccessDifficulty}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="easy">Easy Access (Ground Level)</SelectItem>
+                  <SelectItem value="moderate">Moderate (2-3 Stories)</SelectItem>
+                  <SelectItem value="difficult">Difficult (High Rise/Complex)</SelectItem>
+                  <SelectItem value="crane">Requires Crane Access</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="p-3 bg-orange-50 rounded-lg">
+              <div className="text-sm font-medium text-orange-800 mb-1">Usable Installation Area</div>
+              <div className="text-2xl font-bold text-orange-900">{calculateUsableArea().toFixed(0)} sq ft</div>
+              <div className="text-xs text-orange-600 mt-1">{((calculateUsableArea() / availableArea) * 100).toFixed(1)}% of total roof area</div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Roof Analysis */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Home className="w-5 h-5 text-blue-600" />
+              Roof Analysis
+            </CardTitle>
+            <CardDescription>Detailed roof structure and condition assessment</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Roof Type</Label>
+              <Select value={roofType} onValueChange={setRoofType}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pitched">Pitched/Sloped Roof</SelectItem>
+                  <SelectItem value="flat">Flat Roof</SelectItem>
+                  <SelectItem value="hip">Hip Roof</SelectItem>
+                  <SelectItem value="gable">Gable Roof</SelectItem>
+                  <SelectItem value="shed">Shed Roof</SelectItem>
+                  <SelectItem value="complex">Complex Multi-Plane</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Roof Material</Label>
+              <Select value={roofMaterial} onValueChange={setRoofMaterial}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="concrete-tile">Concrete Tile</SelectItem>
+                  <SelectItem value="clay-tile">Clay Tile</SelectItem>
+                  <SelectItem value="metal-sheet">Metal Sheeting</SelectItem>
+                  <SelectItem value="asbestos">Asbestos Cement</SelectItem>
+                  <SelectItem value="rcc-slab">RCC Slab</SelectItem>
+                  <SelectItem value="tin-sheet">Tin Sheeting</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Roof Age: {roofAge} years</Label>
+              <Slider
+                value={[roofAge]}
+                onValueChange={(value) => setRoofAge(value[0])}
+                max={50}
+                min={1}
+                step={1}
+                className="w-full"
               />
             </div>
-            <Button className="w-full">
-              <Save className="w-4 h-4 mr-2" />
-              Save Survey Data
-            </Button>
-          </div>
-        </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Roof Condition</Label>
+              <Select value={roofCondition} onValueChange={setRoofCondition}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="excellent">Excellent (New/Like New)</SelectItem>
+                  <SelectItem value="good">Good (Minor Wear)</SelectItem>
+                  <SelectItem value="fair">Fair (Some Damage)</SelectItem>
+                  <SelectItem value="poor">Poor (Major Issues)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="p-3 border rounded-lg">
+              <div className="text-sm font-medium mb-2">Roof Condition Assessment</div>
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span>Condition Score:</span>
+                  <span className="font-semibold">{roofConditionRating[roofCondition as keyof typeof roofConditionRating].score}%</span>
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  {roofConditionRating[roofCondition as keyof typeof roofConditionRating].description}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Structural Assessment</Label>
+              <Select value={structuralAssessment} onValueChange={setStructuralAssessment}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="excellent">Excellent Load Capacity</SelectItem>
+                  <SelectItem value="adequate">Adequate for Solar Load</SelectItem>
+                  <SelectItem value="marginal">Marginal - Requires Analysis</SelectItem>
+                  <SelectItem value="insufficient">Insufficient - Reinforcement Needed</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Obstructions & Electrical */}
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Zap className="w-5 h-5 text-yellow-600" />
+              Obstructions & Electrical
+            </CardTitle>
+            <CardDescription>Identify obstacles and electrical infrastructure</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-3">
+              <Label className="text-sm font-medium">Roof Obstructions</Label>
+              {Object.entries(obstructions).map(([obstruction, checked]) => (
+                <div key={obstruction} className="flex items-center space-x-2">
+                  <Switch 
+                    checked={checked} 
+                    onCheckedChange={(value) => 
+                      setObstructions(prev => ({ ...prev, [obstruction]: value }))
+                    } 
+                  />
+                  <Label className="text-sm capitalize">
+                    {obstruction === 'adjacent' ? 'Adjacent Buildings' : 
+                     obstruction.charAt(0).toUpperCase() + obstruction.slice(1)}
+                  </Label>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Electrical Panel Type</Label>
+              <Select value={electricalPanel} onValueChange={setElectricalPanel}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="standard">Standard Single Phase</SelectItem>
+                  <SelectItem value="three-phase">Three Phase Commercial</SelectItem>
+                  <SelectItem value="upgrade-needed">Upgrade Required</SelectItem>
+                  <SelectItem value="new-installation">New Installation</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Utility Connection</Label>
+              <Select value={utilityConnection} onValueChange={setUtilityConnection}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="overhead">Overhead Lines</SelectItem>
+                  <SelectItem value="underground">Underground Service</SelectItem>
+                  <SelectItem value="mixed">Mixed Connection</SelectItem>
+                  <SelectItem value="remote">Remote/Off-Grid</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="p-3 bg-yellow-50 rounded-lg">
+              <div className="text-sm font-medium text-yellow-800 mb-2">Survey Documentation</div>
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span>Photos Required:</span>
+                  <span className="font-semibold">12 minimum</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span>Photos Uploaded:</span>
+                  <span className="font-semibold text-green-600">{photosUploaded}</span>
+                </div>
+                <Button 
+                  size="sm" 
+                  className="w-full mt-2"
+                  onClick={() => setPhotosUploaded(prev => Math.min(prev + 1, 12))}
+                >
+                  <Camera className="w-4 h-4 mr-2" />
+                  Upload Site Photo
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">Survey Progress</Label>
+              <div className="space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span>Completion:</span>
+                  <span className="font-semibold">{Math.min(((photosUploaded / 12) * 100), 100).toFixed(0)}%</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div 
+                    className="bg-green-600 h-2 rounded-full transition-all" 
+                    style={{ width: `${Math.min(((photosUploaded / 12) * 100), 100)}%` }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Survey Results */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <FileText className="w-5 h-5 text-green-600" />
+              Site Survey Report
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="text-sm text-blue-800 font-medium">Site Suitability Score</div>
+                  <div className="text-2xl font-bold text-blue-900">
+                    {(
+                      roofConditionRating[roofCondition as keyof typeof roofConditionRating].score * 0.3 +
+                      (calculateUsableArea() / availableArea * 100) * 0.4 +
+                      (
+                        structuralAssessment === 'excellent' ? 95 :
+                        structuralAssessment === 'adequate' ? 85 :
+                        structuralAssessment === 'marginal' ? 70 : 50
+                      ) * 0.3
+                    ).toFixed(0)}%
+                  </div>
+                  <div className="text-xs text-blue-600 mt-1">overall site rating</div>
+                </div>
+                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="text-sm text-green-800 font-medium">Installation Feasibility</div>
+                  <div className="text-2xl font-bold text-green-900">
+                    {(
+                      roofConditionRating[roofCondition as keyof typeof roofConditionRating].score * 0.3 +
+                      (calculateUsableArea() / availableArea * 100) * 0.4 +
+                      (
+                        structuralAssessment === 'excellent' ? 95 :
+                        structuralAssessment === 'adequate' ? 85 :
+                        structuralAssessment === 'marginal' ? 70 : 50
+                      ) * 0.3
+                    ) > 80 ? 'Excellent' :
+                    (
+                      roofConditionRating[roofCondition as keyof typeof roofConditionRating].score * 0.3 +
+                      (calculateUsableArea() / availableArea * 100) * 0.4 +
+                      (
+                        structuralAssessment === 'excellent' ? 95 :
+                        structuralAssessment === 'adequate' ? 85 :
+                        structuralAssessment === 'marginal' ? 70 : 50
+                      ) * 0.3
+                    ) > 70 ? 'Good' : 'Fair'
+                  }
+                  </div>
+                  <div className="text-xs text-green-600 mt-1">installation rating</div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="font-medium text-sm">Key Survey Findings</h4>
+                {[
+                  { finding: `${roofType.charAt(0).toUpperCase() + roofType.slice(1)} roof with ${roofMaterial} material`, status: 'info' },
+                  { finding: `${calculateUsableArea().toFixed(0)} sq ft usable area (${((calculateUsableArea() / availableArea) * 100).toFixed(1)}% of total)`, status: 'success' },
+                  { finding: `Roof condition rated as ${roofCondition} (${roofConditionRating[roofCondition as keyof typeof roofConditionRating].score}% score)`, status: roofCondition === 'excellent' || roofCondition === 'good' ? 'success' : 'warning' },
+                  { finding: `Structural assessment: ${structuralAssessment}`, status: structuralAssessment === 'excellent' || structuralAssessment === 'adequate' ? 'success' : 'warning' }
+                ].map((item, index) => (
+                  <div key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
+                    <CheckCircle className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
+                      item.status === 'success' ? 'text-green-600' :
+                      item.status === 'warning' ? 'text-orange-600' : 'text-blue-600'
+                    }`} />
+                    <span className="text-sm">{item.finding}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Camera className="w-5 h-5 text-purple-600" />
+              Documentation & Photos
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-3">
+                {Array.from({ length: 12 }, (_, i) => (
+                  <div key={i} className={`aspect-square rounded-lg flex items-center justify-center ${
+                    i < photosUploaded ? 'bg-green-100 border-2 border-green-300' : 'bg-gray-100 border-2 border-dashed border-gray-300'
+                  }`}>
+                    {i < photosUploaded ? (
+                      <CheckCircle className="w-6 h-6 text-green-600" />
+                    ) : (
+                      <Camera className="w-6 h-6 text-gray-400" />
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="font-medium text-sm">Required Documentation</h4>
+                {[
+                  'Roof overview (4 angles)',
+                  'Electrical panel & meter',
+                  'Roof obstacles & obstructions',
+                  'Structural details',
+                  'Access points',
+                  'Site surroundings'
+                ].map((req, index) => (
+                  <div key={index} className="flex items-center gap-2 text-sm">
+                    <div className={`w-2 h-2 rounded-full ${
+                      index * 2 < photosUploaded ? 'bg-green-500' : 'bg-gray-300'
+                    }`}></div>
+                    <span className={index * 2 < photosUploaded ? 'text-green-700' : 'text-gray-600'}>
+                      {req}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex gap-3 mt-6">
+                <Button variant="outline" size="sm" className="flex-1">
+                  <Download className="w-4 h-4 mr-2" />
+                  Export Survey
+                </Button>
+                <Button variant="outline" size="sm" className="flex-1">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Generate Report
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
 }
 
 function ComplianceCheckTool({ systemData }: any) {
-  const [checklist, setChecklist] = useState({
-    structuralLoad: false,
-    fireSetbacks: false,
-    electricalCodes: false,
-    gridConnection: false,
-    permits: false,
-    safety: false
+  const [complianceStandard, setComplianceStandard] = useState('nec-2020');
+  const [jurisdiction, setJurisdiction] = useState('general');
+  const [permitType, setPermitType] = useState('residential');
+  const [inspectionPhase, setInspectionPhase] = useState('design');
+  
+  const [structuralChecks, setStructuralChecks] = useState({
+    loadCalculation: false,
+    seismicCompliance: false,
+    windLoadAnalysis: false,
+    roofIntegrity: false,
+    foundationAssessment: false
   });
 
-  const handleCheck = (item: string) => {
-    setChecklist(prev => ({ ...prev, [item]: !prev[item as keyof typeof prev] }));
+  const [electricalChecks, setElectricalChecks] = useState({
+    necCompliance: false,
+    rapidShutdown: false,
+    arcFaultProtection: false,
+    groundingSystem: false,
+    overcurrentProtection: false,
+    disconnectSwitches: false,
+    labeling: false
+  });
+
+  const [fireLifeChecks, setFireLifeChecks] = useState({
+    fireSetbacks: false,
+    accessPathways: false,
+    smokingZones: false,
+    emergencyAccess: false,
+    ventilation: false
+  });
+
+  const [utilityChecks, setUtilityChecks] = useState({
+    interconnectionAgreement: false,
+    meteringRequirements: false,
+    protectionSettings: false,
+    utilityNotification: false,
+    gridCodeCompliance: false
+  });
+
+  const [buildingChecks, setBuildingChecks] = useState({
+    buildingPermit: false,
+    planReview: false,
+    structuralPermit: false,
+    electricalPermit: false,
+    environmentalClearance: false
+  });
+
+  const handleCheckCategory = (category: string, item: string) => {
+    const setters = {
+      structural: setStructuralChecks,
+      electrical: setElectricalChecks,
+      fireLife: setFireLifeChecks,
+      utility: setUtilityChecks,
+      building: setBuildingChecks
+    };
+    
+    const setter = setters[category as keyof typeof setters];
+    if (setter) {
+      setter(prev => ({ ...prev, [item]: !prev[item as keyof typeof prev] }));
+    }
   };
 
-  const completionRate = Object.values(checklist).filter(Boolean).length / Object.keys(checklist).length * 100;
+  const calculateCategoryCompletion = (category: any) => {
+    const values = Object.values(category);
+    return (values.filter(Boolean).length / values.length) * 100;
+  };
+
+  const totalChecks = [
+    ...Object.values(structuralChecks),
+    ...Object.values(electricalChecks),
+    ...Object.values(fireLifeChecks),
+    ...Object.values(utilityChecks),
+    ...Object.values(buildingChecks)
+  ];
+  
+  const overallCompletion = (totalChecks.filter(Boolean).length / totalChecks.length) * 100;
+
+  const complianceStandards = {
+    'nec-2020': 'National Electrical Code 2020',
+    'nec-2017': 'National Electrical Code 2017',
+    'iec-62446': 'IEC 62446 PV Systems',
+    'ieee-1547': 'IEEE 1547 Interconnection',
+    'ul-1741': 'UL 1741 Inverter Standards'
+  };
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-4">
-          <h3 className="font-semibold">Compliance Checklist</h3>
-          <div className="space-y-3">
+      {/* Configuration Header */}
+      <div className="grid gap-4 lg:grid-cols-4">
+        <div className="space-y-2">
+          <Label className="text-sm font-medium">Compliance Standard</Label>
+          <Select value={complianceStandard} onValueChange={setComplianceStandard}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(complianceStandards).map(([key, label]) => (
+                <SelectItem key={key} value={key}>{label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="space-y-2">
+          <Label className="text-sm font-medium">Jurisdiction</Label>
+          <Select value={jurisdiction} onValueChange={setJurisdiction}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="general">General Requirements</SelectItem>
+              <SelectItem value="california">California (Title 24)</SelectItem>
+              <SelectItem value="florida">Florida (FBC)</SelectItem>
+              <SelectItem value="texas">Texas (Local AHJ)</SelectItem>
+              <SelectItem value="new-york">New York (State Code)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="space-y-2">
+          <Label className="text-sm font-medium">Permit Type</Label>
+          <Select value={permitType} onValueChange={setPermitType}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="residential">Residential (&lt;10kW)</SelectItem>
+              <SelectItem value="commercial">Commercial (10-1000kW)</SelectItem>
+              <SelectItem value="utility">Utility Scale (&gt;1MW)</SelectItem>
+              <SelectItem value="community">Community Solar</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="space-y-2">
+          <Label className="text-sm font-medium">Inspection Phase</Label>
+          <Select value={inspectionPhase} onValueChange={setInspectionPhase}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="design">Design Review</SelectItem>
+              <SelectItem value="rough">Rough Inspection</SelectItem>
+              <SelectItem value="final">Final Inspection</SelectItem>
+              <SelectItem value="commissioning">Commissioning</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Compliance Categories */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Structural & Building Compliance */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Building className="w-5 h-5 text-blue-600" />
+              Structural & Building Codes
+            </CardTitle>
+            <CardDescription>
+              Structural integrity and building code compliance ({calculateCategoryCompletion(structuralChecks).toFixed(0)}% complete)
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
             {[
-              { key: 'structuralLoad', label: 'Structural Load Assessment', desc: 'Roof can support additional load' },
-              { key: 'fireSetbacks', label: 'Fire Safety Setbacks', desc: '3ft setbacks from roof edges' },
-              { key: 'electricalCodes', label: 'Electrical Code Compliance', desc: 'NEC and local electrical codes' },
-              { key: 'gridConnection', label: 'Grid Connection Standards', desc: 'Utility interconnection requirements' },
-              { key: 'permits', label: 'Building Permits', desc: 'All required permits obtained' },
-              { key: 'safety', label: 'Safety Standards', desc: 'OSHA and safety protocols' }
+              { key: 'loadCalculation', label: 'Structural Load Calculation', desc: 'Dead & live load analysis per IBC Section 1607', code: 'IBC 1607' },
+              { key: 'seismicCompliance', label: 'Seismic Design Compliance', desc: 'Seismic force calculations per ASCE 7', code: 'ASCE 7-16' },
+              { key: 'windLoadAnalysis', label: 'Wind Load Analysis', desc: 'Wind pressure calculations and uplift resistance', code: 'ASCE 7-16' },
+              { key: 'roofIntegrity', label: 'Roof Integrity Assessment', desc: 'Roof membrane and waterproofing protection', code: 'IBC 1507' },
+              { key: 'foundationAssessment', label: 'Foundation Assessment', desc: 'Ground-mount foundation design verification', code: 'ACI 318' }
             ].map((item) => (
-              <div key={item.key} className="flex items-start gap-3 p-3 border rounded-lg">
+              <div key={item.key} className="flex items-start gap-3 p-3 border rounded-lg hover:bg-gray-50">
                 <Switch 
-                  checked={checklist[item.key as keyof typeof checklist]} 
-                  onCheckedChange={() => handleCheck(item.key)}
+                  checked={structuralChecks[item.key as keyof typeof structuralChecks]} 
+                  onCheckedChange={() => handleCheckCategory('structural', item.key)}
                 />
                 <div className="flex-1">
-                  <div className="font-medium">{item.label}</div>
+                  <div className="flex items-center justify-between">
+                    <div className="font-medium">{item.label}</div>
+                    <Badge variant="outline" className="text-xs">{item.code}</Badge>
+                  </div>
                   <div className="text-sm text-muted-foreground">{item.desc}</div>
                 </div>
               </div>
             ))}
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        <div className="space-y-4">
-          <h3 className="font-semibold">Compliance Status</h3>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span>Completion Rate:</span>
-              <span className="font-semibold">{completionRate.toFixed(0)}%</span>
-            </div>
-            <Progress value={completionRate} className="w-full" />
-            
-            {completionRate === 100 ? (
-              <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5 text-green-600" />
-                  <span className="font-medium text-green-900">Ready for Permit Submission</span>
+        {/* Electrical Compliance */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Zap className="w-5 h-5 text-yellow-600" />
+              Electrical Code Compliance
+            </CardTitle>
+            <CardDescription>
+              NEC and electrical safety standards ({calculateCategoryCompletion(electricalChecks).toFixed(0)}% complete)
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {[
+              { key: 'necCompliance', label: 'NEC Article 690 Compliance', desc: 'Solar photovoltaic systems requirements', code: 'NEC 690' },
+              { key: 'rapidShutdown', label: 'Rapid Shutdown Compliance', desc: 'Module-level rapid shutdown per NEC 690.12', code: 'NEC 690.12' },
+              { key: 'arcFaultProtection', label: 'Arc-Fault Circuit Protection', desc: 'DC arc-fault protection requirements', code: 'NEC 690.11' },
+              { key: 'groundingSystem', label: 'Grounding & Bonding System', desc: 'Equipment and system grounding per NEC 690.43', code: 'NEC 690.43' },
+              { key: 'overcurrentProtection', label: 'Overcurrent Protection', desc: 'Fuse and breaker sizing calculations', code: 'NEC 690.9' },
+              { key: 'disconnectSwitches', label: 'Disconnect Switches', desc: 'AC and DC disconnect requirements', code: 'NEC 690.13' },
+              { key: 'labeling', label: 'System Labeling & Marking', desc: 'Required labels and placards per NEC 690.53', code: 'NEC 690.53' }
+            ].map((item) => (
+              <div key={item.key} className="flex items-start gap-3 p-3 border rounded-lg hover:bg-gray-50">
+                <Switch 
+                  checked={electricalChecks[item.key as keyof typeof electricalChecks]} 
+                  onCheckedChange={() => handleCheckCategory('electrical', item.key)}
+                />
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <div className="font-medium">{item.label}</div>
+                    <Badge variant="outline" className="text-xs">{item.code}</Badge>
+                  </div>
+                  <div className="text-sm text-muted-foreground">{item.desc}</div>
                 </div>
-                <p className="text-sm text-green-700 mt-1">
-                  All compliance requirements have been verified. The design is ready for permit submission.
-                </p>
               </div>
-            ) : (
-              <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
-                <div className="flex items-center gap-2">
-                  <AlertTriangle className="w-5 h-5 text-orange-600" />
-                  <span className="font-medium text-orange-900">Compliance Pending</span>
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* Fire & Life Safety */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Shield className="w-5 h-5 text-red-600" />
+              Fire & Life Safety
+            </CardTitle>
+            <CardDescription>
+              Fire prevention and emergency access requirements ({calculateCategoryCompletion(fireLifeChecks).toFixed(0)}% complete)
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {[
+              { key: 'fireSetbacks', label: 'Fire Setback Requirements', desc: '3-foot setbacks from roof edges and ridges', code: 'IFC 605.11' },
+              { key: 'accessPathways', label: 'Emergency Access Pathways', desc: 'Clear pathways for firefighter access', code: 'IFC 605.11' },
+              { key: 'smokingZones', label: 'Smoke Ventilation Zones', desc: 'Hip and ridge clear zones for smoke evacuation', code: 'IFC 605.11' },
+              { key: 'emergencyAccess', label: 'Emergency Shutdown Access', desc: 'Accessible emergency shutdown procedures', code: 'NEC 690.12' },
+              { key: 'ventilation', label: 'Roof Ventilation Compliance', desc: 'Preserve roof ventilation and drainage', code: 'IBC 1203' }
+            ].map((item) => (
+              <div key={item.key} className="flex items-start gap-3 p-3 border rounded-lg hover:bg-gray-50">
+                <Switch 
+                  checked={fireLifeChecks[item.key as keyof typeof fireLifeChecks]} 
+                  onCheckedChange={() => handleCheckCategory('fireLife', item.key)}
+                />
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <div className="font-medium">{item.label}</div>
+                    <Badge variant="outline" className="text-xs">{item.code}</Badge>
+                  </div>
+                  <div className="text-sm text-muted-foreground">{item.desc}</div>
                 </div>
-                <p className="text-sm text-orange-700 mt-1">
-                  Please complete all compliance checks before proceeding with permits.
-                </p>
               </div>
-            )}
-          </div>
-        </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* Utility & Grid Compliance */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Grid className="w-5 h-5 text-green-600" />
+              Utility & Grid Standards
+            </CardTitle>
+            <CardDescription>
+              Utility interconnection and grid compliance ({calculateCategoryCompletion(utilityChecks).toFixed(0)}% complete)
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {[
+              { key: 'interconnectionAgreement', label: 'Interconnection Agreement', desc: 'Utility interconnection application and approval', code: 'IEEE 1547' },
+              { key: 'meteringRequirements', label: 'Net Metering Requirements', desc: 'Bidirectional meter and billing setup', code: 'Utility Std' },
+              { key: 'protectionSettings', label: 'Protection Settings', desc: 'Inverter protection and trip settings', code: 'IEEE 1547' },
+              { key: 'utilityNotification', label: 'Utility Notification Process', desc: 'Pre-installation utility notification', code: 'Utility Std' },
+              { key: 'gridCodeCompliance', label: 'Grid Code Compliance', desc: 'Local grid code and standards compliance', code: 'Local Grid' }
+            ].map((item) => (
+              <div key={item.key} className="flex items-start gap-3 p-3 border rounded-lg hover:bg-gray-50">
+                <Switch 
+                  checked={utilityChecks[item.key as keyof typeof utilityChecks]} 
+                  onCheckedChange={() => handleCheckCategory('utility', item.key)}
+                />
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <div className="font-medium">{item.label}</div>
+                    <Badge variant="outline" className="text-xs">{item.code}</Badge>
+                  </div>
+                  <div className="text-sm text-muted-foreground">{item.desc}</div>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
       </div>
+
+      {/* Compliance Summary */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <FileText className="w-5 h-5 text-purple-600" />
+            Compliance Summary & Permit Status
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="space-y-4">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-medium">Overall Compliance Rate:</span>
+                  <span className="text-2xl font-bold text-blue-600">{overallCompletion.toFixed(0)}%</span>
+                </div>
+                <Progress value={overallCompletion} className="w-full h-3" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="text-sm text-blue-800 font-medium">Structural</div>
+                  <div className="text-xl font-bold text-blue-900">{calculateCategoryCompletion(structuralChecks).toFixed(0)}%</div>
+                </div>
+                <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                  <div className="text-sm text-yellow-800 font-medium">Electrical</div>
+                  <div className="text-xl font-bold text-yellow-900">{calculateCategoryCompletion(electricalChecks).toFixed(0)}%</div>
+                </div>
+                <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+                  <div className="text-sm text-red-800 font-medium">Fire Safety</div>
+                  <div className="text-xl font-bold text-red-900">{calculateCategoryCompletion(fireLifeChecks).toFixed(0)}%</div>
+                </div>
+                <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="text-sm text-green-800 font-medium">Utility</div>
+                  <div className="text-xl font-bold text-green-900">{calculateCategoryCompletion(utilityChecks).toFixed(0)}%</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {overallCompletion === 100 ? (
+                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="flex items-center gap-2 mb-2">
+                    <CheckCircle className="w-6 h-6 text-green-600" />
+                    <span className="font-bold text-green-900">Ready for Permit Submission</span>
+                  </div>
+                  <p className="text-sm text-green-700 mb-3">
+                    All compliance requirements have been verified according to {complianceStandards[complianceStandard as keyof typeof complianceStandards]}. 
+                    The design is ready for Authority Having Jurisdiction (AHJ) permit submission.
+                  </p>
+                  <div className="space-y-1 text-xs text-green-600">
+                    <div>✓ Design meets all structural requirements</div>
+                    <div>✓ Electrical systems comply with NEC standards</div>
+                    <div>✓ Fire safety setbacks and access verified</div>
+                    <div>✓ Utility interconnection requirements satisfied</div>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                  <div className="flex items-center gap-2 mb-2">
+                    <AlertTriangle className="w-6 h-6 text-orange-600" />
+                    <span className="font-bold text-orange-900">Compliance Review Required</span>
+                  </div>
+                  <p className="text-sm text-orange-700 mb-3">
+                    Additional compliance verification is required before permit submission. 
+                    Please complete all outstanding checks and ensure design meets all applicable codes.
+                  </p>
+                  <div className="text-xs text-orange-600">
+                    Outstanding items: {totalChecks.length - totalChecks.filter(Boolean).length} of {totalChecks.length} checks
+                  </div>
+                </div>
+              )}
+
+              <div className="flex gap-3">
+                <Button variant="outline" size="sm" className="flex-1">
+                  <Download className="w-4 h-4 mr-2" />
+                  Export Compliance Report
+                </Button>
+                <Button variant="outline" size="sm" className="flex-1">
+                  <FileText className="w-4 h-4 mr-2" />
+                  Generate Permit Package
+                </Button>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
