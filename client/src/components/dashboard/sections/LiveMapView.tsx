@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Wrapper, Status } from '@googlemaps/react-wrapper';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -53,12 +53,14 @@ interface MapComponentProps {
 
 // Google Maps Component
 function MapComponent({ center, zoom, plants, selectedPlant, onPlantSelect }: MapComponentProps) {
-  const [map, setMap] = useState<any>(null);
-  const [markers, setMarkers] = useState<any[]>([]);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<any>(null);
+  const markersRef = useRef<any[]>([]);
 
-  const mapRef = useCallback((node: HTMLDivElement | null) => {
-    if (node !== null && !map && window.google) {
-      const newMap = new window.google.maps.Map(node, {
+  // Initialize map only once
+  useEffect(() => {
+    if (mapRef.current && !mapInstanceRef.current && window.google) {
+      mapInstanceRef.current = new window.google.maps.Map(mapRef.current, {
         center,
         zoom,
         mapTypeId: 'satellite',
@@ -74,62 +76,71 @@ function MapComponent({ center, zoom, plants, selectedPlant, onPlantSelect }: Ma
         fullscreenControl: true,
         zoomControl: true
       });
-      setMap(newMap);
     }
-  }, [map, center, zoom]);
+  }, [center, zoom]);
 
+  // Update markers when plants data changes
   useEffect(() => {
-    if (map && plants) {
-      // Clear existing markers
-      markers.forEach(marker => marker.setMap(null));
-      
-      const newMarkers = plants.map((plant) => {
-        const position = {
-          lat: plant.latitude || (40.7128 + (Math.random() - 0.5) * 0.1),
-          lng: plant.longitude || (-74.0060 + (Math.random() - 0.5) * 0.1)
-        };
+    if (!mapInstanceRef.current || !plants) return;
 
-        const marker = new window.google.maps.Marker({
-          position,
-          map,
-          title: plant.name,
-          icon: {
-            path: window.google.maps.SymbolPath.CIRCLE,
-            scale: 15,
-            fillColor: plant.status === 'active' ? '#10b981' : plant.status === 'offline' ? '#ef4444' : '#f59e0b',
-            fillOpacity: 1,
-            strokeColor: '#ffffff',
-            strokeWeight: 3,
-          },
-        });
+    // Clear existing markers
+    markersRef.current.forEach(marker => marker.setMap(null));
+    markersRef.current = [];
+    
+    // Create new markers
+    const newMarkers = plants.map((plant) => {
+      const position = {
+        lat: plant.latitude || (40.7128 + (Math.random() - 0.5) * 0.1),
+        lng: plant.longitude || (-74.0060 + (Math.random() - 0.5) * 0.1)
+      };
 
-        const infoWindow = new window.google.maps.InfoWindow({
-          content: `
-            <div style="padding: 10px; min-width: 200px;">
-              <h3 style="margin: 0 0 8px 0; color: #1f2937; font-size: 16px; font-weight: bold;">${plant.name}</h3>
-              <div style="margin-bottom: 6px; color: #6b7280; font-size: 14px;">📍 ${plant.location}</div>
-              <div style="margin-bottom: 6px; color: #6b7280; font-size: 14px;">⚡ Capacity: ${plant.capacity} kW</div>
-              <div style="margin-bottom: 6px; color: #6b7280; font-size: 14px;">🔋 Current: ${plant.latestData?.currentPower || '0'} kW</div>
-              <div style="padding: 4px 8px; border-radius: 4px; display: inline-block; font-size: 12px; font-weight: bold;
-                background-color: ${plant.status === 'active' ? '#10b981' : plant.status === 'offline' ? '#ef4444' : '#f59e0b'}; 
-                color: white;">
-                ${plant.status.toUpperCase()}
-              </div>
-            </div>
-          `
-        });
-
-        marker.addListener('click', () => {
-          onPlantSelect(plant);
-          infoWindow.open(map, marker);
-        });
-
-        return marker;
+      const marker = new window.google.maps.Marker({
+        position,
+        map: mapInstanceRef.current,
+        title: plant.name,
+        icon: {
+          path: window.google.maps.SymbolPath.CIRCLE,
+          scale: 15,
+          fillColor: plant.status === 'active' ? '#10b981' : plant.status === 'offline' ? '#ef4444' : '#f59e0b',
+          fillOpacity: 1,
+          strokeColor: '#ffffff',
+          strokeWeight: 3,
+        },
       });
 
-      setMarkers(newMarkers);
-    }
-  }, [map, plants, onPlantSelect, markers]);
+      const infoWindow = new window.google.maps.InfoWindow({
+        content: `
+          <div style="padding: 10px; min-width: 200px;">
+            <h3 style="margin: 0 0 8px 0; color: #1f2937; font-size: 16px; font-weight: bold;">${plant.name}</h3>
+            <div style="margin-bottom: 6px; color: #6b7280; font-size: 14px;">📍 ${plant.location}</div>
+            <div style="margin-bottom: 6px; color: #6b7280; font-size: 14px;">⚡ Capacity: ${plant.capacity} kW</div>
+            <div style="margin-bottom: 6px; color: #6b7280; font-size: 14px;">🔋 Current: ${plant.latestData?.currentPower || '0'} kW</div>
+            <div style="padding: 4px 8px; border-radius: 4px; display: inline-block; font-size: 12px; font-weight: bold;
+              background-color: ${plant.status === 'active' ? '#10b981' : plant.status === 'offline' ? '#ef4444' : '#f59e0b'}; 
+              color: white;">
+              ${plant.status.toUpperCase()}
+            </div>
+          </div>
+        `
+      });
+
+      marker.addListener('click', () => {
+        onPlantSelect(plant);
+        infoWindow.open(mapInstanceRef.current, marker);
+      });
+
+      return marker;
+    });
+
+    markersRef.current = newMarkers;
+  }, [plants, onPlantSelect]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      markersRef.current.forEach(marker => marker.setMap(null));
+    };
+  }, []);
 
   return <div ref={mapRef} style={{ width: '100%', height: '100%' }} />;
 }
