@@ -4,14 +4,24 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { CloudSun, Shield, Activity, Zap, Sun, BarChart3, Cpu, Wifi } from 'lucide-react';
-import logoPath from '@assets/5df5451f-44d6-4b67-bda8-bd677fdb1020_1753704739009.jpeg';
+import { CloudSun, Shield, Activity, Zap, Sun, BarChart3, Cpu, Wifi, UserPlus, Play, CheckCircle } from 'lucide-react';
+import newLogoPath from '@assets/Volttera_Logo_Transparent_1756466851250.png';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  
+  // Registration form states
+  const [regName, setRegName] = useState('');
+  const [regContact, setRegContact] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [regQuery, setRegQuery] = useState('');
+  const [isRegLoading, setIsRegLoading] = useState(false);
+  
   const { login } = useAuth();
   const { toast } = useToast();
 
@@ -34,6 +44,42 @@ export default function Login() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleRegistration = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsRegLoading(true);
+
+    try {
+      // TODO: Implement actual registration API call
+      await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate API call
+      
+      toast({
+        title: "Registration submitted successfully!",
+        description: "We'll get back to you within 24 hours.",
+      });
+      
+      // Reset form
+      setRegName('');
+      setRegContact('');
+      setRegEmail('');
+      setRegQuery('');
+    } catch (error: any) {
+      toast({
+        title: "Registration failed",
+        description: error.message || "Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsRegLoading(false);
+    }
+  };
+
+  const handleDemo = () => {
+    toast({
+      title: "Demo requested!",
+      description: "Check your email for demo access instructions.",
+    });
   };
 
 
@@ -73,7 +119,7 @@ export default function Login() {
             {/* Company Logo */}
             <div className="flex items-center mb-8">
               <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 p-2 mr-4 shadow-2xl">
-                <img src={logoPath} alt="Volttera Logo" className="w-full h-full object-contain rounded-xl" />
+                <img src={newLogoPath} alt="Volttera Logo" className="w-full h-full object-contain rounded-xl" />
               </div>
               <div>
                 <h1 className="text-4xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
@@ -125,74 +171,213 @@ export default function Login() {
           </div>
         </div>
 
-        {/* Right Side - Login Form */}
+        {/* Right Side - Login/Registration/Demo Forms */}
         <div className="w-full lg:w-1/2 flex items-center justify-center px-4 py-8">
-          <Card className="w-full max-w-sm bg-white/95 backdrop-blur-xl border-0 shadow-2xl">
+          <Card className="w-full max-w-md bg-white/95 backdrop-blur-xl border-0 shadow-2xl">
             <CardContent className="pt-6 pb-6 px-6">
               <div className="text-center mb-6">
                 {/* Mobile Logo */}
                 <div className="lg:hidden flex items-center justify-center mb-4">
                   <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 p-2 shadow-2xl">
-                    <img src={logoPath} alt="Volttera Logo" className="w-full h-full object-contain rounded-xl" />
+                    <img src={newLogoPath} alt="Volttera Logo" className="w-full h-full object-contain rounded-xl" />
                   </div>
                 </div>
                 
                 <h2 className="text-2xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent mb-1">
-                  System Access
+                  Volttera OS
                 </h2>
-                <p className="text-sm text-gray-600">Enter your credentials to continue</p>
+                <p className="text-sm text-gray-600">Choose your access method</p>
                 <div className="w-12 h-1 bg-gradient-to-r from-blue-500 to-indigo-500 mx-auto mt-3 rounded-full"></div>
               </div>
               
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email" className="text-sm font-semibold text-gray-700">
-                    Email Address
-                  </Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="h-10 px-3 border-2 border-gray-200 focus:border-blue-500 rounded-lg transition-colors text-sm"
-                    placeholder="your@email.com"
-                    required
-                  />
-                </div>
+              <Tabs defaultValue="login" className="w-full">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="login" className="text-xs">Login</TabsTrigger>
+                  <TabsTrigger value="register" className="text-xs">Register</TabsTrigger>
+                  <TabsTrigger value="demo" className="text-xs">Demo</TabsTrigger>
+                </TabsList>
                 
-                <div className="space-y-2">
-                  <Label htmlFor="password" className="text-sm font-semibold text-gray-700">
-                    Password
-                  </Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="h-10 px-3 border-2 border-gray-200 focus:border-blue-500 rounded-lg transition-colors text-sm"
-                    placeholder="••••••••"
-                    required
-                  />
-                </div>
-                
-                <Button 
-                  type="submit" 
-                  className="w-full h-10 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-sm rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <div className="flex items-center">
-                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
-                      Authenticating...
+                {/* Login Tab */}
+                <TabsContent value="login" className="space-y-4 mt-6">
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="email" className="text-sm font-semibold text-gray-700">
+                        Email Address
+                      </Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="h-10 px-3 border-2 border-gray-200 focus:border-blue-500 rounded-lg transition-colors text-sm"
+                        placeholder="your@email.com"
+                        required
+                      />
                     </div>
-                  ) : (
-                    <div className="flex items-center">
-                      <Zap className="w-5 h-5 mr-3" />
-                      Access Dashboard
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="password" className="text-sm font-semibold text-gray-700">
+                        Password
+                      </Label>
+                      <Input
+                        id="password"
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="h-10 px-3 border-2 border-gray-200 focus:border-blue-500 rounded-lg transition-colors text-sm"
+                        placeholder="••••••••"
+                        required
+                      />
                     </div>
-                  )}
-                </Button>
-              </form>
+                    
+                    <Button 
+                      type="submit" 
+                      className="w-full h-10 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold text-sm rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
+                      disabled={isLoading}
+                    >
+                      {isLoading ? (
+                        <div className="flex items-center">
+                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
+                          Authenticating...
+                        </div>
+                      ) : (
+                        <div className="flex items-center">
+                          <Zap className="w-5 h-5 mr-3" />
+                          Access Dashboard
+                        </div>
+                      )}
+                    </Button>
+                  </form>
+                </TabsContent>
+
+                {/* Registration Tab */}
+                <TabsContent value="register" className="space-y-4 mt-6">
+                  <form onSubmit={handleRegistration} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="regName" className="text-sm font-semibold text-gray-700">
+                        Full Name
+                      </Label>
+                      <Input
+                        id="regName"
+                        type="text"
+                        value={regName}
+                        onChange={(e) => setRegName(e.target.value)}
+                        className="h-10 px-3 border-2 border-gray-200 focus:border-blue-500 rounded-lg transition-colors text-sm"
+                        placeholder="John Doe"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="regContact" className="text-sm font-semibold text-gray-700">
+                        Contact Number
+                      </Label>
+                      <Input
+                        id="regContact"
+                        type="tel"
+                        value={regContact}
+                        onChange={(e) => setRegContact(e.target.value)}
+                        className="h-10 px-3 border-2 border-gray-200 focus:border-blue-500 rounded-lg transition-colors text-sm"
+                        placeholder="+1 (555) 123-4567"
+                        required
+                      />
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="regEmail" className="text-sm font-semibold text-gray-700">
+                        Email Address
+                      </Label>
+                      <Input
+                        id="regEmail"
+                        type="email"
+                        value={regEmail}
+                        onChange={(e) => setRegEmail(e.target.value)}
+                        className="h-10 px-3 border-2 border-gray-200 focus:border-blue-500 rounded-lg transition-colors text-sm"
+                        placeholder="john@company.com"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="regQuery" className="text-sm font-semibold text-gray-700">
+                        Your Query/Requirements
+                      </Label>
+                      <Textarea
+                        id="regQuery"
+                        value={regQuery}
+                        onChange={(e) => setRegQuery(e.target.value)}
+                        className="px-3 py-2 border-2 border-gray-200 focus:border-blue-500 rounded-lg transition-colors text-sm resize-none"
+                        placeholder="Tell us about your solar project requirements..."
+                        rows={3}
+                        required
+                      />
+                    </div>
+                    
+                    <Button 
+                      type="submit" 
+                      className="w-full h-10 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold text-sm rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
+                      disabled={isRegLoading}
+                    >
+                      {isRegLoading ? (
+                        <div className="flex items-center">
+                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
+                          Submitting...
+                        </div>
+                      ) : (
+                        <div className="flex items-center">
+                          <UserPlus className="w-5 h-5 mr-3" />
+                          Submit Registration
+                        </div>
+                      )}
+                    </Button>
+                  </form>
+                </TabsContent>
+
+                {/* Demo Tab */}
+                <TabsContent value="demo" className="space-y-6 mt-6">
+                  <div className="text-center space-y-4">
+                    <div className="w-16 h-16 mx-auto bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center shadow-xl">
+                      <Play className="w-8 h-8 text-white" />
+                    </div>
+                    
+                    <div>
+                      <h3 className="text-lg font-bold text-gray-900 mb-2">Experience Volttera Live</h3>
+                      <p className="text-sm text-gray-600 mb-4">
+                        Get instant access to our interactive demo showcasing all revolutionary features.
+                      </p>
+                    </div>
+
+                    <div className="space-y-3 text-left">
+                      <div className="flex items-center space-x-3 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg">
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                        <span className="text-sm font-medium text-gray-700">Complete Solar Dashboard</span>
+                      </div>
+                      <div className="flex items-center space-x-3 p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg">
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                        <span className="text-sm font-medium text-gray-700">AI & Carbon Intelligence</span>
+                      </div>
+                      <div className="flex items-center space-x-3 p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg">
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                        <span className="text-sm font-medium text-gray-700">Solar Marketplace & Trading</span>
+                      </div>
+                    </div>
+                    
+                    <Button 
+                      onClick={handleDemo}
+                      className="w-full h-12 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold text-sm rounded-lg shadow-lg hover:shadow-xl transition-all duration-300"
+                    >
+                      <div className="flex items-center">
+                        <Play className="w-5 h-5 mr-3" />
+                        Launch Interactive Demo
+                      </div>
+                    </Button>
+
+                    <p className="text-xs text-gray-500 mt-4">
+                      No account required • Full feature access • 30-minute session
+                    </p>
+                  </div>
+                </TabsContent>
+              </Tabs>
               
               {/* Security Features */}
               <div className="mt-6 p-4 bg-gradient-to-br from-slate-50 to-blue-50 rounded-xl border border-slate-200">
@@ -220,13 +405,6 @@ export default function Login() {
                     </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Contact Admin Note */}
-              <div className="mt-4 text-center">
-                <p className="text-xs text-gray-500">
-                  New to Volttera? Contact your system administrator for access credentials.
-                </p>
               </div>
             </CardContent>
           </Card>

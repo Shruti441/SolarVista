@@ -52,7 +52,7 @@ export default function Header({
           </Button>
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-xl bg-gradient-to-br from-white to-blue-50 border border-white/50 p-2">
-              <img src="/volttera-logo.jpeg" alt="Volttera Logo" className="w-8 h-8 object-contain rounded-lg" />
+              <img src="/Volttera_Logo_Transparent_1756466851250.png" alt="Volttera Logo" className="w-8 h-8 object-contain rounded-lg" />
             </div>
             <div>
               <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 bg-clip-text text-transparent">{title}</h1>
