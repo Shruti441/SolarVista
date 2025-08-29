@@ -233,13 +233,6 @@ export const navigationConfig: NavigationItem[] = [
     requiredRole: 'both'
   },
   {
-    id: 'marketplace',
-    label: 'Solar Marketplace',
-    path: '/dashboard/marketplace',
-    icon: Store,
-    requiredRole: 'both'
-  },
-  {
     id: 'financial-intelligence',
     label: 'Financial Intelligence',
     path: '/dashboard/financial-intelligence',
@@ -259,13 +252,6 @@ export const navigationConfig: NavigationItem[] = [
     path: '/dashboard/global',
     icon: Globe,
     requiredRole: 'super_admin'
-  },
-  {
-    id: 'customer-experience',
-    label: 'Customer Experience',
-    path: '/dashboard/customer-experience',
-    icon: Sparkles,
-    requiredRole: 'both'
   },
   {
     id: 'settings',

@@ -42,11 +42,9 @@ import ComputerVision from '@/components/dashboard/sections/ComputerVision';
 import VoiceAssistant from '@/components/dashboard/sections/VoiceAssistant';
 import CarbonCredits from '@/components/dashboard/sections/CarbonCredits';
 import ESGReporting from '@/components/dashboard/sections/ESGReporting';
-import SolarMarketplace from '@/components/dashboard/sections/SolarMarketplace';
 import FinancialIntelligence from '@/components/dashboard/sections/FinancialIntelligence';
 import TechnologyStack from '@/components/dashboard/sections/TechnologyStack';
 import GlobalOperations from '@/components/dashboard/sections/GlobalOperations';
-import CustomerExperience from '@/components/dashboard/sections/CustomerExperience';
 
 interface DashboardProps {
   user?: any;
@@ -117,11 +115,9 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
     'predictive-maintenance': { title: 'Predictive Maintenance AI', subtitle: 'Machine learning-powered equipment health monitoring' },
     'ai-automation': { title: 'AI Automation Hub', subtitle: 'Next-generation autonomous solar plant operations' },
     'carbon-intelligence': { title: 'Carbon Intelligence Platform', subtitle: 'Automated carbon credit generation and ESG reporting' },
-    marketplace: { title: 'Solar Marketplace', subtitle: 'Equipment procurement and energy trading platform' },
     'financial-intelligence': { title: 'Financial Intelligence', subtitle: 'Advanced financial analytics and cryptocurrency integration' },
     technology: { title: 'Technology Stack', subtitle: 'Edge computing, IoT, AR, and quantum technologies' },
     global: { title: 'Global Operations', subtitle: 'Multi-language AI and worldwide scaling features' },
-    'customer-experience': { title: 'Customer Experience Revolution', subtitle: 'Personalized dashboards and gamification features' },
     reports: { title: 'Reports & Analytics', subtitle: 'Generate comprehensive PDF and Excel reports' },
     users: { title: 'User Management', subtitle: 'Manage system users and permissions' },
     'customer-management': { title: 'Customer Management', subtitle: 'Manage customer accounts and plant access' },
@@ -183,21 +179,6 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
       }
     }
 
-    if (section === 'marketplace') {
-      switch (subsection) {
-        case 'apps':
-          return <SolarMarketplace />;
-        case 'equipment':
-          return <SolarMarketplace />;
-        case 'services':
-          return <SolarMarketplace />;
-        case 'trading':
-          return <SolarMarketplace />;
-        default:
-          return <AIAutomation />;
-      }
-    }
-
     if (section === 'financial-intelligence') {
       switch (subsection) {
         case 'pricing':
@@ -244,23 +225,6 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
           return <GlobalOperations />;
         default:
           return <Settings />;
-      }
-    }
-
-    if (section === 'customer-experience') {
-      switch (subsection) {
-        case 'personalized':
-          return <CustomerExperience />;
-        case 'gamification':
-          return <CustomerExperience />;
-        case 'social':
-          return <CustomerExperience />;
-        case 'video':
-          return <CustomerExperience />;
-        case 'pwa':
-          return <CustomerExperience />;
-        default:
-          return <Overview />;
       }
     }
 
@@ -412,16 +376,12 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
         return <AIAutomation />;
       case 'carbon-intelligence':
         return <CarbonCredits />;
-      case 'marketplace':
-        return <SolarMarketplace />;
       case 'financial-intelligence':
         return <FinancialIntelligence />;
       case 'technology':
         return <TechnologyStack />;
       case 'global':
         return <GlobalOperations />;
-      case 'customer-experience':
-        return <CustomerExperience />;
       case 'reports':
         return <Reports />;
       case 'users':
