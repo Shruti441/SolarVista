@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { 
   PenTool, 
   Ruler, 
@@ -36,77 +37,254 @@ import {
   Share2,
   Printer,
   Camera,
-  Map as MapIcon
+  Map as MapIcon,
+  Loader2
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 
 interface DesignProject {
   id: string;
   name: string;
-  client: string;
+  clientName: string;
+  clientEmail?: string;
+  clientPhone?: string;
   status: 'draft' | 'in_review' | 'approved' | 'completed';
-  capacity: number;
-  estimatedCost: number;
+  designStep: number;
+  siteData?: any;
+  systemData?: any;
+  performanceData?: any;
+  financialData?: any;
+  proposalData?: any;
+  createdBy: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
 interface SiteData {
   address: string;
-  coordinates: { lat: number; lng: number };
+  coordinates?: { lat: number; lng: number };
   roofArea: number;
   roofType: string;
   orientation: string;
-  tilt: number;
-  shadingFactors: string[];
+  tilt?: number;
+  shadingFactors?: string[];
   utilityRate: number;
   averageConsumption: number;
 }
+
+interface SystemData {
+  panelType: string;
+  panelCount: number;
+  inverterType: string;
+  systemCapacity: number;
+  dcToAcRatio: number;
+  tiltAngle: number;
+  azimuthAngle: number;
+}
+
+// Form schemas
+const siteDataSchema = z.object({
+  address: z.string().min(1, 'Address is required'),
+  roofArea: z.number().min(1, 'Roof area must be greater than 0'),
+  roofType: z.string().min(1, 'Roof type is required'),
+  orientation: z.string().min(1, 'Orientation is required'),
+  averageConsumption: z.number().min(1, 'Consumption must be greater than 0'),
+  utilityRate: z.number().min(0.1, 'Utility rate must be greater than 0'),
+});
+
+const newProjectSchema = z.object({
+  name: z.string().min(1, 'Project name is required'),
+  clientName: z.string().min(1, 'Client name is required'),
+  clientEmail: z.string().email('Valid email required').optional().or(z.literal('')),
+  clientPhone: z.string().optional(),
+});
 
 export default function SolarDesignStudio() {
   const [location, navigate] = useLocation();
   const [activeProject, setActiveProject] = useState<string | null>(null);
   const [designStep, setDesignStep] = useState(1);
   const [siteData, setSiteData] = useState<Partial<SiteData>>({});
+  const [systemData, setSystemData] = useState<Partial<SystemData>>({});
+  const [activeTab, setActiveTab] = useState('projects');
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  // Sample design projects
-  const designProjects: DesignProject[] = [
-    {
-      id: '1',
-      name: 'Residential Solar - Sharma Residence',
-      client: 'Mr. Rajesh Sharma',
-      status: 'in_review',
-      capacity: 5.5,
-      estimatedCost: 275000,
-      createdAt: new Date(Date.now() - 86400000 * 3),
-      updatedAt: new Date(Date.now() - 86400000 * 1)
+  // Forms
+  const siteForm = useForm<z.infer<typeof siteDataSchema>>({
+    resolver: zodResolver(siteDataSchema),
+    defaultValues: {
+      address: '',
+      roofArea: 0,
+      roofType: '',
+      orientation: '',
+      averageConsumption: 0,
+      utilityRate: 7.5,
     },
-    {
-      id: '2',
-      name: 'Commercial Solar - Tech Park Delhi',
-      client: 'Delhi Tech Solutions Pvt Ltd',
-      status: 'approved',
-      capacity: 250,
-      estimatedCost: 12500000,
-      createdAt: new Date(Date.now() - 86400000 * 7),
-      updatedAt: new Date(Date.now() - 86400000 * 2)
+  });
+
+  const newProjectForm = useForm<z.infer<typeof newProjectSchema>>({
+    resolver: zodResolver(newProjectSchema),
+    defaultValues: {
+      name: '',
+      clientName: '',
+      clientEmail: '',
+      clientPhone: '',
     },
-    {
-      id: '3',
-      name: 'Industrial Solar - Manufacturing Unit',
-      client: 'Industrial Manufacturing Co.',
+  });
+
+  // Queries
+  const { data: designProjects = [], isLoading: loadingProjects } = useQuery({
+    queryKey: ['/api/design-projects'],
+    enabled: true,
+  });
+
+  const { data: designTemplates = [] } = useQuery({
+    queryKey: ['/api/design-templates'],
+    enabled: true,
+  });
+
+  // Mutations
+  const createProjectMutation = useMutation({
+    mutationFn: (data: any) => {
+      return fetch('/api/design-projects', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}` 
+        },
+        body: JSON.stringify(data),
+      }).then(res => res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/design-projects'] });
+      toast({
+        title: 'Success',
+        description: 'Design project created successfully',
+      });
+      setActiveTab('new-design');
+    },
+    onError: (error: any) => {
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to create project',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const updateProjectMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: any }) => {
+      return fetch(`/api/design-projects/${id}`, {
+        method: 'PUT',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}` 
+        },
+        body: JSON.stringify(data),
+      }).then(res => res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/design-projects'] });
+      toast({
+        title: 'Success',
+        description: 'Project updated successfully',
+      });
+    },
+  });
+
+  // Functions
+  const handleNewProject = () => {
+    setActiveProject(null);
+    setDesignStep(1);
+    setSiteData({});
+    setSystemData({});
+    newProjectForm.reset();
+    siteForm.reset();
+    setActiveTab('new-design');
+  };
+
+  const onCreateProject = (data: z.infer<typeof newProjectSchema>) => {
+    createProjectMutation.mutate({
+      ...data,
       status: 'draft',
-      capacity: 500,
-      estimatedCost: 25000000,
-      createdAt: new Date(Date.now() - 86400000 * 14),
-      updatedAt: new Date(Date.now() - 86400000 * 5)
+      designStep: 1,
+      siteData: {},
+      systemData: {},
+    });
+  };
+
+  const onSaveSiteData = (data: z.infer<typeof siteDataSchema>) => {
+    setSiteData(data);
+    if (activeProject) {
+      updateProjectMutation.mutate({
+        id: activeProject,
+        data: {
+          siteData: data,
+          designStep: Math.max(designStep, 2),
+        },
+      });
     }
-  ];
+    setDesignStep(2);
+    toast({
+      title: 'Site Data Saved',
+      description: 'Site analysis data has been saved successfully',
+    });
+  };
+
+  const calculatePanelLayout = () => {
+    const roofArea = siteForm.getValues('roofArea') || siteData.roofArea || 0;
+    const panelArea = 2.2; // sq.m per panel
+    const utilization = 0.85; // 85% roof utilization
+    return Math.floor((roofArea * utilization) / panelArea);
+  };
+
+  const calculateSystemCapacity = () => {
+    const panelCount = calculatePanelLayout();
+    const panelWattage = 440; // 440W panels
+    return (panelCount * panelWattage) / 1000; // in kW
+  };
+
+  const calculateFinancials = () => {
+    const systemCapacity = calculateSystemCapacity();
+    const costPerWatt = 45; // ₹45/W system cost
+    const systemCost = systemCapacity * 1000 * costPerWatt;
+    const annualGeneration = systemCapacity * 1400; // 1400 kWh/kW/year
+    const utilityRate = siteForm.getValues('utilityRate') || siteData.utilityRate || 7.5;
+    const annualSavings = annualGeneration * utilityRate;
+    const paybackPeriod = systemCost / annualSavings;
+    
+    return {
+      systemCost,
+      annualGeneration,
+      annualSavings,
+      paybackPeriod,
+      monthlyGeneration: annualGeneration / 12,
+      monthlySavings: annualSavings / 12,
+      roi: (annualSavings / systemCost) * 100,
+    };
+  };
+
+  const generateProposal = () => {
+    const systemMetrics = {
+      panelCount: calculatePanelLayout(),
+      systemCapacity: calculateSystemCapacity(),
+      ...calculateFinancials(),
+    };
+    
+    // In a real implementation, this would generate a PDF
+    toast({
+      title: 'Proposal Generated',
+      description: `Professional proposal ready for ${siteForm.getValues('address') || 'client'}`,
+    });
+    
+    return systemMetrics;
+  };
 
   const designStats = {
     totalProjects: 47,
@@ -131,31 +309,17 @@ export default function SolarDesignStudio() {
     { name: 'Power Optimizer 400W', efficiency: 99.5, cost: 12000 }
   ];
 
-  const handleNewDesign = () => {
-    setActiveProject(null);
-    setDesignStep(1);
-    setSiteData({});
+  const metrics = {
+    panelCount: calculatePanelLayout(),
+    systemCapacity: calculateSystemCapacity().toFixed(2),
+    annualGeneration: calculateFinancials().annualGeneration.toFixed(0),
+    annualSavings: calculateFinancials().annualSavings.toFixed(0),
+    systemCost: calculateFinancials().systemCost.toFixed(0),
+    paybackPeriod: calculateFinancials().paybackPeriod.toFixed(1),
+    monthlyGeneration: calculateFinancials().monthlyGeneration.toFixed(0),
+    monthlySavings: calculateFinancials().monthlySavings.toFixed(0),
+    roi: calculateFinancials().roi.toFixed(1),
   };
-
-  const calculateSystemMetrics = () => {
-    const panelCount = Math.floor((siteData.roofArea || 0) / 2.2); // ~2.2 sq.m per panel
-    const systemCapacity = panelCount * 0.44; // 440W panels
-    const annualGeneration = systemCapacity * 1400; // ~1400 kWh/kW in India
-    const annualSavings = annualGeneration * (siteData.utilityRate || 7); // ₹7 per kWh
-    const systemCost = systemCapacity * 45000; // ₹45/W system cost
-    const paybackPeriod = systemCost / annualSavings;
-
-    return {
-      panelCount,
-      systemCapacity: systemCapacity.toFixed(2),
-      annualGeneration: annualGeneration.toFixed(0),
-      annualSavings: annualSavings.toFixed(0),
-      systemCost: systemCost.toFixed(0),
-      paybackPeriod: paybackPeriod.toFixed(1)
-    };
-  };
-
-  const metrics = calculateSystemMetrics();
 
   return (
     <div className="space-y-6">
@@ -169,7 +333,7 @@ export default function SolarDesignStudio() {
           <p className="text-muted-foreground">Professional solar system design and client proposal generation</p>
         </div>
         <div className="flex items-center space-x-3">
-          <Button variant="outline" onClick={handleNewDesign}>
+          <Button variant="outline" onClick={handleNewProject}>
             <PenTool className="w-4 h-4 mr-2" />
             New Design
           </Button>
@@ -278,63 +442,174 @@ export default function SolarDesignStudio() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-blue-600" />
-                Recent Design Projects
+                Design Projects
               </CardTitle>
               <CardDescription>Manage and track your solar design projects</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {designProjects.map((project) => (
-                  <div key={project.id} className="p-4 rounded-lg border bg-gray-50/50 hover:bg-gray-100/50 transition-colors cursor-pointer">
-                    <div className="flex items-center justify-between mb-3">
-                      <div>
-                        <h4 className="font-semibold text-lg">{project.name}</h4>
-                        <p className="text-sm text-muted-foreground">Client: {project.client}</p>
+              {loadingProjects ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="w-6 h-6 animate-spin" />
+                  <span className="ml-2">Loading projects...</span>
+                </div>
+              ) : (!designProjects || (Array.isArray(designProjects) && designProjects.length === 0)) ? (
+                <div className="text-center py-8">
+                  <PenTool className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                  <h3 className="text-lg font-medium mb-2">No Design Projects</h3>
+                  <p className="text-muted-foreground mb-4">Create your first solar design project to get started</p>
+                  <Button onClick={handleNewProject}>
+                    <PenTool className="w-4 h-4 mr-2" />
+                    Create New Project
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {(designProjects as any[]).map((project: any) => (
+                    <div key={project.id} className="p-4 rounded-lg border bg-gray-50/50 hover:bg-gray-100/50 transition-colors cursor-pointer">
+                      <div className="flex items-center justify-between mb-3">
+                        <div>
+                          <h4 className="font-semibold text-lg">{project.name}</h4>
+                          <p className="text-sm text-muted-foreground">Client: {project.clientName}</p>
+                          {project.clientEmail && (
+                            <p className="text-xs text-muted-foreground">{project.clientEmail}</p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Badge variant={
+                            project.status === 'approved' ? 'default' :
+                            project.status === 'in_review' ? 'secondary' :
+                            project.status === 'completed' ? 'default' : 'outline'
+                          } className={
+                            project.status === 'approved' ? 'bg-green-100 text-green-800' :
+                            project.status === 'in_review' ? 'bg-orange-100 text-orange-800' :
+                            project.status === 'completed' ? 'bg-blue-100 text-blue-800' : ''
+                          }>
+                            {project.status.replace('_', ' ')}
+                          </Badge>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => {
+                              setActiveProject(project.id);
+                              setDesignStep(project.designStep || 1);
+                              setSiteData(project.siteData || {});
+                              setSystemData(project.systemData || {});
+                              setActiveTab('new-design');
+                            }}
+                          >
+                            <Eye className="w-4 h-4 mr-1" />
+                            Edit
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-3">
-                        <Badge variant={
-                          project.status === 'approved' ? 'default' :
-                          project.status === 'in_review' ? 'secondary' :
-                          project.status === 'completed' ? 'default' : 'outline'
-                        } className={
-                          project.status === 'approved' ? 'bg-green-100 text-green-800' :
-                          project.status === 'in_review' ? 'bg-orange-100 text-orange-800' :
-                          project.status === 'completed' ? 'bg-blue-100 text-blue-800' : ''
-                        }>
-                          {project.status.replace('_', ' ')}
-                        </Badge>
-                        <Button variant="outline" size="sm">
-                          <Eye className="w-4 h-4 mr-1" />
-                          View
-                        </Button>
+                      <div className="grid grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <span className="text-muted-foreground">Design Step:</span>
+                          <div className="font-semibold">Step {project.designStep || 1} of 5</div>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Status:</span>
+                          <div className="font-semibold capitalize">{project.status}</div>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Created:</span>
+                          <div className="font-semibold">{new Date(project.createdAt).toLocaleDateString()}</div>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Updated:</span>
+                          <div className="font-semibold">{new Date(project.updatedAt).toLocaleDateString()}</div>
+                        </div>
                       </div>
                     </div>
-                    <div className="grid grid-cols-4 gap-4 text-sm">
-                      <div>
-                        <span className="text-muted-foreground">Capacity:</span>
-                        <div className="font-semibold">{project.capacity} kW</div>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Estimated Cost:</span>
-                        <div className="font-semibold">₹{(project.estimatedCost / 100000).toFixed(1)}L</div>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Created:</span>
-                        <div className="font-semibold">{project.createdAt.toLocaleDateString()}</div>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Updated:</span>
-                        <div className="font-semibold">{project.updatedAt.toLocaleDateString()}</div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
 
         <TabsContent value="new-design" className="space-y-6">
+          {!activeProject && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <PenTool className="w-5 h-5 text-blue-600" />
+                  Create New Design Project
+                </CardTitle>
+                <CardDescription>Start a new solar design project for your client</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Form {...newProjectForm}>
+                  <form onSubmit={newProjectForm.handleSubmit(onCreateProject)} className="space-y-4">
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <FormField
+                        control={newProjectForm.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Project Name</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g., Residential Solar - Mumbai" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={newProjectForm.control}
+                        name="clientName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Client Name</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g., Mr. Rajesh Sharma" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={newProjectForm.control}
+                        name="clientEmail"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Client Email (Optional)</FormLabel>
+                            <FormControl>
+                              <Input type="email" placeholder="client@example.com" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={newProjectForm.control}
+                        name="clientPhone"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Client Phone (Optional)</FormLabel>
+                            <FormControl>
+                              <Input placeholder="+91 9876543210" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    <Button type="submit" disabled={createProjectMutation.isPending}>
+                      {createProjectMutation.isPending ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : (
+                        <PenTool className="w-4 h-4 mr-2" />
+                      )}
+                      Create Project
+                    </Button>
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+          )}
+
+          {activeProject && (
           <div className="grid gap-6 lg:grid-cols-3">
             {/* Design Wizard */}
             <Card className="lg:col-span-2">
@@ -549,6 +824,7 @@ export default function SolarDesignStudio() {
               </CardContent>
             </Card>
           </div>
+          )}
         </TabsContent>
 
         <TabsContent value="tools" className="space-y-6">

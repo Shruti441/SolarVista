@@ -1099,6 +1099,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Solar Design Studio API endpoints
+  app.get("/api/design-projects", authenticateToken, async (req: AuthenticatedRequest, res) => {
+    try {
+      const projects = await storage.getDesignProjects();
+      res.json(projects);
+    } catch (error) {
+      console.error("Error fetching design projects:", error);
+      res.status(500).json({ message: "Failed to fetch design projects" });
+    }
+  });
+
+  app.get("/api/design-projects/:id", authenticateToken, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { id } = req.params;
+      const project = await storage.getDesignProjectById(id);
+      if (!project) {
+        return res.status(404).json({ message: "Design project not found" });
+      }
+      res.json(project);
+    } catch (error) {
+      console.error("Error fetching design project:", error);
+      res.status(500).json({ message: "Failed to fetch design project" });
+    }
+  });
+
+  app.post("/api/design-projects", authenticateToken, async (req: AuthenticatedRequest, res) => {
+    try {
+      const validatedData = insertDesignProjectSchema.parse({
+        ...req.body,
+        createdBy: req.user?.id
+      });
+      const project = await storage.createDesignProject(validatedData);
+      res.status(201).json(project);
+    } catch (error) {
+      console.error("Error creating design project:", error);
+      res.status(400).json({ message: "Failed to create design project" });
+    }
+  });
+
+  app.put("/api/design-projects/:id", authenticateToken, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const project = await storage.updateDesignProject(id, updates);
+      if (!project) {
+        return res.status(404).json({ message: "Design project not found" });
+      }
+      res.json(project);
+    } catch (error) {
+      console.error("Error updating design project:", error);
+      res.status(400).json({ message: "Failed to update design project" });
+    }
+  });
+
+  app.delete("/api/design-projects/:id", authenticateToken, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteDesignProject(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting design project:", error);
+      res.status(500).json({ message: "Failed to delete design project" });
+    }
+  });
+
+  // Design Templates Routes
+  app.get("/api/design-templates", authenticateToken, async (req: AuthenticatedRequest, res) => {
+    try {
+      const templates = await storage.getDesignTemplates();
+      res.json(templates);
+    } catch (error) {
+      console.error("Error fetching design templates:", error);
+      res.status(500).json({ message: "Failed to fetch design templates" });
+    }
+  });
+
+  app.post("/api/design-templates", authenticateToken, async (req: AuthenticatedRequest, res) => {
+    try {
+      const validatedData = insertDesignTemplateSchema.parse({
+        ...req.body,
+        createdBy: req.user?.id
+      });
+      const template = await storage.createDesignTemplate(validatedData);
+      res.status(201).json(template);
+    } catch (error) {
+      console.error("Error creating design template:", error);
+      res.status(400).json({ message: "Failed to create design template" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time updates

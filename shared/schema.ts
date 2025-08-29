@@ -230,6 +230,37 @@ export const financialData = pgTable("financial_data", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Solar Design Projects
+export const designProjects = pgTable("design_projects", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  clientName: text("client_name").notNull(),
+  clientEmail: text("client_email"),
+  clientPhone: text("client_phone"),
+  status: text("status").notNull().default("draft"), // 'draft', 'in_review', 'approved', 'completed'
+  designStep: integer("design_step").default(1),
+  siteData: jsonb("site_data"), // Site analysis data
+  systemData: jsonb("system_data"), // System configuration
+  performanceData: jsonb("performance_data"), // Performance calculations
+  financialData: jsonb("financial_data"), // Cost and ROI data
+  proposalData: jsonb("proposal_data"), // Proposal content
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Design Templates
+export const designTemplates = pgTable("design_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description"),
+  category: text("category").notNull(), // 'residential', 'commercial', 'industrial'
+  templateData: jsonb("template_data").notNull(),
+  isPublic: boolean("is_public").default(false),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   userPlants: many(userPlants),
@@ -322,6 +353,17 @@ export const insertFinancialDataSchema = createInsertSchema(financialData).omit(
   createdAt: true,
 });
 
+export const insertDesignProjectSchema = createInsertSchema(designProjects).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDesignTemplateSchema = createInsertSchema(designTemplates).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type Plant = typeof plants.$inferSelect;
@@ -335,6 +377,8 @@ export type FinancialData = typeof financialData.$inferSelect;
 export type SystemConfig = typeof systemConfig.$inferSelect;
 export type WorkOrder = typeof workOrders.$inferSelect;
 export type MobileReport = typeof mobileReports.$inferSelect;
+export type DesignProject = typeof designProjects.$inferSelect;
+export type DesignTemplate = typeof designTemplates.$inferSelect;
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertPlant = z.infer<typeof insertPlantSchema>;
@@ -349,6 +393,8 @@ export type HistoricalData = typeof historicalData.$inferSelect;
 export type InsertHistoricalData = z.infer<typeof insertHistoricalDataSchema>;
 export type InsertWorkOrder = z.infer<typeof insertWorkOrderSchema>;
 export type InsertMobileReport = z.infer<typeof insertMobileReportSchema>;
+export type InsertDesignProject = z.infer<typeof insertDesignProjectSchema>;
+export type InsertDesignTemplate = z.infer<typeof insertDesignTemplateSchema>;
 
 export const insertWeatherDataSchema = createInsertSchema(weatherData).omit({
   id: true,

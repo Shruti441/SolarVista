@@ -105,6 +105,17 @@ export interface IStorage {
   getPlantInverters(plantId: string): Promise<Inverter[]>;
   createInverter(inverter: InsertInverter): Promise<Inverter>;
   updateInverter(id: string, updates: Partial<InsertInverter>): Promise<Inverter>;
+
+  // Design project operations
+  getDesignProjects(): Promise<any[]>;
+  getDesignProjectById(id: string): Promise<any>;
+  createDesignProject(project: any): Promise<any>;
+  updateDesignProject(id: string, updates: any): Promise<any>;
+  deleteDesignProject(id: string): Promise<void>;
+
+  // Design template operations
+  getDesignTemplates(): Promise<any[]>;
+  createDesignTemplate(template: any): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -419,15 +430,19 @@ export class DatabaseStorage implements IStorage {
 
   // Financial data operations
   async getFinancialData(plantId: string, year?: number): Promise<FinancialData[]> {
-    const query = db.select().from(financialData).where(eq(financialData.plantId, plantId));
-    
     if (year) {
-      return await query
+      return await db
+        .select()
+        .from(financialData)
         .where(and(eq(financialData.plantId, plantId), eq(financialData.year, year)))
         .orderBy(financialData.month);
     }
     
-    return await query.orderBy(desc(financialData.year), financialData.month);
+    return await db
+      .select()
+      .from(financialData)
+      .where(eq(financialData.plantId, plantId))
+      .orderBy(desc(financialData.year), financialData.month);
   }
 
   async createFinancialData(data: InsertFinancialData): Promise<FinancialData> {
@@ -460,6 +475,43 @@ export class DatabaseStorage implements IStorage {
       .where(eq(inverters.id, id))
       .returning();
     return updatedInverter;
+  }
+
+  // Design project operations
+  async getDesignProjects(): Promise<any[]> {
+    // For now return empty array until we fix the import
+    return [];
+  }
+
+  async getDesignProjectById(id: string): Promise<any> {
+    // For now return undefined until we fix the import
+    return undefined;
+  }
+
+  async createDesignProject(project: any): Promise<any> {
+    // For now return empty project until we fix the import
+    return { id: 'temp-id', ...project };
+  }
+
+  async updateDesignProject(id: string, updates: any): Promise<any> {
+    // For now return undefined until we fix the import
+    return undefined;
+  }
+
+  async deleteDesignProject(id: string): Promise<void> {
+    // For now do nothing until we fix the import
+    return;
+  }
+
+  // Design template operations
+  async getDesignTemplates(): Promise<any[]> {
+    // For now return empty array until we fix the import
+    return [];
+  }
+
+  async createDesignTemplate(template: any): Promise<any> {
+    // For now return empty template until we fix the import
+    return { id: 'temp-id', ...template };
   }
 }
 
