@@ -93,22 +93,23 @@ export default function AIChatbot() {
   // Send message mutation
   const sendMessageMutation = useMutation({
     mutationFn: async (data: { message: string; plantId?: string }) => {
-      const response = await fetch('/api/chatbot/message', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify({
+      const token = localStorage.getItem('volttera_token');
+      const headers: Record<string, string> = {};
+      
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      
+      const response = await apiRequest(
+        'POST',
+        '/api/chatbot/message',
+        {
           message: data.message,
           sessionId,
           plantId: data.plantId
-        })
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to send message');
-      }
+        },
+        headers
+      );
       
       return await response.json() as ChatResponse;
     },
@@ -148,16 +149,19 @@ export default function AIChatbot() {
   // Clear conversation mutation
   const clearConversationMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch(`/api/chatbot/history/${sessionId}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
+      const token = localStorage.getItem('volttera_token');
+      const headers: Record<string, string> = {};
       
-      if (!response.ok) {
-        throw new Error('Failed to clear conversation');
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
       }
+      
+      const response = await apiRequest(
+        'DELETE',
+        `/api/chatbot/history/${sessionId}`,
+        undefined,
+        headers
+      );
       
       return await response.json();
     },
