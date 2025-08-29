@@ -44,7 +44,7 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
   const authHook = useAuth();
   const user = propsUser || authHook.user;
   const isLoading = propsIsLoading !== undefined ? propsIsLoading : authHook.isLoading;
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   
   // Extract section from URL path and redirect to overview if at root
   const currentPath = location || '/dashboard/overview';
@@ -55,9 +55,9 @@ export default function Dashboard({ user: propsUser, isLoading: propsIsLoading }
   // Redirect to dashboard/overview if at root path
   useEffect(() => {
     if (currentPath === '/' || currentPath === '/dashboard') {
-      window.history.replaceState(null, '', '/dashboard/overview');
+      navigate('/dashboard/overview', { replace: true });
     }
-  }, [currentPath]);
+  }, [currentPath, navigate]);
   
   console.log('Dashboard component DEBUG:', { 
     userEmail: user?.email, 

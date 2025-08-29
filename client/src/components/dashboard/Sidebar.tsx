@@ -25,34 +25,47 @@ function NavigationItemComponent({ item, currentPath, depth = 0 }: NavigationIte
 
   return (
     <div className="mb-1">
-      <Button
-        variant="ghost"
-        className={cn(
-          "w-full justify-start text-left h-11 px-3 rounded-lg transition-all duration-200",
-          depth > 0 && "ml-4 w-[calc(100%-1rem)]",
-          isActive && "bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 border-r-2 border-blue-600 shadow-sm",
-          !isActive && "text-gray-700 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100 hover:text-blue-700"
-        )}
-        onClick={(e) => {
-          if (hasChildren) {
+      {hasChildren ? (
+        <Button
+          variant="ghost"
+          className={cn(
+            "w-full justify-start text-left h-11 px-3 rounded-lg transition-all duration-200",
+            depth > 0 && "ml-4 w-[calc(100%-1rem)]",
+            isActive && "bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 border-r-2 border-blue-600 shadow-sm",
+            !isActive && "text-gray-700 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100 hover:text-blue-700"
+          )}
+          onClick={(e) => {
             e.preventDefault();
             setIsExpanded(!isExpanded);
-          } else {
-            // Direct navigation for routes
-            window.location.href = item.path;
-          }
-        }}
-      >
+          }}
+        >
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-3">
               {Icon && <Icon size={18} />}
               <span className="font-medium">{item.label}</span>
             </div>
-            {hasChildren && (
-              isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />
-            )}
+            {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
           </div>
         </Button>
+      ) : (
+        <Button
+          variant="ghost"
+          className={cn(
+            "w-full justify-start text-left h-11 px-3 rounded-lg transition-all duration-200",
+            depth > 0 && "ml-4 w-[calc(100%-1rem)]",
+            isActive && "bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 border-r-2 border-blue-600 shadow-sm",
+            !isActive && "text-gray-700 hover:bg-gradient-to-r hover:from-gray-50 hover:to-gray-100 hover:text-blue-700"
+          )}
+          asChild
+        >
+          <Link href={item.path}>
+            <div className="flex items-center gap-3">
+              {Icon && <Icon size={18} />}
+              <span className="font-medium">{item.label}</span>
+            </div>
+          </Link>
+        </Button>
+      )}
 
       {hasChildren && isExpanded && (
         <div className="mt-1 ml-2 border-l border-gray-200 pl-2">
