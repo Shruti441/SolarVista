@@ -159,6 +159,39 @@ export const maintenanceRecords = pgTable("maintenance_records", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Work Orders table for mobile app
+export const workOrders = pgTable("work_orders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  plantId: varchar("plant_id").notNull().references(() => plants.id),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  type: text("type").notNull(), // 'maintenance', 'inspection', 'repair'
+  priority: text("priority").notNull(), // 'low', 'medium', 'high', 'urgent'
+  status: text("status").notNull().default("pending"), // 'pending', 'assigned', 'in_progress', 'completed', 'cancelled'
+  assignedTo: text("assigned_to"),
+  dueDate: timestamp("due_date"),
+  completedDate: timestamp("completed_date"),
+  estimatedDuration: integer("estimated_duration"), // in hours
+  location: jsonb("location"), // {lat, lng, address}
+  equipment: jsonb("equipment"), // Array of equipment involved
+  photos: jsonb("photos"), // Array of photo URLs
+  notes: jsonb("notes"), // Array of notes
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Mobile Reports table
+export const mobileReports = pgTable("mobile_reports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  workOrderId: varchar("work_order_id").references(() => workOrders.id),
+  description: text("description").notNull(),
+  photos: jsonb("photos"), // Array of photo URLs
+  location: jsonb("location"), // {lat, lng}
+  submittedBy: text("submitted_by").notNull(),
+  status: text("status").notNull().default("submitted"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Energy Storage Systems (Batteries)
 export const energyStorage = pgTable("energy_storage", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -300,6 +333,8 @@ export type MaintenanceRecord = typeof maintenanceRecords.$inferSelect;
 export type EnergyStorage = typeof energyStorage.$inferSelect;
 export type FinancialData = typeof financialData.$inferSelect;
 export type SystemConfig = typeof systemConfig.$inferSelect;
+export type WorkOrder = typeof workOrders.$inferSelect;
+export type MobileReport = typeof mobileReports.$inferSelect;
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertPlant = z.infer<typeof insertPlantSchema>;
@@ -312,6 +347,8 @@ export type InsertWeatherData = z.infer<typeof insertWeatherDataSchema>;
 export type InsertAlert = z.infer<typeof insertAlertSchema>;
 export type HistoricalData = typeof historicalData.$inferSelect;
 export type InsertHistoricalData = z.infer<typeof insertHistoricalDataSchema>;
+export type InsertWorkOrder = z.infer<typeof insertWorkOrderSchema>;
+export type InsertMobileReport = z.infer<typeof insertMobileReportSchema>;
 
 export const insertWeatherDataSchema = createInsertSchema(weatherData).omit({
   id: true,
@@ -326,6 +363,17 @@ export const insertAlertSchema = createInsertSchema(alerts).omit({
 
 export const insertHistoricalDataSchema = createInsertSchema(historicalData).omit({
   id: true,
+});
+
+export const insertWorkOrderSchema = createInsertSchema(workOrders).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertMobileReportSchema = createInsertSchema(mobileReports).omit({
+  id: true,
+  createdAt: true,
 });
 
 

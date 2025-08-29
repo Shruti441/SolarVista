@@ -6,6 +6,11 @@ import {
   weatherData,
   alerts,
   historicalData,
+  workOrders,
+  mobileReports,
+  energyStorage,
+  financialData,
+  inverters,
   type User, 
   type InsertUser,
   type Plant,
@@ -17,7 +22,17 @@ import {
   type Alert,
   type InsertAlert,
   type HistoricalData,
-  type InsertHistoricalData
+  type InsertHistoricalData,
+  type WorkOrder,
+  type InsertWorkOrder,
+  type MobileReport,
+  type InsertMobileReport,
+  type EnergyStorage,
+  type InsertEnergyStorage,
+  type FinancialData,
+  type InsertFinancialData,
+  type Inverter,
+  type InsertInverter
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte, lte } from "drizzle-orm";
@@ -64,6 +79,32 @@ export interface IStorage {
   
   // User plant access
   assignUserToPlant(userId: string, plantId: string): Promise<void>;
+  
+  // Work order operations
+  getWorkOrders(): Promise<WorkOrder[]>;
+  getPlantWorkOrders(plantId: string): Promise<WorkOrder[]>;
+  createWorkOrder(workOrder: InsertWorkOrder): Promise<WorkOrder>;
+  updateWorkOrder(id: string, updates: Partial<InsertWorkOrder>): Promise<WorkOrder>;
+  
+  // Mobile report operations
+  getMobileReports(): Promise<MobileReport[]>;
+  createMobileReport(report: InsertMobileReport): Promise<MobileReport>;
+  
+  // Energy storage operations
+  getEnergyStorage(): Promise<EnergyStorage[]>;
+  getPlantEnergyStorage(plantId: string): Promise<EnergyStorage[]>;
+  createEnergyStorage(storage: InsertEnergyStorage): Promise<EnergyStorage>;
+  updateEnergyStorage(id: string, updates: Partial<InsertEnergyStorage>): Promise<EnergyStorage>;
+  
+  // Financial data operations
+  getFinancialData(plantId: string, year?: number): Promise<FinancialData[]>;
+  createFinancialData(data: InsertFinancialData): Promise<FinancialData>;
+  
+  // Inverter operations
+  getInverters(): Promise<Inverter[]>;
+  getPlantInverters(plantId: string): Promise<Inverter[]>;
+  createInverter(inverter: InsertInverter): Promise<Inverter>;
+  updateInverter(id: string, updates: Partial<InsertInverter>): Promise<Inverter>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -310,6 +351,115 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return updatedUser;
+  }
+
+  // Work order operations
+  async getWorkOrders(): Promise<WorkOrder[]> {
+    return await db.select().from(workOrders).orderBy(desc(workOrders.createdAt));
+  }
+
+  async getPlantWorkOrders(plantId: string): Promise<WorkOrder[]> {
+    return await db
+      .select()
+      .from(workOrders)
+      .where(eq(workOrders.plantId, plantId))
+      .orderBy(desc(workOrders.createdAt));
+  }
+
+  async createWorkOrder(workOrder: InsertWorkOrder): Promise<WorkOrder> {
+    const [newWorkOrder] = await db.insert(workOrders).values(workOrder).returning();
+    return newWorkOrder;
+  }
+
+  async updateWorkOrder(id: string, updates: Partial<InsertWorkOrder>): Promise<WorkOrder> {
+    const [updatedWorkOrder] = await db
+      .update(workOrders)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(workOrders.id, id))
+      .returning();
+    return updatedWorkOrder;
+  }
+
+  // Mobile report operations
+  async getMobileReports(): Promise<MobileReport[]> {
+    return await db.select().from(mobileReports).orderBy(desc(mobileReports.createdAt));
+  }
+
+  async createMobileReport(report: InsertMobileReport): Promise<MobileReport> {
+    const [newReport] = await db.insert(mobileReports).values(report).returning();
+    return newReport;
+  }
+
+  // Energy storage operations
+  async getEnergyStorage(): Promise<EnergyStorage[]> {
+    return await db.select().from(energyStorage).orderBy(desc(energyStorage.createdAt));
+  }
+
+  async getPlantEnergyStorage(plantId: string): Promise<EnergyStorage[]> {
+    return await db
+      .select()
+      .from(energyStorage)
+      .where(eq(energyStorage.plantId, plantId))
+      .orderBy(desc(energyStorage.createdAt));
+  }
+
+  async createEnergyStorage(storage: InsertEnergyStorage): Promise<EnergyStorage> {
+    const [newStorage] = await db.insert(energyStorage).values(storage).returning();
+    return newStorage;
+  }
+
+  async updateEnergyStorage(id: string, updates: Partial<InsertEnergyStorage>): Promise<EnergyStorage> {
+    const [updatedStorage] = await db
+      .update(energyStorage)
+      .set({ ...updates, lastUpdate: new Date() })
+      .where(eq(energyStorage.id, id))
+      .returning();
+    return updatedStorage;
+  }
+
+  // Financial data operations
+  async getFinancialData(plantId: string, year?: number): Promise<FinancialData[]> {
+    const query = db.select().from(financialData).where(eq(financialData.plantId, plantId));
+    
+    if (year) {
+      return await query
+        .where(and(eq(financialData.plantId, plantId), eq(financialData.year, year)))
+        .orderBy(financialData.month);
+    }
+    
+    return await query.orderBy(desc(financialData.year), financialData.month);
+  }
+
+  async createFinancialData(data: InsertFinancialData): Promise<FinancialData> {
+    const [newFinancialData] = await db.insert(financialData).values(data).returning();
+    return newFinancialData;
+  }
+
+  // Inverter operations
+  async getInverters(): Promise<Inverter[]> {
+    return await db.select().from(inverters).orderBy(desc(inverters.createdAt));
+  }
+
+  async getPlantInverters(plantId: string): Promise<Inverter[]> {
+    return await db
+      .select()
+      .from(inverters)
+      .where(eq(inverters.plantId, plantId))
+      .orderBy(desc(inverters.createdAt));
+  }
+
+  async createInverter(inverter: InsertInverter): Promise<Inverter> {
+    const [newInverter] = await db.insert(inverters).values(inverter).returning();
+    return newInverter;
+  }
+
+  async updateInverter(id: string, updates: Partial<InsertInverter>): Promise<Inverter> {
+    const [updatedInverter] = await db
+      .update(inverters)
+      .set({ ...updates, lastUpdate: new Date() })
+      .where(eq(inverters.id, id))
+      .returning();
+    return updatedInverter;
   }
 }
 

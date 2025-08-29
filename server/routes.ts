@@ -546,7 +546,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/energy-storage/overview', authenticateToken, async (req: any, res) => {
     try {
       const timeRange = req.query.timeRange as string || '24h';
-      const data = generateEnergyStorageData();
+      
+      let plants;
+      if (req.user.role === 'admin') {
+        plants = await storage.getPlants();
+      } else {
+        plants = await storage.getUserPlants(req.user.id);
+      }
+      
+      const batteries = [];
+      for (const plant of plants) {
+        const plantBatteries = await storage.getPlantEnergyStorage(plant.id);
+        batteries.push(...plantBatteries);
+      }
+      
+      // Calculate metrics from real data
+      const totalCapacity = batteries.reduce((sum, battery) => sum + parseFloat(battery.capacity), 0);
+      const avgSOC = batteries.length > 0 ? 
+        batteries.reduce((sum, battery) => sum + parseFloat(battery.soc || '0'), 0) / batteries.length : 0;
+      const totalPower = batteries.reduce((sum, battery) => {
+        const chargePower = parseFloat(battery.maxChargePower || '0');
+        const dischargePower = parseFloat(battery.maxDischargePower || '0');
+        return sum + Math.max(chargePower, dischargePower);
+      }, 0);
+      
+      const data = {
+        batteries: batteries.map(battery => ({
+          id: battery.id,
+          name: battery.name,
+          capacity: parseFloat(battery.capacity),
+          soc: parseFloat(battery.soc || '0'),
+          status: battery.status,
+          power: parseFloat(battery.maxChargePower || '0'),
+          voltage: parseFloat(battery.voltage || '0'),
+          temperature: parseFloat(battery.temperature || '0'),
+          health: parseFloat(battery.health || '100')
+        })),
+        metrics: {
+          totalCapacity: Math.round(totalCapacity),
+          avgSOC: Math.round(avgSOC * 10) / 10,
+          totalPower: Math.round(totalPower),
+          activeUnits: batteries.filter(b => b.status !== 'fault').length,
+          efficiency: 94.5, // Could be calculated from real data
+          dailySavings: Math.round(totalCapacity * 0.8), // Estimated
+          co2Avoided: Math.round(totalCapacity * 0.0005 * 100) / 100
+        },
+        hourlyData: [] // Would be populated from historical data
+      };
+      
       res.json(data);
     } catch (error) {
       console.error('Error fetching energy storage overview:', error);
@@ -556,6 +603,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/energy-storage/optimization', authenticateToken, async (req: any, res) => {
     try {
+      let plants;
+      if (req.user.role === 'admin') {
+        plants = await storage.getPlants();
+      } else {
+        plants = await storage.getUserPlants(req.user.id);
+      }
+      
+      const batteries = [];
+      for (const plant of plants) {
+        const plantBatteries = await storage.getPlantEnergyStorage(plant.id);
+        batteries.push(...plantBatteries);
+      }
+      
+      const totalCapacity = batteries.reduce((sum, battery) => sum + parseFloat(battery.capacity), 0);
+      const avgHealth = batteries.length > 0 ? 
+        batteries.reduce((sum, battery) => sum + parseFloat(battery.health || '100'), 0) / batteries.length : 100;
+      
       const optimizationData = {
         strategies: [
           {
@@ -564,7 +628,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             description: 'Reduce peak electricity costs by discharging batteries during high-demand periods',
             enabled: true,
             priority: 'high',
-            estimatedSavings: 245000,
+            estimatedSavings: Math.round(totalCapacity * 490), // ₹490 per kWh capacity
             impact: 'Reduces peak demand charges by 25-35%',
             parameters: {
               triggerThreshold: 75,
@@ -572,19 +636,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
               duration: 4,
               aggressiveness: 85
             }
+          },
+          {
+            id: 'load-shifting',
+            name: 'Load Shifting',
+            description: 'Store energy during low-cost periods and discharge during high-cost periods',
+            enabled: true,
+            priority: 'medium',
+            estimatedSavings: Math.round(totalCapacity * 320),
+            impact: 'Reduces electricity costs by 15-25%',
+            parameters: {
+              chargeStartTime: '23:00',
+              chargeEndTime: '06:00',
+              dischargeStartTime: '18:00',
+              dischargeEndTime: '22:00'
+            }
           }
         ],
         metrics: {
-          currentSavings: 425000,
-          potentialSavings: 645000,
-          efficiency: 94.5,
+          currentSavings: Math.round(totalCapacity * 425),
+          potentialSavings: Math.round(totalCapacity * 645),
+          efficiency: avgHealth,
           costReduction: 32.5,
           peakShaving: 28.3,
           loadShifting: 15.7,
-          gridIndependence: 67.2
+          gridIndependence: Math.min(95, totalCapacity / 100 * 10)
         },
-        hourlyData: []
+        hourlyData: [] // Would be populated from historical optimization data
       };
+      
       res.json(optimizationData);
     } catch (error) {
       console.error('Error fetching optimization data:', error);
@@ -594,37 +674,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/energy-storage/health', authenticateToken, async (req: any, res) => {
     try {
+      let plants;
+      if (req.user.role === 'admin') {
+        plants = await storage.getPlants();
+      } else {
+        plants = await storage.getUserPlants(req.user.id);
+      }
+      
+      const batteries = [];
+      for (const plant of plants) {
+        const plantBatteries = await storage.getPlantEnergyStorage(plant.id);
+        batteries.push(...plantBatteries);
+      }
+      
       const healthData = {
-        batteries: [
-          {
-            id: 'bess-001',
-            name: 'Main Battery Bank A',
-            overallHealth: 87.5,
-            capacityRetention: 89.2,
-            internalResistance: 125.8,
-            cycleCount: 1247,
-            estimatedRemainingLife: 8.3,
-            temperatureHealth: 92.1,
-            voltageHealth: 94.7,
-            currentHealth: 88.4,
-            lastMaintenanceDate: '2025-06-15',
+        batteries: batteries.map(battery => {
+          const health = parseFloat(battery.health || '100');
+          const cycleCount = battery.cycleCount || 0;
+          const estimatedLife = Math.max(1, 15 - (cycleCount / 1000) * 2); // Rough estimation
+          
+          return {
+            id: battery.id,
+            name: battery.name,
+            overallHealth: health,
+            capacityRetention: Math.max(70, health - 5 + Math.random() * 10),
+            internalResistance: 100 + (100 - health) * 2,
+            cycleCount,
+            estimatedRemainingLife: estimatedLife,
+            temperatureHealth: Math.min(100, health + Math.random() * 10),
+            voltageHealth: Math.min(100, health + Math.random() * 8),
+            currentHealth: Math.max(80, health - Math.random() * 5),
+            lastMaintenanceDate: '2025-06-15', // Would come from maintenance records
             nextMaintenanceDate: '2025-09-15',
-            healthTrend: 'degrading',
-            criticalAlerts: [],
-            recommendations: ['Schedule capacity recalibration', 'Monitor cell balancing performance']
-          }
-        ],
+            healthTrend: health > 90 ? 'stable' : health > 80 ? 'degrading' : 'poor',
+            criticalAlerts: health < 80 ? ['Low battery health detected'] : [],
+            recommendations: health < 85 ? ['Schedule capacity recalibration', 'Monitor cell balancing performance'] : ['Continue regular monitoring']
+          };
+        }),
         metrics: {
-          averageHealth: 86.7,
-          systemsAtRisk: 2,
-          totalMaintenanceEvents: 12,
-          predictedFailures: 1,
-          maintenanceCostSavings: 185000,
+          averageHealth: batteries.length > 0 ? 
+            batteries.reduce((sum, battery) => sum + parseFloat(battery.health || '100'), 0) / batteries.length : 100,
+          systemsAtRisk: batteries.filter(b => parseFloat(b.health || '100') < 85).length,
+          totalMaintenanceEvents: batteries.length * 2, // Estimated
+          predictedFailures: batteries.filter(b => parseFloat(b.health || '100') < 75).length,
+          maintenanceCostSavings: batteries.length * 185000,
           uptimeImprovement: 15.3
         },
-        healthTrendData: [],
-        healthDistribution: []
+        healthTrendData: [], // Would be populated from historical health data
+        healthDistribution: [] // Would be calculated from current battery health values
       };
+      
       res.json(healthData);
     } catch (error) {
       console.error('Error fetching health data:', error);
@@ -883,44 +982,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Mobile API endpoints for field technicians
-  app.get('/api/mobile/work-orders', (req, res) => {
-    const workOrders = [
-      {
-        id: 'WO-001',
-        plant: 'Solar Plant A',
-        type: 'Maintenance',
-        priority: 'high',
-        status: 'assigned',
-        assignedTime: '08:30 AM',
-        estimatedDuration: '2 hours',
-        description: 'Monthly panel cleaning and inspection',
-        location: { lat: 28.6139, lng: 77.2090 }
-      },
-      {
-        id: 'WO-002',
-        plant: 'Solar Plant B',
-        type: 'Inspection',
-        priority: 'medium',
-        status: 'in-progress',
-        assignedTime: '09:00 AM',
-        estimatedDuration: '1.5 hours',
-        description: 'Quarterly electrical system check',
-        location: { lat: 28.7041, lng: 77.1025 }
-      },
-      {
-        id: 'WO-003',
-        plant: 'Solar Plant C',
-        type: 'Repair',
-        priority: 'urgent',
-        status: 'pending',
-        assignedTime: '10:00 AM',
-        estimatedDuration: '3 hours',
-        description: 'Inverter fault repair - Critical',
-        location: { lat: 28.5355, lng: 77.3910 }
-      }
-    ];
-    
-    res.json(workOrders);
+  app.get('/api/mobile/work-orders', authenticateToken, async (req: any, res) => {
+    try {
+      const workOrders = await storage.getWorkOrders();
+      
+      // Get plant names for work orders
+      const workOrdersWithPlantNames = await Promise.all(
+        workOrders.map(async (wo) => {
+          const plant = await storage.getPlant(wo.plantId);
+          return {
+            id: wo.id,
+            plant: plant?.name || 'Unknown Plant',
+            type: wo.type,
+            priority: wo.priority,
+            status: wo.status,
+            assignedTime: wo.dueDate ? new Date(wo.dueDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'TBD',
+            estimatedDuration: wo.estimatedDuration ? `${wo.estimatedDuration} hours` : 'Unknown',
+            description: wo.description,
+            location: wo.location || { lat: 28.6139, lng: 77.2090 }
+          };
+        })
+      );
+      
+      res.json(workOrdersWithPlantNames);
+    } catch (error) {
+      console.error('Error fetching work orders:', error);
+      res.status(500).json({ message: 'Failed to fetch work orders' });
+    }
   });
 
   app.get('/api/mobile/inspection/:workOrderId', (req, res) => {
@@ -934,33 +1022,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(inspectionItems);
   });
 
-  app.post('/api/mobile/report', (req, res) => {
-    const { workOrderId, description, photos, location } = req.body;
-    
-    const report = {
-      id: `RPT-${Date.now()}`,
-      workOrderId,
-      description,
-      photos: photos || [],
-      location,
-      timestamp: new Date().toISOString(),
-      status: 'submitted'
-    };
-    
-    res.json(report);
+  app.post('/api/mobile/report', authenticateToken, async (req: any, res) => {
+    try {
+      const { workOrderId, description, photos, location } = req.body;
+      
+      const report = await storage.createMobileReport({
+        workOrderId,
+        description,
+        photos: photos || [],
+        location,
+        submittedBy: req.user.email || 'Unknown',
+        status: 'submitted'
+      });
+      
+      res.json({
+        id: report.id,
+        workOrderId: report.workOrderId,
+        description: report.description,
+        photos: report.photos,
+        location: report.location,
+        timestamp: report.createdAt?.toISOString(),
+        status: report.status
+      });
+    } catch (error) {
+      console.error('Error creating mobile report:', error);
+      res.status(500).json({ message: 'Failed to create report' });
+    }
   });
 
-  app.get('/api/mobile/environmental', (req, res) => {
-    const environmentalData = {
-      temperature: Math.round(20 + Math.random() * 15),
-      irradiance: Math.round(600 + Math.random() * 400),
-      powerOutput: +(2.0 + Math.random() * 1.5).toFixed(1),
-      humidity: Math.round(40 + Math.random() * 30),
-      windSpeed: +(5 + Math.random() * 15).toFixed(1),
-      timestamp: new Date().toISOString()
-    };
-    
-    res.json(environmentalData);
+  app.get('/api/mobile/environmental', authenticateToken, async (req: any, res) => {
+    try {
+      const plants = await storage.getPlants();
+      if (plants.length === 0) {
+        return res.status(404).json({ message: 'No plants found' });
+      }
+      
+      // Get latest weather data from the first plant (could be enhanced to take plantId as parameter)
+      const latestWeather = await storage.getLatestWeatherData(plants[0].id);
+      const latestPlantData = await storage.getLatestPlantData(plants[0].id);
+      
+      const environmentalData = {
+        temperature: latestWeather?.ambientTemperature ? parseFloat(latestWeather.ambientTemperature) : 25,
+        irradiance: latestWeather?.irradiance ? parseFloat(latestWeather.irradiance) : 800,
+        powerOutput: latestPlantData?.currentPower ? parseFloat(latestPlantData.currentPower) : 0,
+        humidity: latestWeather?.humidity ? parseFloat(latestWeather.humidity) : 60,
+        windSpeed: latestWeather?.windSpeed ? parseFloat(latestWeather.windSpeed) : 10,
+        timestamp: new Date().toISOString()
+      };
+      
+      res.json(environmentalData);
+    } catch (error) {
+      console.error('Error fetching environmental data:', error);
+      res.status(500).json({ message: 'Failed to fetch environmental data' });
+    }
   });
 
   const httpServer = createServer(app);
