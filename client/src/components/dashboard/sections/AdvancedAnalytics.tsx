@@ -264,7 +264,19 @@ export default function AdvancedAnalytics() {
     );
   }
 
-  const { kpis, hourlyData, weeklyData, monthlyData, performanceData, energyDistribution, alerts, forecast, correlationData, mlMetrics, benchmarkStats } = analyticsData;
+  const { 
+    kpis = {}, 
+    hourlyData = [], 
+    weeklyData = [], 
+    monthlyData = [], 
+    performanceData = [], 
+    energyDistribution = [], 
+    alerts = [], 
+    forecast = {}, 
+    correlationData = [], 
+    mlMetrics = {}, 
+    benchmarkStats = {} 
+  } = analyticsData || {};
 
   return (
     <div className="space-y-6">
@@ -536,7 +548,7 @@ export default function AdvancedAnalytics() {
             </CardHeader>
             <CardContent>
               <div className="grid gap-4 md:grid-cols-3">
-                {performanceData.map((component, index) => (
+                {performanceData?.map((component: any, index: number) => (
                   <div key={index} className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium">{component.name}</span>
@@ -726,7 +738,7 @@ export default function AdvancedAnalytics() {
                   <CardDescription>Key performance factors</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {correlationData.map((correlation, index) => (
+                  {correlationData?.map((correlation: any, index: number) => (
                     <div key={index} className="flex items-center justify-between">
                       <div className="flex items-center space-x-2">
                         <div className={`w-2 h-2 rounded-full ${
@@ -774,7 +786,7 @@ export default function AdvancedAnalytics() {
                       paddingAngle={5}
                       dataKey="value"
                     >
-                      {energyDistribution.map((entry, index) => (
+                      {energyDistribution?.map((entry: any, index: number) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
