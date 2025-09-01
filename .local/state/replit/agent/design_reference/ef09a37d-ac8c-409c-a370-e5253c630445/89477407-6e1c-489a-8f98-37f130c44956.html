@@ -1,0 +1,1198 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volttera RMS - Remote Monitoring System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'volttera-blue': '#2563EB',
+                        'volttera-green': '#059669',
+                        'volttera-orange': '#F59E0B',
+                        'solar-bg': '#F8FAFC'
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-solar-bg font-inter">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-volttera-blue to-volttera-green">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-volttera-blue rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-solar-panel text-white text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-900">Volttera RMS</h1>
+                <p class="text-gray-600 mt-2">Remote Monitoring System</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                    <input type="email" id="loginEmail" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-volttera-blue focus:border-transparent" placeholder="Enter your email">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="loginPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-volttera-blue focus:border-transparent" placeholder="Enter your password">
+                </div>
+                
+                <button type="submit" class="w-full bg-volttera-blue text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                    Sign In
+                </button>
+            </form>
+            
+            <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                <p class="text-sm font-medium text-gray-700 mb-2">Demo Credentials:</p>
+                <div class="text-xs text-gray-600 space-y-1">
+                    <p><strong>Super Admin:</strong> admin@volttera.in / Volttera@123!</p>
+                    <p><strong>Customer:</strong> customer@volttera.in / VoltteraCustomer@123!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Container -->
+    <div id="dashboardContainer" class="hidden min-h-screen bg-solar-bg">
+        <!-- Sidebar -->
+        <div class="fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transform -translate-x-full lg:translate-x-0 transition-transform duration-300" id="sidebar">
+            <div class="flex items-center justify-between h-16 px-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-volttera-blue rounded-lg flex items-center justify-center">
+                        <i class="fas fa-solar-panel text-white text-sm"></i>
+                    </div>
+                    <span class="font-bold text-gray-900">Volttera RMS</span>
+                </div>
+                <button class="lg:hidden" onclick="toggleSidebar()">
+                    <i class="fas fa-times text-gray-600"></i>
+                </button>
+            </div>
+            
+            <nav class="mt-6 px-4">
+                <div class="space-y-2">
+                    <a href="#" class="nav-item active flex items-center space-x-3 px-4 py-3 rounded-lg bg-volttera-blue text-white" onclick="showSection('overview')">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Overview</span>
+                    </a>
+                    <a href="#" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100" onclick="showSection('plants')">
+                        <i class="fas fa-industry"></i>
+                        <span>Plants</span>
+                    </a>
+                    <a href="#" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100" onclick="showSection('monitoring')">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Monitoring</span>
+                    </a>
+                    <a href="#" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100" onclick="showSection('weather')">
+                        <i class="fas fa-cloud-sun"></i>
+                        <span>Weather</span>
+                    </a>
+                    <a href="#" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100" onclick="showSection('alerts')">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Alerts</span>
+                        <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full ml-auto" id="alertCount">3</span>
+                    </a>
+                    <div id="adminOnlyNav" class="hidden">
+                        <a href="#" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100" onclick="showSection('users')">
+                            <i class="fas fa-users"></i>
+                            <span>Users</span>
+                        </a>
+                        <a href="#" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100" onclick="showSection('settings')">
+                            <i class="fas fa-cog"></i>
+                            <span>Settings</span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="lg:ml-64">
+            <!-- Header -->
+            <header class="bg-white shadow-sm border-b border-gray-200">
+                <div class="flex items-center justify-between h-16 px-6">
+                    <div class="flex items-center space-x-4">
+                        <button class="lg:hidden" onclick="toggleSidebar()">
+                            <i class="fas fa-bars text-gray-600"></i>
+                        </button>
+                        <div>
+                            <h1 class="text-xl font-semibold text-gray-900" id="pageTitle">Dashboard Overview</h1>
+                            <p class="text-sm text-gray-600" id="pageSubtitle">Real-time solar plant monitoring</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 text-sm">
+                            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                            <span class="text-gray-600">Live Data</span>
+                        </div>
+                        
+                        <div class="relative">
+                            <button class="flex items-center space-x-2 text-gray-700 hover:text-gray-900" onclick="toggleUserMenu()">
+                                <div class="w-8 h-8 bg-volttera-blue rounded-full flex items-center justify-center">
+                                    <span class="text-white text-sm font-medium" id="userInitials">A</span>
+                                </div>
+                                <span id="userName">Admin User</span>
+                                <i class="fas fa-chevron-down text-xs"></i>
+                            </button>
+                            
+                            <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
+                                <div class="py-2">
+                                    <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                        <i class="fas fa-user mr-3"></i>
+                                        Profile
+                                    </a>
+                                    <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                        <i class="fas fa-cog mr-3"></i>
+                                        Settings
+                                    </a>
+                                    <hr class="my-2">
+                                    <a href="#" class="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" onclick="logout()">
+                                        <i class="fas fa-sign-out-alt mr-3"></i>
+                                        Logout
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview Section -->
+            <div id="overviewSection" class="p-6">
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Daily Export</p>
+                                <p class="text-2xl font-bold text-gray-900" data-mock="true">2,847.5 kWh</p>
+                                <p class="text-sm text-volttera-green mt-1">
+                                    <i class="fas fa-arrow-up"></i> +12.3%
+                                </p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-bolt text-volttera-blue text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Peak Power</p>
+                                <p class="text-2xl font-bold text-gray-900" data-mock="true">456.8 kW</p>
+                                <p class="text-sm text-volttera-green mt-1">
+                                    <i class="fas fa-arrow-up"></i> +5.7%
+                                </p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-chart-line text-volttera-green text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Performance Ratio</p>
+                                <p class="text-2xl font-bold text-gray-900" data-mock="true">87.4%</p>
+                                <p class="text-sm text-red-500 mt-1">
+                                    <i class="fas fa-arrow-down"></i> -2.1%
+                                </p>
+                            </div>
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-percentage text-volttera-orange text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">CO₂ Savings</p>
+                                <p class="text-2xl font-bold text-gray-900" data-mock="true">1.92 tons</p>
+                                <p class="text-sm text-volttera-green mt-1">
+                                    <i class="fas fa-leaf"></i> Today
+                                </p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-leaf text-volttera-green text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Power Generation Chart -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Power Generation Today</h3>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 text-sm bg-volttera-blue text-white rounded-lg">Live</button>
+                                <button class="px-3 py-1 text-sm bg-gray-100 text-gray-600 rounded-lg">Day</button>
+                            </div>
+                        </div>
+                        <canvas id="powerChart" height="300"></canvas>
+                    </div>
+                    
+                    <!-- Irradiance vs Power Chart -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Power vs Irradiance</h3>
+                            <select class="px-3 py-1 text-sm border border-gray-300 rounded-lg">
+                                <option>Today</option>
+                                <option>Yesterday</option>
+                                <option>Last 7 days</option>
+                            </select>
+                        </div>
+                        <canvas id="irradianceChart" height="300"></canvas>
+                    </div>
+                </div>
+
+                <!-- Plant Status Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Active Plants -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Active Plants</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-green-50 rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                    <span class="font-medium text-gray-900" data-mock="true">Solar Plant A</span>
+                                </div>
+                                <span class="text-sm text-gray-600" data-mock="true">425.2 kW</span>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-green-50 rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                    <span class="font-medium text-gray-900" data-mock="true">Solar Plant B</span>
+                                </div>
+                                <span class="text-sm text-gray-600" data-mock="true">312.8 kW</span>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-yellow-50 rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                    <span class="font-medium text-gray-900" data-mock="true">Solar Plant C</span>
+                                </div>
+                                <span class="text-sm text-gray-600" data-mock="true">156.4 kW</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Alerts -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Alerts</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-3 p-3 bg-red-50 rounded-lg">
+                                <i class="fas fa-exclamation-triangle text-red-500 mt-1"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900" data-mock="true">Inverter offline</p>
+                                    <p class="text-xs text-gray-600" data-mock="true">Plant A - 2 min ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3 p-3 bg-yellow-50 rounded-lg">
+                                <i class="fas fa-exclamation-circle text-yellow-500 mt-1"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900" data-mock="true">Low irradiance detected</p>
+                                    <p class="text-xs text-gray-600" data-mock="true">Plant B - 15 min ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3 p-3 bg-orange-50 rounded-lg">
+                                <i class="fas fa-thermometer-half text-orange-500 mt-1"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900" data-mock="true">High module temperature</p>
+                                    <p class="text-xs text-gray-600" data-mock="true">Plant C - 1 hour ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Weather Summary -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Weather Summary</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">Irradiance</span>
+                                <span class="font-medium text-gray-900" data-mock="true">890 W/m²</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">Wind Speed</span>
+                                <span class="font-medium text-gray-900" data-mock="true">12.5 km/h</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">Module Temp</span>
+                                <span class="font-medium text-gray-900" data-mock="true">45.2°C</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">Ambient Temp</span>
+                                <span class="font-medium text-gray-900" data-mock="true">28.7°C</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">Humidity</span>
+                                <span class="font-medium text-gray-900" data-mock="true">65%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Plants Section -->
+            <div id="plantsSection" class="hidden p-6">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Solar Plants</h2>
+                    <p class="text-gray-600">Manage and monitor all connected solar installations</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <!-- Plant Card 1 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <!-- Beautiful solar farm landscape with panels under clear blue sky -->
+                        <img src="https://images.unsplash.com/photo-1509391366360-2e959784a276?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=300" alt="Solar farm with panels" class="w-full h-48 object-cover" data-mock="true">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xl font-semibold text-gray-900" data-mock="true">Solar Plant A</h3>
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <span class="text-sm text-green-600">Online</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <p class="text-sm text-gray-600">Capacity</p>
+                                    <p class="font-semibold text-gray-900" data-mock="true">500 kW</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Current Output</p>
+                                    <p class="font-semibold text-gray-900" data-mock="true">425.2 kW</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Today's Generation</p>
+                                    <p class="font-semibold text-gray-900" data-mock="true">1,847 kWh</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Efficiency</p>
+                                    <p class="font-semibold text-gray-900" data-mock="true">85.0%</p>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="flex-1 bg-volttera-blue text-white py-2 px-4 rounded-lg text-sm hover:bg-blue-700">
+                                    View Details
+                                </button>
+                                <button class="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+                                    <i class="fas fa-cog"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Plant Card 2 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <!-- Aerial view of large solar installation with geometric panel arrays -->
+                        <img src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=300" alt="Aerial view of solar panels" class="w-full h-48 object-cover" data-mock="true">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xl font-semibold text-gray-900" data-mock="true">Solar Plant B</h3>
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <span class="text-sm text-green-600">Online</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <p class="text-sm text-gray-600">Capacity</p>
+                                    <p class="font-semibold text-gray-900" data-mock="true">350 kW</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Current Output</p>
+                                    <p class="font-semibold text-gray-900" data-mock="true">312.8 kW</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Today's Generation</p>
+                                    <p class="font-semibold text-gray-900" data-mock="true">1,245 kWh</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Efficiency</p>
+                                    <p class="font-semibold text-gray-900" data-mock="true">89.4%</p>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="flex-1 bg-volttera-blue text-white py-2 px-4 rounded-lg text-sm hover:bg-blue-700">
+                                    View Details
+                                </button>
+                                <button class="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+                                    <i class="fas fa-cog"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Plant Card 3 -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <!-- Modern rooftop solar installation on commercial building -->
+                        <img src="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=800&h=300" alt="Rooftop solar panels" class="w-full h-48 object-cover" data-mock="true">
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-xl font-semibold text-gray-900" data-mock="true">Solar Plant C</h3>
+                                <div class="flex items-center space-x-1">
+                                    <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                                    <span class="text-sm text-yellow-600">Maintenance</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <p class="text-sm text-gray-600">Capacity</p>
+                                    <p class="font-semibold text-gray-900" data-mock="true">200 kW</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Current Output</p>
+                                    <p class="font-semibold text-gray-900" data-mock="true">156.4 kW</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Today's Generation</p>
+                                    <p class="font-semibold text-gray-900" data-mock="true">755 kWh</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Efficiency</p>
+                                    <p class="font-semibold text-gray-900" data-mock="true">78.2%</p>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="flex-1 bg-volttera-blue text-white py-2 px-4 rounded-lg text-sm hover:bg-blue-700">
+                                    View Details
+                                </button>
+                                <button class="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+                                    <i class="fas fa-cog"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monitoring Section -->
+            <div id="monitoringSection" class="hidden p-6">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Live Monitoring</h2>
+                    <p class="text-gray-600">Real-time performance data from connected data loggers</p>
+                </div>
+
+                <!-- Weekly Generation Chart -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900">Weekly Generation Analysis</h3>
+                        <div class="flex space-x-2">
+                            <select class="px-3 py-1 text-sm border border-gray-300 rounded-lg">
+                                <option>This Week</option>
+                                <option>Last Week</option>
+                                <option>Last Month</option>
+                            </select>
+                        </div>
+                    </div>
+                    <canvas id="weeklyChart" height="400"></canvas>
+                </div>
+
+                <!-- Real-time Metrics Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-medium text-gray-900">Current Power</h4>
+                            <i class="fas fa-bolt text-volttera-blue"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-volttera-blue mb-2" data-mock="true">894.4 kW</div>
+                        <div class="text-sm text-gray-600" data-mock="true">85.2% of capacity</div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-medium text-gray-900">Energy Today</h4>
+                            <i class="fas fa-chart-bar text-volttera-green"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-volttera-green mb-2" data-mock="true">3,847 kWh</div>
+                        <div class="text-sm text-gray-600" data-mock="true">12.5% above target</div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-medium text-gray-900">Availability</h4>
+                            <i class="fas fa-clock text-volttera-orange"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-volttera-orange mb-2" data-mock="true">98.7%</div>
+                        <div class="text-sm text-gray-600" data-mock="true">23h 42m uptime</div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-medium text-gray-900">Revenue Today</h4>
+                            <i class="fas fa-dollar-sign text-green-600"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-green-600 mb-2" data-mock="true">₹2,308</div>
+                        <div class="text-sm text-gray-600" data-mock="true">₹0.60 per kWh</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weather Section -->
+            <div id="weatherSection" class="hidden p-6">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Weather Monitoring</h2>
+                    <p class="text-gray-600">Real-time environmental data from weather sensors</p>
+                </div>
+
+                <!-- Weather Summary Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-medium text-gray-900">Solar Irradiance</h4>
+                            <i class="fas fa-sun text-yellow-500"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-yellow-600 mb-2" data-mock="true">890 W/m²</div>
+                        <div class="text-sm text-gray-600" data-mock="true">Excellent conditions</div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-medium text-gray-900">Wind Speed</h4>
+                            <i class="fas fa-wind text-blue-500"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-blue-600 mb-2" data-mock="true">12.5 km/h</div>
+                        <div class="text-sm text-gray-600" data-mock="true">Light breeze</div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-medium text-gray-900">Module Temperature</h4>
+                            <i class="fas fa-thermometer-half text-red-500"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-red-600 mb-2" data-mock="true">45.2°C</div>
+                        <div class="text-sm text-gray-600" data-mock="true">Within range</div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-medium text-gray-900">Ambient Temperature</h4>
+                            <i class="fas fa-temperature-high text-orange-500"></i>
+                        </div>
+                        <div class="text-3xl font-bold text-orange-600 mb-2" data-mock="true">28.7°C</div>
+                        <div class="text-sm text-gray-600" data-mock="true">Optimal</div>
+                    </div>
+                </div>
+
+                <!-- Weather Trends Chart -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900">Weather Trends (24h)</h3>
+                        <div class="flex space-x-2">
+                            <button class="px-3 py-1 text-sm bg-volttera-blue text-white rounded-lg">Irradiance</button>
+                            <button class="px-3 py-1 text-sm bg-gray-100 text-gray-600 rounded-lg">Temperature</button>
+                            <button class="px-3 py-1 text-sm bg-gray-100 text-gray-600 rounded-lg">Wind</button>
+                        </div>
+                    </div>
+                    <canvas id="weatherChart" height="300"></canvas>
+                </div>
+
+                <!-- Detailed Weather Data -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Current Conditions</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                                <span class="text-gray-600">Humidity</span>
+                                <span class="font-medium" data-mock="true">65%</span>
+                            </div>
+                            <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                                <span class="text-gray-600">Atmospheric Pressure</span>
+                                <span class="font-medium" data-mock="true">1013.2 hPa</span>
+                            </div>
+                            <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                                <span class="text-gray-600">UV Index</span>
+                                <span class="font-medium" data-mock="true">8.5 (Very High)</span>
+                            </div>
+                            <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                                <span class="text-gray-600">Cloud Cover</span>
+                                <span class="font-medium" data-mock="true">15%</span>
+                            </div>
+                            <div class="flex items-center justify-between py-2">
+                                <span class="text-gray-600">Visibility</span>
+                                <span class="font-medium" data-mock="true">10 km</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Weather Impact Analysis</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Expected vs Actual Output</span>
+                                <span class="font-medium text-green-600" data-mock="true">+12.3%</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Temperature Derating</span>
+                                <span class="font-medium text-orange-600" data-mock="true">-3.2%</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Soiling Loss</span>
+                                <span class="font-medium text-red-600" data-mock="true">-1.8%</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">Optimal Cleaning Time</span>
+                                <span class="font-medium text-blue-600" data-mock="true">Early Morning</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Section -->
+            <div id="alertsSection" class="hidden p-6">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Smart Alerts & Events</h2>
+                    <p class="text-gray-600">Monitor system health and performance issues</p>
+                </div>
+
+                <!-- Alert Summary -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-red-50 p-6 rounded-xl border border-red-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-red-600 font-medium">Critical</p>
+                                <p class="text-2xl font-bold text-red-700" data-mock="true">1</p>
+                            </div>
+                            <i class="fas fa-exclamation-triangle text-red-500 text-2xl"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-orange-50 p-6 rounded-xl border border-orange-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-orange-600 font-medium">High</p>
+                                <p class="text-2xl font-bold text-orange-700" data-mock="true">2</p>
+                            </div>
+                            <i class="fas fa-exclamation-circle text-orange-500 text-2xl"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-yellow-50 p-6 rounded-xl border border-yellow-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-yellow-600 font-medium">Medium</p>
+                                <p class="text-2xl font-bold text-yellow-700" data-mock="true">5</p>
+                            </div>
+                            <i class="fas fa-exclamation text-yellow-500 text-2xl"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 p-6 rounded-xl border border-blue-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-blue-600 font-medium">Info</p>
+                                <p class="text-2xl font-bold text-blue-700" data-mock="true">12</p>
+                            </div>
+                            <i class="fas fa-info-circle text-blue-500 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Alerts -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
+                    <div class="p-6 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">Active Alerts</h3>
+                    </div>
+                    <div class="divide-y divide-gray-200">
+                        <div class="p-6 flex items-start space-x-4">
+                            <div class="flex-shrink-0">
+                                <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-exclamation-triangle text-red-600"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-gray-900" data-mock="true">Inverter 3 Communication Lost</h4>
+                                    <span class="text-xs px-2 py-1 bg-red-100 text-red-700 rounded-full">Critical</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1" data-mock="true">Solar Plant A - String 3 inverter has lost communication with data logger</p>
+                                <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                    <span>2 minutes ago</span>
+                                    <span>•</span>
+                                    <span data-mock="true">Plant A - Zone 3</span>
+                                </div>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+
+                        <div class="p-6 flex items-start space-x-4">
+                            <div class="flex-shrink-0">
+                                <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-thermometer-half text-orange-600"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-gray-900" data-mock="true">High Module Temperature Alert</h4>
+                                    <span class="text-xs px-2 py-1 bg-orange-100 text-orange-700 rounded-full">High</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1" data-mock="true">Module temperature exceeding optimal range (>50°C) in Plant C</p>
+                                <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                    <span>1 hour ago</span>
+                                    <span>•</span>
+                                    <span data-mock="true">Plant C - Array 2</span>
+                                </div>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+
+                        <div class="p-6 flex items-start space-x-4">
+                            <div class="flex-shrink-0">
+                                <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-cloud text-yellow-600"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-medium text-gray-900" data-mock="true">Low Irradiance Detected</h4>
+                                    <span class="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full">Medium</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1" data-mock="true">Solar irradiance below 300 W/m² during peak hours</p>
+                                <div class="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                                    <span>2 hours ago</span>
+                                    <span>•</span>
+                                    <span data-mock="true">Weather Station 1</span>
+                                </div>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event History -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                    <div class="p-6 border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-semibold text-gray-900">Event History</h3>
+                            <select class="px-3 py-1 text-sm border border-gray-300 rounded-lg">
+                                <option>Last 24 hours</option>
+                                <option>Last 7 days</option>
+                                <option>Last 30 days</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="divide-y divide-gray-200">
+                        <div class="p-6 flex items-center space-x-4">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <div class="flex-grow">
+                                <p class="font-medium text-gray-900" data-mock="true">Inverter 2 Back Online</p>
+                                <p class="text-sm text-gray-600" data-mock="true">Plant B - Communication restored after maintenance</p>
+                                <p class="text-xs text-gray-500 mt-1">6 hours ago</p>
+                            </div>
+                        </div>
+
+                        <div class="p-6 flex items-center space-x-4">
+                            <div class="w-2 h-2 bg-red-500 rounded-full"></div>
+                            <div class="flex-grow">
+                                <p class="font-medium text-gray-900" data-mock="true">Performance Ratio Drop</p>
+                                <p class="text-sm text-gray-600" data-mock="true">Plant A - PR dropped below 80% threshold</p>
+                                <p class="text-xs text-gray-500 mt-1">Yesterday at 2:30 PM</p>
+                            </div>
+                        </div>
+
+                        <div class="p-6 flex items-center space-x-4">
+                            <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                            <div class="flex-grow">
+                                <p class="font-medium text-gray-900" data-mock="true">Scheduled Maintenance Completed</p>
+                                <p class="text-sm text-gray-600" data-mock="true">Plant C - Monthly cleaning and inspection finished</p>
+                                <p class="text-xs text-gray-500 mt-1">2 days ago</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Section (Admin Only) -->
+            <div id="usersSection" class="hidden p-6">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">User Management</h2>
+                    <p class="text-gray-600">Manage system users and access permissions</p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+                    <div class="p-6 border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-semibold text-gray-900">All Users</h3>
+                            <button class="bg-volttera-blue text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                                <i class="fas fa-plus mr-2"></i>Add User
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Plants Access</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Login</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 bg-volttera-blue rounded-full flex items-center justify-center">
+                                                <span class="text-white font-medium" data-mock="true">AD</span>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900" data-mock="true">Admin User</div>
+                                                <div class="text-sm text-gray-500" data-mock="true">admin@volttera.in</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs bg-red-100 text-red-800 rounded-full">Super Admin</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-mock="true">All Plants</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-mock="true">Just now</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded-full">Active</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <button class="text-volttera-blue hover:text-blue-700 mr-3">Edit</button>
+                                        <button class="text-red-600 hover:text-red-700">Delete</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 bg-volttera-green rounded-full flex items-center justify-center">
+                                                <span class="text-white font-medium" data-mock="true">CU</span>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900" data-mock="true">Customer User</div>
+                                                <div class="text-sm text-gray-500" data-mock="true">customer@volttera.in</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded-full">Customer</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-mock="true">Plant A, Plant B</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-mock="true">2 hours ago</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded-full">Active</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <button class="text-volttera-blue hover:text-blue-700 mr-3">Edit</button>
+                                        <button class="text-red-600 hover:text-red-700">Delete</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section (Admin Only) -->
+            <div id="settingsSection" class="hidden p-6">
+                <div class="mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">System Settings</h2>
+                    <p class="text-gray-600">Configure system parameters and preferences</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Alert Settings</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <label class="text-sm font-medium text-gray-700">Email Notifications</label>
+                                <input type="checkbox" checked class="toggle-switch">
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <label class="text-sm font-medium text-gray-700">SMS Alerts</label>
+                                <input type="checkbox" class="toggle-switch">
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <label class="text-sm font-medium text-gray-700">Critical Alerts Only</label>
+                                <input type="checkbox" class="toggle-switch">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Data Logger Settings</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Polling Interval</label>
+                                <select class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                    <option>1 minute</option>
+                                    <option>5 minutes</option>
+                                    <option>15 minutes</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Data Retention</label>
+                                <select class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                    <option>1 year</option>
+                                    <option>2 years</option>
+                                    <option>5 years</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        
+        let currentUser = null;
+        let currentSection = 'overview';
+
+        // Authentication System
+        (function() {
+            const loginForm = document.getElementById('loginForm');
+            const loginScreen = document.getElementById('loginScreen');
+            const dashboardContainer = document.getElementById('dashboardContainer');
+
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+
+                // Mock authentication
+                if (email === 'admin@volttera.in' && password === 'Volttera@123!') {
+                    currentUser = { name: 'Admin User', role: 'admin', initials: 'AD' };
+                    showDashboard();
+                } else if (email === 'customer@volttera.in' && password === 'VoltteraCustomer@123!') {
+                    currentUser = { name: 'Customer User', role: 'customer', initials: 'CU' };
+                    showDashboard();
+                } else {
+                    alert('Invalid credentials. Please use demo credentials provided.');
+                }
+            });
+
+            function showDashboard() {
+                loginScreen.classList.add('hidden');
+                dashboardContainer.classList.remove('hidden');
+                
+                // Update user info
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userInitials').textContent = currentUser.initials;
+                
+                // Show/hide admin sections
+                if (currentUser.role === 'admin') {
+                    document.getElementById('adminOnlyNav').classList.remove('hidden');
+                } else {
+                    document.getElementById('adminOnlyNav').classList.add('hidden');
+                }
+                
+                initializeCharts();
+                startRealTimeUpdates();
+            }
+
+            window.logout = function() {
+                currentUser = null;
+                loginScreen.classList.remove('hidden');
+                dashboardContainer.classList.add('hidden');
+                document.getElementById('loginForm').reset();
+            };
+        })();
+
+        // Navigation System
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('[id$="Section"]').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + 'Section').classList.remove('hidden');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active', 'bg-volttera-blue', 'text-white');
+                item.classList.add('text-gray-700', 'hover:bg-gray-100');
+            });
+            
+            event.target.closest('.nav-item').classList.add('active', 'bg-volttera-blue', 'text-white');
+            event.target.closest('.nav-item').classList.remove('text-gray-700', 'hover:bg-gray-100');
+            
+            // Update page title
+            const titles = {
+                'overview': { title: 'Dashboard Overview', subtitle: 'Real-time solar plant monitoring' },
+                'plants': { title: 'Solar Plants', subtitle: 'Manage and monitor installations' },
+                'monitoring': { title: 'Live Monitoring', subtitle: 'Real-time performance data' },
+                'weather': { title: 'Weather Monitoring', subtitle: 'Environmental data from sensors' },
+                'alerts': { title: 'Smart Alerts', subtitle: 'System health and performance issues' },
+                'users': { title: 'User Management', subtitle: 'Manage system users and permissions' },
+                'settings': { title: 'System Settings', subtitle: 'Configure system parameters' }
+            };
+            
+            if (titles[sectionName]) {
+                document.getElementById('pageTitle').textContent = titles[sectionName].title;
+                document.getElementById('pageSubtitle').textContent = titles[sectionName].subtitle;
+            }
+            
+            currentSection = sectionName;
+        }
+
+        // Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        }
+
+        // User Menu Toggle
+        function toggleUserMenu() {
+            const userMenu = document.getElementById('userMenu');
+            userMenu.classList.toggle('hidden');
+        }
+
+        // Chart Initialization
+        function initializeCharts() {
+            // Power Generation Chart
+            const powerCtx = document.getElementById('powerChart').getContext('2d');
+            new Chart(powerCtx, {
+                type: 'line',
+                data: {
+                    labels: ['6:00', '7:00', '8:00', '9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'],
+                    datasets: [{
+                        label: 'Power Output (kW)',
+                        data: [0, 45, 120, 245, 380, 425, 456, 445, 410, 365, 280, 150, 25],
+                        borderColor: '#2563EB',
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            // Irradiance vs Power Chart
+            const irradianceCtx = document.getElementById('irradianceChart').getContext('2d');
+            new Chart(irradianceCtx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Power vs Irradiance',
+                        data: Array.from({length: 50}, () => ({
+                            x: Math.random() * 1000 + 200,
+                            y: Math.random() * 400 + 50
+                        })),
+                        backgroundColor: '#059669',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { 
+                            title: { display: true, text: 'Irradiance (W/m²)' }
+                        },
+                        y: { 
+                            title: { display: true, text: 'Power (kW)' }
+                        }
+                    }
+                }
+            });
+
+            // Weekly Generation Chart
+            const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+            new Chart(weeklyCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                    datasets: [{
+                        label: 'Energy Generated (kWh)',
+                        data: [3200, 3450, 3100, 3600, 3400, 2800, 2600],
+                        backgroundColor: '#059669',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // Weather Chart
+            const weatherCtx = document.getElementById('weatherChart').getContext('2d');
+            new Chart(weatherCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 24}, (_, i) => `${i}:00`),
+                    datasets: [{
+                        label: 'Solar Irradiance (W/m²)',
+                        data: [0,0,0,0,0,50,150,350,550,720,850,920,950,890,780,650,480,300,150,50,0,0,0,0],
+                        borderColor: '#F59E0B',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Real-time Data Updates
+        function startRealTimeUpdates() {
+            setInterval(() => {
+                // Update real-time values with mock data
+                updateMockValues();
+            }, 5000); // Update every 5 seconds
+        }
+
+        function updateMockValues() {
+            const elements = document.querySelectorAll('[data-mock="true"]');
+            // In a real implementation, this would fetch live data from APIs
+            // For now, just add slight variations to demonstrate real-time updates
+        }
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('#userMenu') && !e.target.closest('button')) {
+                document.getElementById('userMenu').classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
